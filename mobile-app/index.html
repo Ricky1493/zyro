@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Zyro Field Sales & Visit Management Mobile App</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Custom scrollbar for mobile frame */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Mobile viewport support */
+    html, body { height: 100%; overscroll-behavior: none; }
+    /* Animated pulse badge */
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.03); }
+    }
+    .pulse-subtle { animation: pulse-subtle 2s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-900 md:bg-slate-950 text-slate-100 antialiased min-h-screen p-0 md:p-6 flex flex-col items-center justify-center font-sans select-none">
+
+  <!-- ======================================================== -->
+  <!-- DESKTOP SIMULATOR CONTROLS & HEADER                      -->
+  <!-- ======================================================== -->
+  <div class="hidden md:flex max-w-4xl w-full mb-3 items-center justify-between gap-3 px-1">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+        <h1 class="text-base md:text-lg font-bold text-white tracking-tight">Zyro Field Sales & Visit Management</h1>
+        <span class="text-xs bg-indigo-500/20 text-indigo-400 font-semibold px-2 py-0.5 rounded border border-indigo-500/30">Mobile HTML Simulator</span>
+      </div>
+      <p class="text-xs text-slate-400 mt-0.5">Toggle between Sales Executive and Sales Manager views. Responsive on desktop and mobile.</p>
+    </div>
+
+    <!-- Right Controls: Role Indicator & Offline Mode Toggle -->
+    <div class="flex items-center gap-2">
+      <!-- Active Role Badge -->
+      <span id="desktop-role-pill" class="px-2.5 py-1 text-xs font-bold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+        Active: Sales Executive
+      </span>
+
+      <!-- Online/Offline Simulator Button -->
+      <button id="toggle-online-btn" onclick="toggleOfflineMode()" class="px-3 py-1 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 transition flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="network-status-text">Mode: Online (5G)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Desktop Screen Switcher Pills Bar -->
+  <div class="hidden md:flex max-w-4xl w-full mb-4 items-center justify-center gap-1.5 bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700/80 shadow flex-wrap">
+    <button onclick="setScreen('login')" id="btn-login" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      🔐 Login
+    </button>
+    <button onclick="setScreen('exec-dash')" id="btn-exec-dash" class="nav-pill px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-600 text-white shadow transition-all">
+      👤 Exec Dashboard
+    </button>
+    <button onclick="setScreen('mgr-dash')" id="btn-mgr-dash" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      👔 Manager Dashboard
+    </button>
+    <button onclick="setScreen('punchin')" id="btn-punchin" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      ☀️ Attendance
+    </button>
+    <button onclick="setScreen('beat')" id="btn-beat" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      🗺️ Beat Route
+    </button>
+    <button onclick="setScreen('visit')" id="btn-visit" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      📍 In-Store Visit
+    </button>
+    <button onclick="setScreen('order')" id="btn-order" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      🛒 Spot Order
+    </button>
+    <button onclick="setScreen('new-cust')" id="btn-new-cust" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      ➕ New Outlet
+    </button>
+    <button onclick="setScreen('dayend')" id="btn-dayend" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      🌙 Day End
+    </button>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MOBILE DEVICE SHELL                                      -->
+  <!-- ======================================================== -->
+  <div class="relative w-full md:w-[390px] h-screen md:h-[820px] bg-slate-950 md:rounded-[52px] p-0 md:p-3 shadow-2xl md:border-4 md:border-slate-700/80 md:ring-1 md:ring-slate-800 flex flex-col overflow-hidden">
+    
+    <!-- Phone Top Dynamic Island (Desktop Simulator Only) -->
+    <div class="hidden md:flex absolute top-4 left-1/2 -translate-x-1/2 w-28 h-6 bg-black rounded-full z-50 items-center justify-between px-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-800"></span>
+      <span class="w-2 h-2 rounded-full bg-indigo-500/80 animate-ping"></span>
+    </div>
+
+    <!-- Phone Screen Content Frame -->
+    <div class="w-full h-full bg-slate-900 md:rounded-[40px] flex flex-col overflow-hidden md:border md:border-slate-800 relative">
+      
+      <!-- Top Status Bar -->
+      <div id="top-status-bar" class="pt-2.5 md:pt-2 px-5 md:px-6 pb-1 flex items-center justify-between text-[11px] font-semibold text-slate-300 select-none z-40 bg-slate-900/90 backdrop-blur">
+        <span id="live-clock">09:41</span>
+        <div class="flex items-center gap-1.5">
+          <span id="signal-badge" class="text-[10px] text-emerald-400 font-bold">5G</span>
+          <svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+          <div class="w-5 h-2.5 border border-slate-400 rounded-sm p-0.5 flex items-center">
+            <div class="h-full w-4 bg-emerald-500 rounded-2xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offline Notification Ribbon -->
+      <div id="offline-ribbon" class="hidden bg-amber-500 text-slate-950 font-bold text-[10px] px-3 py-1 flex items-center justify-between z-30">
+        <span>⚠️ Offline Mode — 2 items queued in local SQLite</span>
+        <span class="underline cursor-pointer" onclick="toggleOfflineMode()">Go Online</span>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 0: LOGIN WITH EMAIL & PASSWORD                    -->
+      <!-- ======================================================== -->
+      <div id="screen-login" class="screen-view hidden flex-1 flex flex-col justify-between overflow-y-auto no-scrollbar p-5 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950">
+        
+        <div>
+          <!-- Company & App Branding Header -->
+          <div class="text-center pt-4 pb-4">
+            <div class="w-14 h-14 mx-auto mb-2.5 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+              <span class="text-2xl">🚗</span>
+            </div>
+            <h2 class="text-lg font-extrabold text-white tracking-tight">Zyro Field Sales</h2>
+            <p class="text-xs text-emerald-400 font-semibold mt-0.5">Gabriel India Workspace</p>
+            <p class="text-[10px] text-slate-400 mt-1">Field Sales & Visit Management System</p>
+          </div>
+
+          <!-- Login Form (Role is automatically detected from email credentials) -->
+          <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+            <!-- Email Field with Automatic Role Detection -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-bold text-slate-300">Email Address</label>
+                <span id="detected-role-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  Auto-detected: Sales Executive
+                </span>
+              </div>
+              <div class="relative">
+                <span class="absolute left-3 top-2.5 text-slate-400 text-xs">✉️</span>
+                <input id="login-email" type="email" required value="amit.exec@zyro.com"
+                  placeholder="name@company.com"
+                  oninput="autoDetectRoleFromEmail(this.value)"
+                  class="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
+              </div>
+            </div>
+
+            <!-- Password Field with Toggle Eye -->
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="text-[11px] font-bold text-slate-300">Password</label>
+                <a href="javascript:void(0)" onclick="alert('Password reset link has been dispatched to your company registered email.')" class="text-[10px] text-emerald-400 hover:underline font-semibold">Forgot?</a>
+              </div>
+              <div class="relative">
+                <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔒</span>
+                <input id="login-pass" type="password" required value="ZyroField@2026"
+                  placeholder="Enter your password"
+                  class="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-8 pr-9 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-white text-xs">
+                  <span id="pass-eye-icon">👁️</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Company Code Pre-filled -->
+            <div>
+              <label class="text-[11px] font-bold text-slate-400 block mb-1">Company Code</label>
+              <input type="text" value="GAB001 (Gabriel India)" readonly
+                class="w-full bg-slate-800/50 border border-slate-700/60 rounded-xl px-3 py-1.5 text-xs text-slate-400 cursor-not-allowed" />
+            </div>
+
+            <!-- Remember Me -->
+            <div class="flex items-center justify-between text-[11px] text-slate-300 pt-0.5">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked class="w-3.5 h-3.5 rounded text-emerald-500 bg-slate-800 border-slate-700" />
+                <span>Remember on this device</span>
+              </label>
+              <span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> GPS Sync Ready
+              </span>
+            </div>
+
+            <!-- Sign In Submit Button -->
+            <button type="submit" id="btn-login-submit" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition-all mt-2">
+              <span>🚀</span>
+              <span id="login-btn-label">Sign In to Workspace</span>
+            </button>
+          </form>
+
+          <!-- 1-Tap Demo Credentials Helper -->
+          <div class="mt-4 pt-3 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[10px] text-slate-400 uppercase tracking-wider font-bold">1-Tap Demo Accounts</p>
+              <span class="text-[9px] text-slate-500 font-medium">✨ Auto-detected</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="quickFillLogin('exec')" class="bg-slate-800/70 hover:bg-slate-700/70 p-2 rounded-xl border border-slate-700/60 text-left transition">
+                <div class="text-[10px] font-bold text-emerald-400">👤 Amit Kumar</div>
+                <div class="text-[9px] text-slate-400 truncate">amit.exec@zyro.com</div>
+              </button>
+              <button onclick="quickFillLogin('mgr')" class="bg-slate-800/70 hover:bg-slate-700/70 p-2 rounded-xl border border-slate-700/60 text-left transition">
+                <div class="text-[10px] font-bold text-indigo-400">👔 Ritesh Sharma</div>
+                <div class="text-[9px] text-slate-400 truncate">ritesh.mgr@zyro.com</div>
+              </button>
+            </div>
+            <p class="text-[9px] text-slate-500 text-center mt-2 italic">Role and permissions are automatically resolved on authentication.</p>
+          </div>
+        </div>
+
+        <!-- Security / App Footnote -->
+        <div class="text-center pt-3 text-[10px] text-slate-500 flex items-center justify-center gap-1.5">
+          <span>🔒 256-bit SSL</span>
+          <span>•</span>
+          <span>Offline SQLite Storage</span>
+          <span>•</span>
+          <span>v2.6.4</span>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 1: SALES EXECUTIVE DASHBOARD                      -->
+      <!-- ======================================================== -->
+      <div id="screen-exec-dash" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Top Bar with Profile & Quick Switch -->
+        <div class="px-4 py-3 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 font-extrabold flex items-center justify-center text-xs border border-emerald-500/40">
+              AK
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-xs font-bold text-white">Good morning, Amit 👋</h3>
+              </div>
+              <p class="text-[10px] text-emerald-400 font-medium">Sales Executive • EMP-004</p>
+            </div>
+          </div>
+          <!-- Quick Manager Switch Chip -->
+          <button onclick="quickSwitchRole('mgr')" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-indigo-300 font-bold px-2 py-1 rounded-lg border border-slate-600 flex items-center gap-1">
+            <span>👔 Manager View →</span>
+          </button>
+        </div>
+
+        <!-- Scrollable Executive Dashboard Body -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+          
+          <!-- Shift & GPS Punch-in Status Banner -->
+          <div class="bg-gradient-to-r from-emerald-950/70 via-slate-800 to-slate-800 p-3 rounded-2xl border border-emerald-500/30 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="text-xs font-bold text-emerald-300">Shift Active (09:12 AM)</span>
+              </div>
+              <p class="text-[10px] text-slate-300 mt-0.5">Start Odometer: 12,450 km • Connaught Hub</p>
+            </div>
+            <button onclick="setScreen('punchin')" class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow">
+              Attendance
+            </button>
+          </div>
+
+          <!-- Executive KPI Grid (4 Cards) -->
+          <div class="grid grid-cols-2 gap-2">
+            <!-- 1. Visits Today -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700/80">
+              <div class="flex justify-between items-start">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Today's Visits</span>
+                <span class="text-sm">📍</span>
+              </div>
+              <div class="text-lg font-extrabold text-white mt-1">2 / 5</div>
+              <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full" style="width: 40%"></div>
+              </div>
+              <span class="text-[9px] text-slate-400 mt-1 block">3 Outlets Remaining</span>
+            </div>
+
+            <!-- 2. Orders Booked Today -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700/80">
+              <div class="flex justify-between items-start">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Orders Booked</span>
+                <span class="text-sm">🛒</span>
+              </div>
+              <div class="text-lg font-extrabold text-emerald-400 mt-1">₹24,500</div>
+              <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                <div class="bg-indigo-500 h-full rounded-full" style="width: 70%"></div>
+              </div>
+              <span class="text-[9px] text-indigo-300 mt-1 block">Target: ₹35,000 (70%)</span>
+            </div>
+
+            <!-- 3. Distance Covered -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700/80">
+              <div class="flex justify-between items-start">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Distance Logged</span>
+                <span class="text-sm">🚗</span>
+              </div>
+              <div class="text-lg font-extrabold text-purple-400 mt-1">18.4 km</div>
+              <span class="text-[9px] text-slate-400 mt-1 block">Meter: 12,468.4 km</span>
+            </div>
+
+            <!-- 4. Conversion Rate -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700/80">
+              <div class="flex justify-between items-start">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Strike Rate</span>
+                <span class="text-sm">🎯</span>
+              </div>
+              <div class="text-lg font-extrabold text-amber-400 mt-1">67%</div>
+              <span class="text-[9px] text-slate-400 mt-1 block">2 Orders from 3 Outlets</span>
+            </div>
+          </div>
+
+          <!-- Quick Action Buttons Grid -->
+          <div>
+            <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Field Actions</h4>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <button onclick="setScreen('beat')" class="bg-slate-800/90 hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+                <span class="text-base">🗺️</span>
+                <span class="text-[9px] font-bold text-slate-200">Beat Plan</span>
+              </button>
+              <button onclick="setScreen('visit')" class="bg-slate-800/90 hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+                <span class="text-base">📍</span>
+                <span class="text-[9px] font-bold text-slate-200">Check-In</span>
+              </button>
+              <button onclick="setScreen('order')" class="bg-slate-800/90 hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+                <span class="text-base">🛒</span>
+                <span class="text-[9px] font-bold text-slate-200">Book Order</span>
+              </button>
+              <button onclick="setScreen('new-cust')" class="bg-slate-800/90 hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+                <span class="text-base">➕</span>
+                <span class="text-[9px] font-bold text-slate-200">New Outlet</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Corridor & Current Stop Spotlight -->
+          <div class="bg-gradient-to-br from-indigo-950/60 to-slate-800 p-3.5 rounded-2xl border border-indigo-500/30 space-y-2">
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="text-[9px] font-bold bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">Route: RT-0001</span>
+                <h4 class="text-xs font-bold text-white mt-1">Delhi Central Circuit</h4>
+              </div>
+              <span class="text-[10px] text-emerald-400 font-bold">Stop #3 Active</span>
+            </div>
+
+            <!-- Next Up Stop Box -->
+            <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-white">Sharma Auto Spares</div>
+                <div class="text-[10px] text-slate-400">Connaught Place • 42m away (In Geo-Fence)</div>
+              </div>
+              <button onclick="setScreen('visit')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg shadow">
+                Check In →
+              </button>
+            </div>
+          </div>
+
+          <!-- Monthly Target & Incentive Tracker -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 space-y-1.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-300 font-bold">November Target: ₹6,00,000</span>
+              <span class="text-emerald-400 font-bold">₹4,20,000 (70%)</span>
+            </div>
+            <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+              <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full" style="width: 70%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 pt-0.5">
+              <span>Earned Bonus: <strong class="text-emerald-300">₹12,400</strong></span>
+              <span>8 days left in cycle</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 2: SALES MANAGER DASHBOARD                        -->
+      <!-- ======================================================== -->
+      <div id="screen-mgr-dash" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Top Bar with Manager Profile & Quick Switch -->
+        <div class="px-4 py-3 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 font-extrabold flex items-center justify-center text-xs border border-indigo-500/40">
+              MR
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-xs font-bold text-white">Welcome, Manager Ritesh</h3>
+              </div>
+              <p class="text-[10px] text-indigo-300 font-medium">Territory: Delhi & NCR • 7 Field Reps</p>
+            </div>
+          </div>
+          <!-- Quick Exec Switch Chip -->
+          <button onclick="quickSwitchRole('exec')" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-emerald-300 font-bold px-2 py-1 rounded-lg border border-slate-600 flex items-center gap-1">
+            <span>👤 Exec View →</span>
+          </button>
+        </div>
+
+        <!-- Scrollable Manager Dashboard Body -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+          
+          <!-- Manager Territory KPI Grid -->
+          <div class="grid grid-cols-2 gap-2">
+            <!-- 1. Team Bookings -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700">
+              <div class="flex justify-between items-start">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Team Bookings</span>
+                <span class="text-xs bg-emerald-500/20 text-emerald-400 font-bold px-1 rounded">Today</span>
+              </div>
+              <div class="text-lg font-extrabold text-emerald-400 mt-1">₹1,48,200</div>
+              <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full" style="width: 74%"></div>
+              </div>
+              <span class="text-[9px] text-slate-400 mt-1 block">Target: ₹2,00,000 (74%)</span>
+            </div>
+
+            <!-- 2. Team Visit Velocity -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700">
+              <div class="flex justify-between items-start">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Team Visits</span>
+                <span class="text-xs bg-indigo-500/20 text-indigo-400 font-bold px-1 rounded">68%</span>
+              </div>
+              <div class="text-lg font-extrabold text-white mt-1">24 / 35</div>
+              <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                <div class="bg-indigo-500 h-full rounded-full" style="width: 68%"></div>
+              </div>
+              <span class="text-[9px] text-slate-400 mt-1 block">11 Outlets in Progress</span>
+            </div>
+
+            <!-- 3. Active Field Reps -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700">
+              <div class="flex justify-between items-start">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Reps on Ground</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              </div>
+              <div class="text-lg font-extrabold text-emerald-400 mt-1">6 / 7 Active</div>
+              <span class="text-[9px] text-slate-400 mt-1 block">1 On Leave (Vikram)</span>
+            </div>
+
+            <!-- 4. Route Coverage -->
+            <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700">
+              <div class="flex justify-between items-start">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Corridor Compliance</span>
+                <span class="text-sm">🗺️</span>
+              </div>
+              <div class="text-lg font-extrabold text-purple-400 mt-1">92%</div>
+              <span class="text-[9px] text-slate-400 mt-1 block">Low GPS Deviation</span>
+            </div>
+          </div>
+
+          <!-- Pending Order Approvals Banner -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-amber-500/40 space-y-2">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <h4 class="text-xs font-bold text-white">Pending Field Order Approvals</h4>
+              </div>
+              <span class="text-[10px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded">2 Pending</span>
+            </div>
+
+            <!-- Approval Card 1: Amit Kumar's Spot Order -->
+            <div id="mgr-order-card-1" class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white">#ORD-2026-1042</span>
+                  <span class="text-[9px] bg-amber-500/20 text-amber-300 font-bold px-1.5 py-0.2 rounded">Pending Approval</span>
+                </div>
+                <div class="text-[10px] text-slate-300 mt-0.5">Amit Kumar ➔ Apollo Tyre Clinic</div>
+                <div class="text-[9px] text-indigo-300 font-mono">[FIELD SALES VISIT] • Route RT-0001</div>
+                <div class="text-[11px] font-bold text-emerald-400 mt-0.5">₹11,479.00</div>
+              </div>
+              <button onclick="approveManagerOrderDirect('mgr-order-card-1', 'ORD-2026-1042')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-3 py-2 rounded-xl shadow-md whitespace-nowrap">
+                Approve & Release
+              </button>
+            </div>
+
+            <!-- Approval Card 2: Suresh Verma's Spot Order -->
+            <div id="mgr-order-card-2" class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white">#ORD-2026-1039</span>
+                  <span class="text-[9px] bg-amber-500/20 text-amber-300 font-bold px-1.5 py-0.2 rounded">Pending Approval</span>
+                </div>
+                <div class="text-[10px] text-slate-300 mt-0.5">Suresh Verma ➔ Noida Auto Hub</div>
+                <div class="text-[9px] text-indigo-300 font-mono">[FIELD SALES VISIT] • Route RT-0002</div>
+                <div class="text-[11px] font-bold text-emerald-400 mt-0.5">₹14,200.00</div>
+              </div>
+              <button onclick="approveManagerOrderDirect('mgr-order-card-2', 'ORD-2026-1039')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-3 py-2 rounded-xl shadow-md whitespace-nowrap">
+                Approve & Release
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Field Telemetry: Rep Status List -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <h4 class="text-xs font-bold text-slate-300 uppercase">Live Rep Telemetry</h4>
+              <span class="text-[10px] text-slate-400">GPS Ping: 3m ago</span>
+            </div>
+
+            <!-- Rep 1: Amit Kumar -->
+            <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 font-extrabold flex items-center justify-center text-xs">
+                  AK
+                </div>
+                <div>
+                  <div class="flex items-center gap-1">
+                    <span class="text-xs font-bold text-white">Amit Kumar</span>
+                    <span class="text-[9px] bg-emerald-500/20 text-emerald-400 font-bold px-1 rounded">Checked In</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">Apollo Tyre Clinic (14m on site)</div>
+                  <div class="text-[9px] text-slate-400">3/5 Stops • ₹24,500 Booked • 🔋 84%</div>
+                </div>
+              </div>
+              <button onclick="setScreen('beat')" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold p-1">
+                View →
+              </button>
+            </div>
+
+            <!-- Rep 2: Suresh Verma -->
+            <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 font-extrabold flex items-center justify-center text-xs">
+                  SV
+                </div>
+                <div>
+                  <div class="flex items-center gap-1">
+                    <span class="text-xs font-bold text-white">Suresh Verma</span>
+                    <span class="text-[9px] bg-blue-500/20 text-blue-400 font-bold px-1 rounded">Traveling</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">En route to Sector 18 Market</div>
+                  <div class="text-[9px] text-slate-400">4/6 Stops • ₹31,000 Booked • 🔋 62%</div>
+                </div>
+              </div>
+              <button class="text-xs text-indigo-400 hover:text-indigo-300 font-bold p-1">
+                View →
+              </button>
+            </div>
+
+            <!-- Rep 3: Neha Sharma -->
+            <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-purple-500/20 text-purple-400 font-extrabold flex items-center justify-center text-xs">
+                  NS
+                </div>
+                <div>
+                  <div class="flex items-center gap-1">
+                    <span class="text-xs font-bold text-white">Neha Sharma</span>
+                    <span class="text-[9px] bg-purple-500/20 text-purple-400 font-bold px-1 rounded">Completed</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">South Delhi Circuit (Beat Finished)</div>
+                  <div class="text-[9px] text-slate-400">5/5 Stops • ₹48,500 Booked • 🔋 45%</div>
+                </div>
+              </div>
+              <button class="text-xs text-indigo-400 hover:text-indigo-300 font-bold p-1">
+                View →
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 3: MORNING ATTENDANCE & PUNCH-IN                  -->
+      <!-- ======================================================== -->
+      <div id="screen-punchin" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">☀️</span>
+            <div>
+              <h2 class="text-xs font-bold text-white">Morning Punch-In</h2>
+              <p class="text-[10px] text-slate-400">Wednesday, 18 Nov 2026</p>
+            </div>
+          </div>
+          <span class="text-[10px] bg-slate-700 text-slate-300 font-bold px-2 py-0.5 rounded">Attendance</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+          <!-- Executive Profile Banner -->
+          <div class="bg-gradient-to-r from-indigo-950/80 to-slate-800 p-3.5 rounded-2xl border border-indigo-500/30 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 font-extrabold flex items-center justify-center text-sm border border-emerald-500/40">
+              AK
+            </div>
+            <div>
+              <h3 class="text-xs font-bold text-white">Amit Kumar</h3>
+              <p class="text-[11px] text-indigo-300">Gabriel India • Field Executive (EMP-004)</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Manager: Sales Manager Ritesh</p>
+            </div>
+          </div>
+
+          <!-- GPS Start Point -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-slate-400 uppercase">GPS Starting Point</span>
+              <span class="text-[9px] text-emerald-400 font-bold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Locked
+              </span>
+            </div>
+            <div class="text-xs font-bold text-white">Connaught Place Metro Gate 2</div>
+            <div class="text-[10px] text-slate-400 font-mono">28.6315° N, 77.2167° E (Accuracy: ±4m)</div>
+          </div>
+
+          <!-- Odometer Starting Entry -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 space-y-2">
+            <label class="text-[10px] font-bold text-slate-400 uppercase block">Starting Vehicle Odometer (KM)</label>
+            <div class="flex items-center gap-2">
+              <input type="number" value="12450" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl text-sm font-bold text-white p-2 text-center" />
+              <button class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-2 rounded-xl flex items-center gap-1">
+                <span>📷</span> Snap Meter
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 italic">Auto-calculates daily travel reimbursement.</p>
+          </div>
+
+          <!-- Start Shift Button -->
+          <button onclick="setScreen('beat')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition-all">
+            <span>✅</span> Punch In & Begin Beat Route
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 4: BEAT ROUTE & STOPS                             -->
+      <!-- ======================================================== -->
+      <div id="screen-beat" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold text-white">Today's Beat Route</h2>
+            <p class="text-[10px] text-slate-400">RT-0001 • Delhi Central FMCG</p>
+          </div>
+          <span class="text-[10px] bg-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded">2/5 Done</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5">
+          <!-- Route Progress Meter -->
+          <div class="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between text-xs">
+            <span class="text-slate-300 font-medium">Route Progress: <strong class="text-white">40%</strong></span>
+            <span class="text-emerald-400 font-bold">₹24,500 Booked</span>
+          </div>
+
+          <!-- Stop 1: Completed -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 opacity-75">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[9px] bg-emerald-500/20 text-emerald-400 font-bold px-1.5 py-0.5 rounded">1. Completed (09:45 AM)</span>
+                <h4 class="text-xs font-bold text-white mt-1">Metro Car Care</h4>
+                <p class="text-[10px] text-slate-400">Barakhamba Road • Retailer</p>
+              </div>
+              <span class="text-[11px] font-bold text-emerald-400">₹14,200</span>
+            </div>
+          </div>
+
+          <!-- Stop 2: Completed -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 opacity-75">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[9px] bg-emerald-500/20 text-emerald-400 font-bold px-1.5 py-0.5 rounded">2. Completed (10:30 AM)</span>
+                <h4 class="text-xs font-bold text-white mt-1">Hauz Khas Auto</h4>
+                <p class="text-[10px] text-slate-400">Aurobindo Marg • Wholesaler</p>
+              </div>
+              <span class="text-[11px] font-bold text-emerald-400">₹10,300</span>
+            </div>
+          </div>
+
+          <!-- Stop 3: ACTIVE STOP (In-Progress) -->
+          <div class="bg-gradient-to-br from-indigo-950/70 to-slate-800 p-3.5 rounded-2xl border-2 border-indigo-500 shadow-lg relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[9px] bg-amber-500/20 text-amber-400 font-bold px-1.5 py-0.5 rounded animate-pulse">3. Current Target (42m away)</span>
+                <h4 class="text-sm font-bold text-white mt-1">Sharma Auto Spares</h4>
+                <p class="text-[10px] text-indigo-300">Connaught Place, Radial Road 2</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Contact: Rajesh Sharma • 98112 34567</p>
+              </div>
+              <span class="text-xl">📍</span>
+            </div>
+
+            <!-- Action buttons for active stop -->
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <button onclick="setScreen('visit')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1 shadow">
+                <span>📍</span> Check-In Here
+              </button>
+              <button onclick="window.open('https://maps.google.com')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1">
+                <span>🧭</span> Google Maps
+              </button>
+            </div>
+          </div>
+
+          <!-- Stop 4: Planned -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[9px] bg-slate-700 text-slate-300 font-bold px-1.5 py-0.5 rounded">4. Planned (02:00 PM)</span>
+                <h4 class="text-xs font-bold text-white mt-1">Apollo Tyre Clinic</h4>
+                <p class="text-[10px] text-slate-400">Pusa Road, Karol Bagh</p>
+              </div>
+              <button onclick="setScreen('order')" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2 py-1 rounded-lg">
+                Preview
+              </button>
+            </div>
+          </div>
+
+          <!-- Stop 5: Planned -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[9px] bg-slate-700 text-slate-300 font-bold px-1.5 py-0.5 rounded">5. Planned (04:30 PM)</span>
+                <h4 class="text-xs font-bold text-white mt-1">Central Motors Depot</h4>
+                <p class="text-[10px] text-slate-400">Jhandewalan Extension</p>
+              </div>
+              <button class="text-[10px] bg-slate-700 text-slate-400 px-2 py-1 rounded-lg">
+                Pending
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 5: IN-STORE VISIT & CHECK-IN                      -->
+      <!-- ======================================================== -->
+      <div id="screen-visit" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+          <button onclick="setScreen('beat')" class="text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1">
+            ← Back
+          </button>
+          <span class="text-xs font-bold text-white">Visit Execution</span>
+          <span class="text-[10px] bg-indigo-500/20 text-indigo-300 font-bold px-2 py-0.5 rounded">VST-REP-103</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+          <!-- Outlet Card -->
+          <div class="bg-slate-800 p-3.5 rounded-2xl border border-slate-700">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[9px] bg-purple-500/20 text-purple-300 font-bold px-1.5 py-0.5 rounded">VCUST-00003</span>
+                <h3 class="text-sm font-bold text-white mt-1">Sharma Auto Spares</h3>
+                <p class="text-[11px] text-slate-300">Radial Road 2, Connaught Place</p>
+                <p class="text-[10px] text-slate-400 mt-1">Proprietor: Rajesh Sharma • Balance: <span class="text-amber-400">₹4,200</span></p>
+              </div>
+              <a href="tel:9811234567" class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/40">
+                📞
+              </a>
+            </div>
+          </div>
+
+          <!-- Geo-Fence Radar Indicator -->
+          <div class="bg-emerald-950/40 border border-emerald-500/40 p-3 rounded-2xl flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+              <div>
+                <div class="text-xs font-bold text-emerald-300">Inside Geo-Fence (42m away)</div>
+                <div class="text-[10px] text-slate-400">Target Geofence: 100m radius • Valid</div>
+              </div>
+            </div>
+            <button id="btn-checkin" onclick="toggleCheckin()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow">
+              Check-In
+            </button>
+          </div>
+
+          <!-- Storefront Photo Camera Snap -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-300">Storefront Photo Evidence</span>
+              <span class="text-[10px] text-emerald-400 font-bold">GPS Watermarked ✓</span>
+            </div>
+            <div class="h-28 bg-slate-900 border-2 border-dashed border-slate-700 rounded-xl flex flex-col items-center justify-center text-slate-400 hover:border-emerald-500 transition cursor-pointer relative overflow-hidden">
+              <div class="text-xl mb-1">📸</div>
+              <span class="text-[10px]">Tap to capture shop front with timestamp</span>
+              <div class="absolute bottom-1 right-2 text-[8px] font-mono text-slate-500">28.6315°N, 77.2167°E • 18/11/2026 10:45</div>
+            </div>
+          </div>
+
+          <!-- Visit Audit Checklist -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 space-y-2">
+            <span class="text-xs font-bold text-slate-300 block">Meeting Checklist</span>
+            <div class="space-y-1.5 text-xs text-slate-300">
+              <label class="flex items-center gap-2 bg-slate-900/60 p-2 rounded-xl">
+                <input type="checkbox" checked class="w-4 h-4 rounded text-emerald-500" />
+                <span>Showcase New Brake Pads Catalog</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-900/60 p-2 rounded-xl">
+                <input type="checkbox" checked class="w-4 h-4 rounded text-emerald-500" />
+                <span>Stock Audit & Physical Verification</span>
+              </label>
+              <label class="flex items-center gap-2 bg-slate-900/60 p-2 rounded-xl">
+                <input type="checkbox" class="w-4 h-4 rounded text-emerald-500" />
+                <span>Payment / Cheque Collection</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Action: Proceed to Spot Order -->
+          <button onclick="setScreen('order')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30">
+            <span>🛒</span> Take Commercial Spot Order →
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 6: SPOT ORDER BOOKING                             -->
+      <!-- ======================================================== -->
+      <div id="screen-order" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+          <button onclick="setScreen('visit')" class="text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1">
+            ← Back
+          </button>
+          <div>
+            <h2 class="text-xs font-bold text-white text-center">Spot Order Booking</h2>
+            <p class="text-[9px] text-slate-400 text-center">Sharma Auto Spares (VCUST-00003)</p>
+          </div>
+          <span class="text-[10px] bg-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded">Wholesale</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+          <!-- SKU Search Bar -->
+          <div class="relative">
+            <input type="text" placeholder="Search SKU, Brake Pads, Oil, Spark Plugs..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 pl-8 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+            <span class="absolute left-2.5 top-2.5 text-xs text-slate-400">🔍</span>
+          </div>
+
+          <!-- Product Item 1 -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 flex items-center justify-between">
+            <div>
+              <span class="text-[9px] font-mono text-indigo-400">SKU-BRK-019</span>
+              <h4 class="text-xs font-bold text-white">Ceramic Brake Pads (Front)</h4>
+              <p class="text-[10px] text-slate-400">Gabriel Premium Series</p>
+              <div class="text-xs font-bold text-emerald-400 mt-1">₹1,850.00 <span class="text-[9px] text-slate-400 line-through">₹2,100</span></div>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl p-1">
+              <button class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs">-</button>
+              <span class="text-xs font-bold px-1.5 text-white">4</span>
+              <button class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-xs">+</button>
+            </div>
+          </div>
+
+          <!-- Product Item 2 -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 flex items-center justify-between">
+            <div>
+              <span class="text-[9px] font-mono text-indigo-400">SKU-OIL-104</span>
+              <h4 class="text-xs font-bold text-white">Synthetic 5W-40 Engine Oil (4L)</h4>
+              <p class="text-[10px] text-slate-400">MaxLife Full Synthetic</p>
+              <div class="text-xs font-bold text-emerald-400 mt-1">₹1,420.00</div>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl p-1">
+              <button class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs">-</button>
+              <span class="text-xs font-bold px-1.5 text-white">2</span>
+              <button class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-xs">+</button>
+            </div>
+          </div>
+
+          <!-- Order Summary Card -->
+          <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-3.5 rounded-2xl border border-slate-700 space-y-1.5">
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>Subtotal (6 items)</span>
+              <span class="text-slate-200">₹10,240.00</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>Wholesale Margin (5%)</span>
+              <span class="text-emerald-400">-₹512.00</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>GST (18%)</span>
+              <span class="text-slate-200">₹1,751.04</span>
+            </div>
+            <div class="pt-2 border-t border-slate-700 flex justify-between text-xs font-bold text-white">
+              <span>Total Payable</span>
+              <span class="text-emerald-400 text-sm">₹11,479.00</span>
+            </div>
+          </div>
+
+          <!-- Confirm Button (Removed WhatsApp Invoice per instruction) -->
+          <button onclick="confirmOrder()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-lg">
+            <span>✅</span> Confirm & Submit Order
+          </button>
+        </div>
+
+        <!-- Order Reflection Live Modal (Overlay) -->
+        <div id="order-reflection-modal" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-50 p-4 flex flex-col justify-center items-center">
+          <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-4 w-full shadow-2xl space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center text-base">⏳</span>
+              <div>
+                <h4 class="text-xs font-bold text-white">Order #ORD-2026-1042 Submitted</h4>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="text-[9px] bg-amber-500/20 text-amber-300 font-bold px-1.5 py-0.5 rounded">Pending Approval</span>
+                  <span class="text-[10px] text-emerald-400 font-bold">₹11,479.00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Auto-Stamped System Remark Box -->
+            <div class="bg-indigo-950/40 p-2 rounded-xl border border-indigo-500/40 text-[9px] text-slate-300 font-mono">
+              <div class="text-[9px] font-bold text-indigo-300 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <span>🏷️</span> Auto-Stamped Order Remarks:
+              </div>
+              <div class="text-slate-300 leading-tight">
+                <strong>[FIELD SALES VISIT]</strong><br/>
+                • Rep: Amit Kumar (Sales Exec, EMP-004)<br/>
+                • Visit: VST-REP-103 • Route: RT-0001<br/>
+                • Outlet: Sharma Auto Spares (VCUST-00003)<br/>
+                • GPS Checked: 28.6315° N, 77.2167° E<br/>
+                • Status: Awaiting Sales Manager Approval
+              </div>
+            </div>
+
+            <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 space-y-1.5 text-[10px]">
+              <div class="font-bold text-slate-300 pb-1 border-b border-slate-800">System Pipeline Updates:</div>
+              <div class="flex items-start gap-1.5 text-slate-300">
+                <span class="text-amber-400">1.</span>
+                <span><strong>Central Orders:</strong> Listed in `/ca/orders` with badge <em>📍 Field Sales</em>.</span>
+              </div>
+              <div class="flex items-start gap-1.5 text-slate-300">
+                <span class="text-amber-400">2.</span>
+                <span><strong>Manager Telemetry:</strong> Manager Ritesh can 1-click approve from the manager dashboard.</span>
+              </div>
+              <div class="flex items-start gap-1.5 text-slate-300">
+                <span class="text-amber-400">3.</span>
+                <span><strong>Visit Details:</strong> Linked as <em>Productive Visit</em> with booked order.</span>
+              </div>
+              <div class="flex items-start gap-1.5 text-slate-300">
+                <span class="text-amber-400">4.</span>
+                <span><strong>Warehouse Inventory:</strong> Stock reserved upon Manager approval.</span>
+              </div>
+            </div>
+
+            <button onclick="dismissOrderModal()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-xl text-xs">
+              Continue Beat Route →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 7: NEW OUTLET ONBOARDING                          -->
+      <!-- ======================================================== -->
+      <div id="screen-new-cust" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+          <button onclick="setScreen('beat')" class="text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1">
+            ← Back
+          </button>
+          <span class="text-xs font-bold text-white">Onboard New Outlet</span>
+          <span class="text-[10px] text-slate-400">60s Form</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Shop / Outlet Name *</label>
+            <input type="text" placeholder="e.g. Apex Car Care & Garage" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2.5 text-white" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Customer Type</label>
+              <select class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white">
+                <option>Retailer</option>
+                <option>Wholesaler</option>
+                <option>Distributor</option>
+                <option>Mechanic / Garage</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Contact Person *</label>
+              <input type="text" placeholder="Owner Name" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Mobile Number *</label>
+              <input type="tel" placeholder="10-digit phone" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Assign Corridor</label>
+              <select class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white">
+                <option>RT-0001 (Delhi Central)</option>
+                <option>RT-0002 (Noida Sector)</option>
+                <option>RT-0003 (South Delhi)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Auto GPS Capture Button -->
+          <div class="bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-500/30 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">Auto-Capture Current GPS</div>
+              <div class="text-[9px] text-slate-400">Lat: 28.6320° N, Lon: 77.2180° E</div>
+            </div>
+            <button class="bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+              <span>📍</span> Locked
+            </button>
+          </div>
+
+          <!-- Storefront Photo -->
+          <div>
+            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Store Front Photo Evidence</label>
+            <div class="h-20 bg-slate-800 border border-dashed border-slate-700 rounded-xl flex items-center justify-center text-slate-400 text-xs gap-1 cursor-pointer hover:border-emerald-500 transition">
+              <span>📷</span> Tap to capture storefront
+            </div>
+          </div>
+
+          <button onclick="alert('New Customer Outlet Onboarded & Assigned to Route RT-0001!'); setScreen('beat');" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1 shadow-lg">
+            <span>💾</span> Save & Add to Today's Beat
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 8: DAY END & EVENING PUNCH-OUT                    -->
+      <!-- ======================================================== -->
+      <div id="screen-dayend" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🌙</span>
+            <div>
+              <h2 class="text-xs font-bold text-white">Evening Punch-Out</h2>
+              <p class="text-[10px] text-slate-400">Wrap up daily field work</p>
+            </div>
+          </div>
+          <span class="text-[10px] bg-purple-500/20 text-purple-300 font-bold px-2 py-0.5 rounded">Day Summary</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+          <!-- Day Performance Scorecard -->
+          <div class="bg-slate-800 p-3.5 rounded-2xl border border-slate-700 space-y-2">
+            <h3 class="text-xs font-bold text-slate-300 uppercase">Today's Achievements</h3>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-900/80 p-2 rounded-xl">
+                <span class="text-sm font-extrabold text-emerald-400 block">5 / 5</span>
+                <span class="text-[9px] text-slate-400">Visits Done</span>
+              </div>
+              <div class="bg-slate-900/80 p-2 rounded-xl">
+                <span class="text-sm font-extrabold text-indigo-400 block">₹35,979</span>
+                <span class="text-[9px] text-slate-400">Orders Booked</span>
+              </div>
+              <div class="bg-slate-900/80 p-2 rounded-xl">
+                <span class="text-sm font-extrabold text-amber-400 block">₹18,200</span>
+                <span class="text-[9px] text-slate-400">Payments Recd</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Odometer Closing -->
+          <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 space-y-2">
+            <label class="text-[10px] font-bold text-slate-400 uppercase block">Closing Vehicle Odometer (KM)</label>
+            <div class="flex items-center gap-2">
+              <input type="number" value="12492" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl text-sm font-bold text-white p-2 text-center" />
+              <button class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-2 rounded-xl flex items-center gap-1">
+                <span>📷</span> Snap Meter
+              </button>
+            </div>
+            <div class="p-2 rounded-xl bg-indigo-950/40 border border-indigo-500/30 flex justify-between text-[11px]">
+              <span class="text-slate-400">Total Distance Logged Today:</span>
+              <span class="text-emerald-400 font-bold">42.0 KM</span>
+            </div>
+          </div>
+
+          <!-- Daily Notes -->
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Day Handover / Notes for Manager</label>
+            <textarea rows="2" placeholder="All 5 visits completed. Sharma Auto requested delivery by Friday..." class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white"></textarea>
+          </div>
+
+          <button onclick="alert('Day Closed! Attendance & Odometer summary submitted to Sales Manager Ritesh.'); setScreen('login');" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-extrabold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg">
+            <span>🌙</span> Complete Day & Punch Out
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- MOBILE BOTTOM NAVIGATION DOCK                            -->
+      <!-- ======================================================== -->
+      <div id="mobile-bottom-dock" class="px-2 py-2 bg-slate-950/95 border-t border-slate-800 flex items-center justify-around z-50">
+        <!-- Tab 1: Dashboard (Executive or Manager based on active role) -->
+        <button onclick="navigateToDashboard()" id="tab-dash" class="tab-btn flex flex-col items-center gap-0.5 text-emerald-400">
+          <span class="text-base">📊</span>
+          <span class="text-[9px] font-bold" id="tab-dash-label">Dashboard</span>
+        </button>
+
+        <!-- Tab 2: Beat Route -->
+        <button onclick="setScreen('beat')" id="tab-beat" class="tab-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white">
+          <span class="text-base">🗺️</span>
+          <span class="text-[9px] font-semibold">Beat Route</span>
+        </button>
+
+        <!-- Tab 3: Spot Order -->
+        <button onclick="setScreen('order')" id="tab-order" class="tab-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white">
+          <span class="text-base">🛒</span>
+          <span class="text-[9px] font-semibold">Spot Order</span>
+        </button>
+
+        <!-- Tab 4: New Outlet / Approval -->
+        <button onclick="setScreen('new-cust')" id="tab-new-cust" class="tab-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white">
+          <span class="text-base">➕</span>
+          <span class="text-[9px] font-semibold">New Outlet</span>
+        </button>
+
+        <!-- Tab 5: Account / Logout -->
+        <button onclick="setScreen('login')" id="tab-login" class="tab-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-white">
+          <span class="text-base">👤</span>
+          <span class="text-[9px] font-semibold">Account</span>
+        </button>
+      </div>
+
+      <!-- Home Indicator Bar (Desktop Mockup Only) -->
+      <div class="hidden md:flex pb-1 pt-0.5 justify-center bg-slate-950">
+        <div class="w-32 h-1 bg-slate-600 rounded-full"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT LOGIC & INTERACTIVE STATE MACHINE             -->
+  <!-- ======================================================== -->
+  <script>
+    let currentRole = 'exec'; // 'exec' or 'mgr'
+    let isCheckedIn = false;
+    let isOffline = false;
+
+    // Initialize clock
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const el = document.getElementById('live-clock');
+      if (el) el.innerText = `${hours}:${minutes}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Screen Switcher
+    function setScreen(screenId) {
+      // Hide all screen views
+      document.querySelectorAll('.screen-view').forEach(el => el.classList.add('hidden'));
+
+      // Show target screen
+      const target = document.getElementById('screen-' + screenId);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      // Hide/Show bottom dock on login screen
+      const bottomDock = document.getElementById('mobile-bottom-dock');
+      if (bottomDock) {
+        if (screenId === 'login') {
+          bottomDock.classList.add('hidden');
+        } else {
+          bottomDock.classList.remove('hidden');
+        }
+      }
+
+      // Update Top Nav Pills (Desktop)
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+        btn.classList.add('text-slate-300');
+      });
+      const activePill = document.getElementById('btn-' + screenId);
+      if (activePill) {
+        activePill.classList.add('bg-emerald-600', 'text-white', 'shadow');
+        activePill.classList.remove('text-slate-300');
+      }
+
+      // Update Bottom Tab Dock Active State
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('text-emerald-400');
+        btn.classList.add('text-slate-400');
+      });
+
+      if (screenId === 'exec-dash' || screenId === 'mgr-dash') {
+        const tabDash = document.getElementById('tab-dash');
+        if (tabDash) {
+          tabDash.classList.add('text-emerald-400');
+          tabDash.classList.remove('text-slate-400');
+        }
+      } else {
+        const tab = document.getElementById('tab-' + screenId);
+        if (tab) {
+          tab.classList.add('text-emerald-400');
+          tab.classList.remove('text-slate-400');
+        }
+      }
+    }
+
+    // Automatic Role Detection based on email address/credentials
+    function detectRoleFromEmail(email) {
+      const clean = (email || '').toLowerCase().trim();
+      if (clean.includes('mgr') || clean.includes('manager') || clean.includes('ritesh') || clean.includes('admin')) {
+        return 'mgr';
+      }
+      return 'exec';
+    }
+
+    function autoDetectRoleFromEmail(email) {
+      const role = detectRoleFromEmail(email);
+      currentRole = role;
+      const badge = document.getElementById('detected-role-badge');
+      const rolePill = document.getElementById('desktop-role-pill');
+      if (badge) {
+        if (role === 'mgr') {
+          badge.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30";
+          badge.innerText = "Auto-detected: Sales Manager";
+        } else {
+          badge.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+          badge.innerText = "Auto-detected: Sales Executive";
+        }
+      }
+      if (rolePill) {
+        rolePill.innerText = role === 'mgr' ? "Active: Sales Manager" : "Active: Sales Executive";
+      }
+    }
+
+    function quickFillLogin(role) {
+      const emailInput = document.getElementById('login-email');
+      if (role === 'mgr') {
+        if (emailInput) emailInput.value = "ritesh.mgr@zyro.com";
+      } else {
+        if (emailInput) emailInput.value = "amit.exec@zyro.com";
+      }
+      autoDetectRoleFromEmail(emailInput ? emailInput.value : '');
+      handleLoginSubmit(new Event('submit'));
+    }
+
+    function handleLoginSubmit(e) {
+      if (e) e.preventDefault();
+      const emailInput = document.getElementById('login-email');
+      const email = emailInput ? emailInput.value : '';
+      const detectedRole = detectRoleFromEmail(email);
+      currentRole = detectedRole;
+
+      const rolePill = document.getElementById('desktop-role-pill');
+      if (rolePill) {
+        rolePill.innerText = detectedRole === 'mgr' ? "Active: Sales Manager" : "Active: Sales Executive";
+      }
+
+      if (detectedRole === 'mgr') {
+        setScreen('mgr-dash');
+      } else {
+        setScreen('exec-dash');
+      }
+    }
+
+    function quickSwitchRole(targetRole) {
+      currentRole = targetRole;
+      const rolePill = document.getElementById('desktop-role-pill');
+      if (rolePill) {
+        rolePill.innerText = targetRole === 'exec' ? "Active: Sales Executive" : "Active: Sales Manager";
+      }
+      if (targetRole === 'exec') {
+        setScreen('exec-dash');
+      } else {
+        setScreen('mgr-dash');
+      }
+    }
+
+    function navigateToDashboard() {
+      if (currentRole === 'mgr') {
+        setScreen('mgr-dash');
+      } else {
+        setScreen('exec-dash');
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const pass = document.getElementById('login-pass');
+      const icon = document.getElementById('pass-eye-icon');
+      if (pass.type === 'password') {
+        pass.type = 'text';
+        icon.innerText = '🙈';
+      } else {
+        pass.type = 'password';
+        icon.innerText = '👁️';
+      }
+    }
+
+    function toggleCheckin() {
+      const btn = document.getElementById('btn-checkin');
+      isCheckedIn = !isCheckedIn;
+      if (isCheckedIn) {
+        btn.innerText = 'Checked-In ✓';
+        btn.classList.remove('bg-emerald-600');
+        btn.classList.add('bg-emerald-800', 'text-emerald-200');
+      } else {
+        btn.innerText = 'Check-In';
+        btn.classList.remove('bg-emerald-800', 'text-emerald-200');
+        btn.classList.add('bg-emerald-600', 'text-white');
+      }
+    }
+
+    function confirmOrder() {
+      const modal = document.getElementById('order-reflection-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function dismissOrderModal() {
+      const modal = document.getElementById('order-reflection-modal');
+      if (modal) modal.classList.add('hidden');
+      setScreen('beat');
+    }
+
+    function approveManagerOrderDirect(cardId, orderNum) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full py-1">
+            <div>
+              <div class="text-[11px] font-bold text-emerald-400">✓ Order ${orderNum} Approved!</div>
+              <div class="text-[9px] text-slate-400">Inventory reserved • Queued for Warehouse Dispatch</div>
+            </div>
+            <span class="text-[9px] bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded">Confirmed</span>
+          </div>
+        `;
+        card.className = "p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 transition-all";
+      }
+    }
+
+    function toggleOfflineMode() {
+      isOffline = !isOffline;
+      const ribbon = document.getElementById('offline-ribbon');
+      const text = document.getElementById('network-status-text');
+      const btn = document.getElementById('toggle-online-btn');
+      const signal = document.getElementById('signal-badge');
+
+      if (isOffline) {
+        ribbon.classList.remove('hidden');
+        text.innerText = 'Mode: Offline (Queued)';
+        btn.className = "px-3 py-1 text-xs font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30 transition flex items-center gap-1.5";
+        signal.innerText = 'Offline';
+        signal.className = "text-[10px] text-amber-400 font-bold";
+      } else {
+        ribbon.classList.add('hidden');
+        text.innerText = 'Mode: Online (5G)';
+        btn.className = "px-3 py-1 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 transition flex items-center gap-1.5";
+        signal.innerText = '5G';
+        signal.className = "text-[10px] text-emerald-400 font-bold";
+      }
+    }
+
+    // Default start screen: Login (Role is auto-detected on sign-in)
+    autoDetectRoleFromEmail(document.getElementById('login-email') ? document.getElementById('login-email').value : 'amit.exec@zyro.com');
+    setScreen('login');
+  </script>
+</body>
+</html>

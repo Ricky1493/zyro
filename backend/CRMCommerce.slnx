@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="CRMCommerce.API/CRMCommerce.API.csproj" />
+  <Project Path="CRMCommerce.BAL/CRMCommerce.BAL.csproj" />
+  <Project Path="CRMCommerce.COMMON/CRMCommerce.COMMON.csproj" />
+  <Project Path="CRMCommerce.DAL/CRMCommerce.DAL.csproj" />
+  <Project Path="CRMCommerce.MODEL/CRMCommerce.MODEL.csproj" />
+</Solution>

@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS cms_menus (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    company_id INT UNSIGNED NOT NULL,
+    menu_type VARCHAR(50) NOT NULL, -- 'header' or 'footer'
+    parent_id INT NULL,
+    label VARCHAR(255) NOT NULL,
+    url VARCHAR(500) NOT NULL,
+    new_tab TINYINT(1) DEFAULT 0,
+    sort_order INT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
+    FOREIGN KEY (parent_id) REFERENCES cms_menus(id) ON DELETE CASCADE
+);

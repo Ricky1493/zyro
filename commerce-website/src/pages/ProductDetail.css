@@ -1,0 +1,258 @@
+.product-detail-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  background-color: #F8FAFC;
+  min-h: 100vh;
+}
+
+.product-layout {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  gap: 40px;
+  align-items: start;
+  background: #fff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.product-gallery {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.main-image-container {
+  width: 100%;
+  height: 550px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  position: relative;
+  cursor: zoom-in;
+}
+
+.main-image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.5s ease;
+}
+
+.main-image-container:hover img {
+  transform: scale(1.1);
+}
+
+.thumbnail-container {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.thumbnail-container::-webkit-scrollbar {
+  height: 4px;
+}
+
+.thumbnail-container::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+
+.thumbnail {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+
+.thumbnail.active {
+  border-color: #0F4C81;
+  box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.1);
+}
+
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .product-layout {
+    grid-template-columns: 40% 60%;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 992px) {
+  .product-layout {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .main-image-container {
+    height: 400px;
+  }
+}
+
+@media (max-width: 576px) {
+  .main-image-container {
+    height: 300px;
+  }
+  
+  .product-detail-page {
+    padding: 10px;
+  }
+}
+
+/* Product Info Styles */
+.product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sku-brand-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.sku-badge {
+  background: #f1f5f9;
+  color: #64748b;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.brand-link {
+  color: #0F4C81;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.product-name {
+  font-size: 32px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.price-section {
+  background: #f8fafc;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #f1f5f9;
+}
+
+.price-amount {
+  font-size: 36px;
+  font-weight: 900;
+  color: #0F4C81;
+}
+
+.mrp-amount {
+  text-decoration: line-through;
+  color: #94a3b8;
+  font-size: 18px;
+  margin-left: 10px;
+}
+
+.discount-badge {
+  background: #FF6B00;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 900;
+  margin-left: 10px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.btn-primary {
+  flex: 1;
+  background: #0F4C81;
+  color: white;
+  padding: 16px;
+  border-radius: 12px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: #0d4270;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 76, 129, 0.2);
+}
+
+.btn-secondary {
+  flex: 1;
+  background: transparent;
+  color: #0F4C81;
+  padding: 16px;
+  border-radius: 12px;
+  font-weight: 800;
+  border: 2px solid #0F4C81;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(15, 76, 129, 0.05);
+}
+
+.short-description {
+  color: #475569;
+  line-height: 1.6;
+}
+
+.features-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+@media (max-width: 576px) {
+  .features-list {
+    grid-template-columns: 1fr;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+}

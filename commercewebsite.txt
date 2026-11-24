@@ -1,0 +1,749 @@
+# PHASE 7.3 – PUBLIC WEBSITE PRODUCT CATALOG (AUDIT + ENHANCE + TEST)
+
+IMPORTANT
+
+Phase 7.3 must be developed in a separate React application.
+
+Project:
+
+commerce-website
+
+Do NOT build inside commerce-admin.
+
+Do NOT use admin layouts.
+
+Do NOT use admin routes.
+
+This is the public-facing website.
+
+====================================================
+CURRENT STATUS
+==============
+
+Completed
+
+✔ Phase 7.1 Website Configuration
+
+✔ Phase 7.2 CMS Management
+
+====================================================
+
+Before coding:
+
+Analyze existing implementation.
+
+Check:
+
+CMS APIs
+
+Product APIs
+
+Website Configuration APIs
+
+Theme APIs
+
+SEO APIs
+
+====================================================
+
+Do NOT duplicate existing functionality.
+
+Reuse existing APIs wherever possible.
+
+====================================================
+OBJECTIVE
+=========
+
+Build public website product catalog.
+
+Support:
+
+Product Discovery
+
+Product Search
+
+Dynamic Product Hierarchy
+
+SEO URLs
+
+Product Details
+
+Product Enquiry
+
+CRM Integration
+
+====================================================
+ARCHITECTURE
+============
+
+Solution
+
+├── commerce-admin
+│
+├── commerce-website
+│
+└── commerce-api
+
+====================================================
+MULTI TENANT REQUIREMENT
+========================
+
+Website must load based on:
+
+Domain
+
+Subdomain
+
+Company
+
+====================================================
+
+Example
+
+guptamotors.com
+
+↓
+
+Load Company
+
+↓
+
+Load Theme
+
+↓
+
+Load CMS
+
+↓
+
+Load Products
+
+====================================================
+
+gabriel.demo.com
+
+↓
+
+Load Gabriel Theme
+
+↓
+
+Load CMS
+
+↓
+
+Load Products
+
+====================================================
+PUBLIC WEBSITE MENU
+===================
+
+Home
+
+About Us
+
+Products
+
+Categories
+
+Blogs
+
+Contact Us
+
+Login
+
+====================================================
+PRODUCT HIERARCHY SUPPORT
+=========================
+
+IMPORTANT
+
+Do NOT hardcode:
+
+Category
+
+Subcategory
+
+Brand
+
+====================================================
+
+Use Product Hierarchy Configuration.
+
+====================================================
+
+Example 1
+
+Gabriel
+
+Category
+
+Subcategory
+
+Optional Subcategory
+
+Make
+
+Model
+
+Product
+
+====================================================
+
+Example 2
+
+Gupta Motors
+
+Category
+
+Make
+
+Model
+
+Product
+
+====================================================
+
+Example 3
+
+E-Commerce
+
+Category
+
+Subcategory
+
+Brand
+
+Product
+
+====================================================
+
+Filters must be generated dynamically.
+
+====================================================
+PRODUCT LISTING PAGE
+====================
+
+Features
+
+Search
+
+Dynamic Filters
+
+Pagination
+
+Grid View
+
+List View
+
+Sorting
+
+====================================================
+
+Sort Options
+
+Newest
+
+Price Low To High
+
+Price High To Low
+
+Featured
+
+Most Viewed
+
+====================================================
+PRODUCT CARD
+============
+
+Image
+
+Product Name
+
+Short Description
+
+Price (If Enabled)
+
+Stock (If Enabled)
+
+Enquiry Button
+
+====================================================
+
+Catalog Settings must control visibility.
+
+====================================================
+PRODUCT DETAIL PAGE
+===================
+
+Sections
+
+Product Images
+
+Description
+
+Specifications
+
+Documents
+
+Videos
+
+Related Products
+
+Enquiry Form
+
+====================================================
+
+Fields
+
+Product Name
+
+SKU
+
+Product Code
+
+Short Description
+
+Long Description
+
+Price
+
+Stock
+
+Features
+
+Specifications
+
+====================================================
+PRODUCT MEDIA
+=============
+
+Multiple Images
+
+Zoom Image
+
+PDF Documents
+
+Videos
+
+YouTube
+
+MP4
+
+====================================================
+RELATED PRODUCTS
+================
+
+Based On
+
+Category
+
+Hierarchy
+
+Brand
+
+Company Rules
+
+====================================================
+PRODUCT SEARCH
+==============
+
+Search By
+
+Product Name
+
+SKU
+
+Product Code
+
+Keywords
+
+Hierarchy Values
+
+====================================================
+PRODUCT ENQUIRY
+===============
+
+Visible if:
+
+Product Enquiry Enabled
+
+====================================================
+
+Fields
+
+Name
+
+Mobile
+
+Email
+
+Message
+
+Product Reference
+
+====================================================
+
+Flow
+
+Product Detail
+
+↓
+
+Send Enquiry
+
+↓
+
+CRM Lead Created
+
+↓
+
+Assigned To Sales Team
+
+====================================================
+CRM INTEGRATION
+===============
+
+Verify Existing CRM Settings
+
+Website Enquiry To Lead
+
+Product Enquiry To Lead
+
+Auto Lead Assignment
+
+====================================================
+
+Create Lead Automatically.
+
+====================================================
+SEO REQUIREMENTS
+================
+
+Product SEO URL
+
+Meta Title
+
+Meta Description
+
+Keywords
+
+Canonical URL
+
+Open Graph
+
+Structured Data
+
+====================================================
+
+Example
+
+/products/brake-pad-toyota-corolla
+
+====================================================
+THEME ENGINE
+============
+
+Load Theme From Company Configuration
+
+Logo
+
+Favicon
+
+Primary Color
+
+Secondary Color
+
+====================================================
+
+Verify Theme Applied Automatically.
+
+====================================================
+CATALOG SETTINGS VALIDATION
+===========================
+
+Verify Existing Settings
+
+Show Price
+
+Show Stock
+
+Show Dealer Price
+
+Show Videos
+
+Show Documents
+
+Show Related Products
+
+====================================================
+
+Catalog must follow configuration.
+
+====================================================
+API VALIDATION
+==============
+
+Analyze Existing APIs First.
+
+Reuse Existing APIs.
+
+Create Missing APIs Only.
+
+====================================================
+
+Catalog
+
+GET /api/catalog/products
+
+GET /api/catalog/product/{id}
+
+====================================================
+
+Filters
+
+GET /api/catalog/filters
+
+====================================================
+
+Search
+
+GET /api/catalog/search
+
+====================================================
+
+Related Products
+
+GET /api/catalog/product/{id}/related
+
+====================================================
+
+Enquiry
+
+POST /api/catalog/enquiry
+
+====================================================
+REACT REQUIREMENTS
+==================
+
+Pages
+
+Home
+
+Product Listing
+
+Product Detail
+
+Search
+
+Category Page
+
+404
+
+====================================================
+
+Components
+
+Header
+
+Footer
+
+Banner
+
+Product Card
+
+Filters
+
+Search Bar
+
+Enquiry Modal
+
+====================================================
+
+Use
+
+React 19
+
+Vite
+
+Material UI
+
+Redux Toolkit
+
+React Router
+
+Axios
+
+====================================================
+DEMO DATA
+=========
+
+Create Demo Products
+
+====================================================
+
+Category
+
+Brake System
+
+====================================================
+
+Make
+
+Toyota
+
+====================================================
+
+Model
+
+Corolla
+
+====================================================
+
+Products
+
+Brake Pad
+
+Brake Disc
+
+Brake Shoe
+
+====================================================
+
+Create Product Images
+
+Documents
+
+Videos
+
+====================================================
+TESTING REQUIREMENTS
+====================
+
+Test Case 1
+
+Homepage Loads
+
+====================================================
+
+Test Case 2
+
+Product Listing Loads
+
+====================================================
+
+Test Case 3
+
+Filters Work
+
+====================================================
+
+Test Case 4
+
+Search Works
+
+====================================================
+
+Test Case 5
+
+Product Detail Loads
+
+====================================================
+
+Test Case 6
+
+Related Products Load
+
+====================================================
+
+Test Case 7
+
+Product Enquiry Submitted
+
+Verify CRM Lead Created
+
+====================================================
+
+Test Case 8
+
+SEO URL Works
+
+====================================================
+
+Test Case 9
+
+Theme Loads Correctly
+
+====================================================
+
+Test Case 10
+
+Company Isolation
+
+Company A Products
+
+Must Not Appear For Company B
+
+====================================================
+
+Test Case 11
+
+Responsive Design
+
+Mobile
+
+Tablet
+
+Desktop
+
+====================================================
+OUTPUT REQUIRED
+===============
+
+1. Existing Website Analysis
+
+2. Existing API Analysis
+
+3. Missing Features Found
+
+4. Bugs Found
+
+5. API Issues
+
+6. UI Issues
+
+7. Fixes Applied
+
+8. Enhancements Added
+
+9. Demo Data Created
+
+10. Test Results
+
+11. SQL Verification Queries
+
+12. Postman Collection
+
+13. Manual Testing Guide
+
+14. Validation Report
+
+IMPORTANT
+
+Do not mark Phase 7.3 complete until:
+
+Product Catalog works.
+
+Filters work.
+
+Search works.
+
+SEO URLs work.
+
+Product Enquiry creates CRM Lead.
+
+Theme Engine works.
+
+Company Isolation works.
+
+All tests pass successfully.

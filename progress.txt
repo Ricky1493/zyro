@@ -1,0 +1,37 @@
+Project Zyro - Current Development Progress
+
+Date: June 26, 2026
+
+1. Module-based Routing & Public Website Access
+-----------------------------------------------
+- Created `PublicSiteGateway.jsx` as the main entry point to conditionally redirect users based on the company's active modules (`CRM`, `Commerce`, `Static Website`).
+- Integrated the new `PublicSiteGateway` into `AppRouter.jsx` to intercept the root `/` and `/home` paths.
+- Mapped routing rules:
+  * If ONLY CRM is enabled (or both Commerce and Static are disabled): Redirects securely to `/ca/login`.
+  * If ONLY Static Website is enabled: Renders `/page/home` via `StaticHomepage.jsx`.
+  * If Commerce is enabled: Renders `/home` via `CommerceHomepage.jsx`.
+- Set up a robust `PublicLayout.jsx` handling shared UI across the public storefront/website, including the Header (Dynamic Logo, Menus) and Footer (Copyright, Social Links, Menus).
+
+2. Backend Public APIs
+-----------------------------------------------
+- Developed robust public `[AllowAnonymous]` endpoints in `PublicControllers.cs` specifically to serve unauthenticated site visitors:
+  * `GET /api/public/init`: Bootstraps the application by resolving the company from the domain (or hardcoded companyCode) and returning core settings (Branding, Menus, Footer, and active module states).
+  * `GET /api/public/cms/pages/{slug}`: Fetches static page content from the database for the dynamic static CMS pages.
+- Modified `PublicRepository.cs` and `IPublicRepository.cs`:
+  * Resolved mapping issues with MySQL integer data types in Dapper.
+  * Corrected the SQL query to resolve companies by using the `website_url` column with a `LIKE` check instead of non-existent subdomain columns.
+  * Correctly cast boolean `TINYINT(1)` conversions to prevent C# runtime cast exceptions.
+- Updated `Phase7CmsDtos.cs` to accurately reflect the `PageDto`.
+
+3. CMS Module Functionality (Company Admin)
+-----------------------------------------------
+- Fixed the "Failed to save settings" issue within the CMS Footer Management screen (`FooterManager.jsx`).
+- Upgraded the Navigation Menu Builder (`NavigationMenuManager.jsx`) to include an "Add All Pages" shortcut feature.
+- Improved the Navigation list UI to clearly show Parent page names to make nested menus easier to manage.
+- Identified that CRM contact forms correctly map directly to the CRM Lead Management pipeline (via `sp_CMS_SubmitContactForm`).
+
+4. Next Steps
+-----------------------------------------------
+- Fully finalize any remaining layout styles inside `StaticHomepage.jsx` and `CommerceHomepage.jsx` if further refinements are needed.
+- Build out the Contact Us page UI to hook up with the existing `sp_CMS_SubmitContactForm` if it hasn't been visually implemented yet.
+- Implement Analytics Management within the CMS if needed (Pending).

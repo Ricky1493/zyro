@@ -1,0 +1,273 @@
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import {
+  Box, Card, CardContent, Typography, Button, TextField, Table,
+  TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
+  Grid, Divider, CircularProgress, Alert, Paper, Container
+} from '@mui/material';
+import {
+  CheckCircle, Verified, Security, AssignmentTurnedIn, Print,
+  Storefront, MonetizationOn
+} from '@mui/icons-material';
+import toast from 'react-hot-toast';
+import { crmService } from '../../../services/crmServices';
+
+export default function PublicQuoteAcceptance() {
+  const { publicToken } = useParams();
+
+  const [loading, setLoading] = useState(true);
+  const [quote, setQuote] = useState(null);
+  const [error, setError] = useState(null);
+
+  // Digital Acceptance Form
+  const [signerName, setSignerName] = useState('');
+  const [signerTitle, setSignerTitle] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [orderResult, setOrderResult] = useState(null);
+
+  useEffect(() => {
+    loadPublicQuote();
+  }, [publicToken]);
+
+  const loadPublicQuote = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await crmService.getPublicQuotation(publicToken);
+      const data = res.data?.data || res.data;
+      if (!data) throw new Error('Proposal not found or link expired');
+      setQuote(data);
+      if (data.status === 'Accepted') {
+        setOrderResult({
+          message: 'This proposal was digitally accepted and confirmed.',
+          orderNumber: 'CONFIRMED'
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      setError(err.response?.data?.message || err.message || 'Proposal could not be loaded');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAcceptProposal = async () => {
+    if (!signerName.trim()) {
+      toast.error('Please enter your full name for digital signature');
+      return;
+    }
+    if (!signerTitle.trim()) {
+      toast.error('Please enter your professional designation/title');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await crmService.acceptPublicQuotation(publicToken, {
+        signerName,
+        signerTitle,
+        signatureData: `DIGITAL_SIGNATURE:${signerName}|${signerTitle}|${new Date().toISOString()}`
+      });
+      const data = res.data?.data || res.data || {};
+      setOrderResult(data);
+      toast.success('Proposal accepted successfully! Sales order generated.');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to accept proposal');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Container maxWidth="md" sx={{ py: 10, textAlign: 'center' }}>
+        <CircularProgress size={48} />
+        <Typography variant="body1" color="text.secondary" sx={{ mt: 2 }}>
+          Loading official proposal document...
+        </Typography>
+      </Container>
+    );
+  }
+
+  if (error || !quote) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 10 }}>
+        <Alert severity="error" sx={{ p: 3, borderRadius: 2 }}>
+          <Typography variant="h6" fontWeight={800}>Proposal Unavailable</Typography>
+          <Typography variant="body2" sx={{ mt: 1 }}>{error || 'The requested quotation link is invalid or expired.'}</Typography>
+        </Alert>
+      </Container>
+    );
+  }
+
+  return (
+    <Box sx={{ bgcolor: '#f3f4f6', minHeight: '100vh', py: 4 }}>
+      <Container maxWidth="md">
+        {/* Top Header Card */}
+        <Paper elevation={0} sx={{ p: 4, mb: 3, borderRadius: 3, border: '1px solid #e5e7eb' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
+            <Box>
+              <Chip label="OFFICIAL COMMERCIAL PROPOSAL" color="primary" size="small" sx={{ fontWeight: 800, mb: 1 }} />
+              <Typography variant="h4" fontWeight={900} color="text.primary">
+                {quote.companyName || 'Zyro Commercial B2B'}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Verified Vendor Portal • Quotation #{quote.quoteNumber} (Rev {quote.revisionNumber})
+              </Typography>
+            </Box>
+            <Box sx={{ textAlign: { sm: 'right' } }}>
+              <Typography variant="h5" fontWeight={900} color="primary.main">
+                ₹{Number(quote.grandTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+              </Typography>
+              <Typography variant="caption" color="error.main" fontWeight={700} display="block">
+                Valid Until: {quote.validUntil ? new Date(quote.validUntil).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '30 Days'}
+              </Typography>
+              <Button startIcon={<Print />} size="small" onClick={() => window.print()} sx={{ mt: 1 }}>
+                Print Proposal
+              </Button>
+            </Box>
+          </Box>
+
+          <Divider sx={{ my: 3 }} />
+
+          {/* Line Items Table */}
+          <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
+            Itemized Goods & Services
+          </Typography>
+          <TableContainer sx={{ border: '1px solid #e5e7eb', borderRadius: 2 }}>
+            <Table size="small">
+              <TableHead sx={{ bgcolor: '#f9fafb' }}>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: 800 }}>#</TableCell>
+                  <TableCell sx={{ fontWeight: 800 }}>Description</TableCell>
+                  <TableCell sx={{ fontWeight: 800 }}>SKU</TableCell>
+                  <TableCell sx={{ fontWeight: 800 }} align="right">Qty</TableCell>
+                  <TableCell sx={{ fontWeight: 800 }} align="right">Rate (₹)</TableCell>
+                  <TableCell sx={{ fontWeight: 800 }} align="right">Amount (₹)</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {(quote.items || []).map((item, idx) => (
+                  <TableRow key={idx}>
+                    <TableCell>{idx + 1}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{item.productName}</TableCell>
+                    <TableCell><Chip label={item.sku || 'N/A'} size="small" variant="outlined" /></TableCell>
+                    <TableCell align="right">{item.quantity}</TableCell>
+                    <TableCell align="right">₹{Number(item.unitPrice).toLocaleString('en-IN')}</TableCell>
+                    <TableCell align="right" sx={{ fontWeight: 800 }}>
+                      ₹{Number(item.lineTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          {/* Pricing Summary */}
+          <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
+            <Box sx={{ width: 300, p: 2, bgcolor: '#f9fafb', borderRadius: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+                <Typography variant="body2" color="text.secondary">Subtotal:</Typography>
+                <Typography variant="body2" fontWeight={700}>₹{Number(quote.subtotal).toLocaleString('en-IN')}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+                <Typography variant="body2" color="text.secondary">Discount ({quote.discountPercent}%):</Typography>
+                <Typography variant="body2" color="error.main" fontWeight={700}>-₹{Number(quote.discountAmount).toLocaleString('en-IN')}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+                <Typography variant="body2" color="text.secondary">GST Tax:</Typography>
+                <Typography variant="body2" fontWeight={700}>+₹{Number(quote.taxAmount).toLocaleString('en-IN')}</Typography>
+              </Box>
+              <Divider sx={{ my: 1 }} />
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography variant="h6" fontWeight={800}>Grand Total:</Typography>
+                <Typography variant="h6" fontWeight={900} color="primary.main">
+                  ₹{Number(quote.grandTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
+
+          {/* Terms */}
+          <Box sx={{ mt: 3, p: 2, bgcolor: '#f9fafb', borderRadius: 2 }}>
+            <Typography variant="caption" fontWeight={800} color="text.secondary">COMMERCIAL TERMS & POLICIES</Typography>
+            <Typography variant="body2" sx={{ whiteSpace: 'pre-line', mt: 0.5, color: 'text.secondary' }}>
+              {quote.termsAndConditions || 'Payment: Net 30 days upon delivery. Warranty as per manufacturer standard.'}
+            </Typography>
+          </Box>
+        </Paper>
+
+        {/* Digital Signature & Acceptance Portal Card */}
+        {orderResult ? (
+          <Paper elevation={0} sx={{ p: 4, borderRadius: 3, bgcolor: '#ecfdf5', border: '1px solid #10b981', textAlign: 'center' }}>
+            <CheckCircle sx={{ fontSize: 60, color: '#059669', mb: 1 }} />
+            <Typography variant="h4" fontWeight={900} color="#065f46">
+              Quotation Accepted!
+            </Typography>
+            <Typography variant="body1" sx={{ mt: 1, color: '#047857' }}>
+              {orderResult.message || 'Your digital acceptance has been confirmed.'}
+            </Typography>
+            {orderResult.orderNumber && (
+              <Chip
+                label={`Sales Order: ${orderResult.orderNumber}`}
+                color="success"
+                sx={{ mt: 2, py: 2, px: 1, fontSize: '1rem', fontWeight: 800 }}
+              />
+            )}
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
+              A copy of the confirmed sales order and quotation agreement has been registered in the system.
+            </Typography>
+          </Paper>
+        ) : (
+          <Paper elevation={0} sx={{ p: 4, borderRadius: 3, border: '1px solid #e5e7eb' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+              <Security color="primary" />
+              <Typography variant="h6" fontWeight={800}>
+                Digital Acceptance & Order Confirmation
+              </Typography>
+            </Box>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              By signing below and clicking Accept, you confirm authorization to approve this quotation and initiate the sales order.
+            </Typography>
+
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Authorized Signer Full Name"
+                  placeholder="e.g. Rahul Sharma"
+                  value={signerName}
+                  onChange={(e) => setSignerName(e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Professional Designation / Title"
+                  placeholder="e.g. VP Procurement / Director"
+                  value={signerTitle}
+                  onChange={(e) => setSignerTitle(e.target.value)}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  size="large"
+                  startIcon={<AssignmentTurnedIn />}
+                  onClick={handleAcceptProposal}
+                  disabled={submitting}
+                  sx={{ py: 1.5, fontWeight: 800, fontSize: '1rem', bgcolor: '#059669', '&:hover': { bgcolor: '#047857' } }}
+                >
+                  {submitting ? 'Confirming Acceptance...' : `Accept Proposal & Confirm Order (₹${Number(quote.grandTotal).toLocaleString('en-IN')})`}
+                </Button>
+              </Grid>
+            </Grid>
+          </Paper>
+        )}
+      </Container>
+    </Box>
+  );
+}

@@ -1,0 +1,400 @@
+BILLING & ACCOUNTING SOFTWARE COMPLETE MODULE LIST Business: Retail +
+Wholesale Architecture: Single Company Accounting: Full Double-Entry
+Accounting Platform: Web Application Market: India
+
+============================================================ 1.
+DASHBOARD & ANALYTICS
+============================================================ - Business
+overview dashboard - Today’s, weekly and monthly sales - Purchase
+summary - Gross profit and net profit - Cash in hand and bank balances -
+Customer outstanding - Supplier outstanding - Inventory valuation -
+Low-stock and out-of-stock alerts - Top-selling and slow-moving
+products - Payment collection summary - Sales and purchase charts -
+Date-range filters and drill-down
+
+============================================================ 2. COMPANY
+& ORGANIZATION MANAGEMENT
+============================================================ - Company
+profile and legal details - GSTIN, PAN and business registration
+details - Company address and contact details - Financial year
+configuration - Branch management - Warehouse management - Business bank
+accounts - Company logo and invoice branding - Regional settings,
+currency and time zone - Document numbering configuration
+
+============================================================ 3. USER,
+ROLE & ACCESS MANAGEMENT
+============================================================ - User
+management - Role management - Permission management - User-to-role
+mapping - Branch-level access - Module-level access - View, create,
+edit, delete, approve, post, cancel and export permissions - Login and
+session management - Password reset - Login attempt controls - User
+activity history
+
+Suggested roles: - Owner / Administrator - Accountant - Store Manager -
+Salesperson - Cashier - Purchase Manager - Inventory Manager - Auditor
+
+============================================================ 4. MASTER
+DATA MANAGEMENT
+============================================================ 4.1
+Customer Master - Customer code and name - Mobile, email and contact
+person - GSTIN and PAN - Billing and shipping addresses - State and
+place-of-supply details - Customer type: Retail / Wholesale - Credit
+limit and credit days - Opening balance - Price list assignment - Active
+/ inactive status
+
+4.2 Supplier Master - Supplier code and name - Contact details - GSTIN
+and PAN - Billing address - Payment terms - Credit days - Opening
+balance - Bank details - Active / inactive status
+
+4.3 Product Master - Product name and description - SKU and barcode -
+Category and subcategory - Brand - HSN/SAC code - Base unit and
+alternate units - Unit conversion factors - Purchase price - Retail
+selling price - Wholesale selling price - Minimum selling price - GST
+rate - Reorder level - Opening stock - Batch, expiry and serial-number
+tracking - Product image - Active / inactive status
+
+4.4 Other Masters - Product categories - Brands - Units of measurement -
+Unit conversions - HSN/SAC codes - GST tax rates - Price lists - Payment
+terms - Payment methods - Expense categories - Account groups - Chart of
+accounts - Cost centres - Warehouses - Salespersons
+
+============================================================ 5. SALES
+MANAGEMENT
+============================================================ - Retail
+POS billing - Wholesale sales invoices - Sales quotations / estimates -
+Sales orders - Delivery challans - Invoice generation - Draft invoices -
+Invoice approval and posting - Customer-specific pricing - Bulk quantity
+and multiple units - Item-wise discount - Bill-level discount -
+Inclusive and exclusive GST - Cash, UPI, card, bank and credit
+payments - Split payments - Partial payment - Credit sales - Customer
+credit-limit validation - Hold and resume POS bills - Barcode scanning -
+Product search - Thermal printer support - A4 invoice printing - PDF
+invoice generation - Email / WhatsApp invoice sharing - Salesperson
+assignment - Sales register - Invoice cancellation and reversal - Sales
+history
+
+============================================================ 6. RETAIL
+POS ============================================================ - Fast
+counter billing - Barcode scanner support - Keyboard-first operation -
+Product grid and search - Cart management - Quantity and rate editing -
+Item and bill discounts - Tax calculation - Multiple payment modes -
+Split tender - Cash received and change calculation - Customer
+selection - Walk-in customer billing - Hold / recall bill - Return and
+refund - Cash drawer opening and closing - Cashier shift management -
+Day-end cash reconciliation - Thermal receipt printing - POS sales
+summary
+
+============================================================ 7.
+WHOLESALE & DISTRIBUTION
+============================================================ - Wholesale
+customer pricing - Customer-specific price lists - Bulk and carton
+sales - Multiple units and conversion - Minimum order quantity - Sales
+order booking - Credit limit and credit days - Credit approval
+workflow - Stock reservation - Partial delivery - Multiple deliveries
+against one order - Multiple invoices against one order - Delivery
+challan - Backorder management - Salesperson / agent assignment -
+Customer outstanding and ageing - Wholesale sales reports
+
+============================================================ 8. PURCHASE
+MANAGEMENT
+============================================================ - Purchase
+requisition (optional) - Purchase orders - Supplier approval - Goods
+Receipt Note (GRN) - Quantity and quality verification - Purchase
+invoices / bills - Purchase bill entry - Purchase price history -
+Freight and additional landed costs - GST and input tax credit capture -
+Partial goods receipt - Purchase returns - Supplier debit notes -
+Supplier credit notes - Purchase register - Supplier outstanding -
+Purchase approval workflow
+
+============================================================ 9.
+INVENTORY & STOCK MANAGEMENT
+============================================================ - Opening
+stock - Stock ledger - Stock summary - Stock in and stock out -
+Warehouse-wise stock - Branch-wise stock - Stock transfers - Stock
+adjustments - Physical stock verification - Stock reservation -
+Available, reserved and in-transit quantities - Damaged and expired
+stock - Batch tracking - Expiry tracking - Serial-number tracking -
+Reorder levels - Low-stock alerts - Stock valuation - FIFO / moving
+weighted average valuation - Stock ageing - Slow-moving and dead stock
+reports - Inventory reconciliation
+
+============================================================ 10. SALES
+RETURNS & PURCHASE RETURNS
+============================================================ - Sales
+return against original invoice - Partial and full returns - Return
+quantity validation - Returned goods inspection - Resalable stock
+handling - Damaged stock handling - Customer credit note - Customer
+refund - Customer balance adjustment - Purchase return against supplier
+bill - Supplier debit note - Supplier refund / balance adjustment - GST
+reversal and accounting adjustments - Return register
+
+============================================================ 11.
+ACCOUNTING & FINANCE
+============================================================ -
+Double-entry accounting engine - Chart of accounts - Account groups -
+General ledger - Sub-ledgers - Journal vouchers - Contra vouchers -
+Payment vouchers - Receipt vouchers - Sales vouchers - Purchase
+vouchers - Debit notes - Credit notes - Opening balances - Cash book -
+Bank book - Trial balance - Profit and Loss statement - Balance Sheet -
+Cash Flow statement - Cost centres - Financial year closing - Period
+locking - Ledger reconciliation - Account balance inquiry - Voucher
+reversal and adjustment
+
+Accounting rule: Every posted voucher must have total debit equal to
+total credit. Posted financial documents must not be silently edited or
+deleted. Corrections must use controlled reversal or adjustment entries.
+
+============================================================ 12.
+ACCOUNTS RECEIVABLE
+============================================================ - Customer
+invoices and balances - Customer receipts - Advance receipts - Payment
+allocation - Partial settlement - Unallocated receipts - Customer credit
+notes - Customer refunds - Credit limit monitoring - Due-date tracking -
+Outstanding ageing - Customer ledger - Collection reports - Payment
+reminders
+
+============================================================ 13.
+ACCOUNTS PAYABLE
+============================================================ - Supplier
+bills and balances - Supplier payments - Advance payments - Payment
+allocation - Partial settlement - Unallocated payments - Supplier debit
+notes - Supplier refunds - Due-date tracking - Supplier ageing -
+Supplier ledger - Payment planning - Payables reports
+
+============================================================ 14. PAYMENT
+& BANK MANAGEMENT
+============================================================ - Customer
+receipts - Supplier payments - Cash payments and receipts - Bank
+payments and receipts - UPI transactions - Card payments - Cheque
+payments - Split payments - Payment methods - Payment allocation against
+invoices - Bank accounts - Cash accounts - Bank transfers - Bank
+statement import - Bank reconciliation - Unmatched transaction
+handling - Customer refunds - Supplier refunds - Payment register
+
+============================================================ 15. GST &
+TAX COMPLIANCE (INDIA)
+============================================================ - GST
+configuration - GSTIN storage and validation integration - HSN/SAC
+management - CGST, SGST and IGST calculation - Cess - Inclusive and
+exclusive tax pricing - Place-of-supply handling - Reverse Charge
+Mechanism (RCM) - Exempt, nil-rated and non-GST supplies - Input Tax
+Credit tracking - Output GST tracking - GST sales register - GST
+purchase register - GSTR-1 data preparation - GSTR-3B summary - GST
+reconciliation - E-invoice integration - IRN and signed QR code
+storage - E-way bill integration - Credit/debit note reporting - GST
+audit reports
+
+Note: GST rules, thresholds, eligibility and filing integrations must be
+validated against current Indian regulations and authorized service
+providers.
+
+============================================================ 16. EXPENSE
+MANAGEMENT
+============================================================ - Expense
+categories - Expense entry - Expense bills and attachments - Cash and
+bank expense payments - Petty cash - Office rent - Salary and wages -
+Electricity and utilities - Transport and freight - Repairs and
+maintenance - Recurring expenses - Expense approval - Expense vouchers -
+Expense reports
+
+============================================================ 17. CRM &
+CUSTOMER RELATIONSHIP
+============================================================ - Customer
+profile and history - Customer communication history - Customer
+follow-ups - Salesperson assignment - Customer notes - Customer
+segmentation - Customer purchase history - Payment behaviour - Customer
+reminders - Loyalty points and rewards (optional) - Coupons and
+promotions (optional)
+
+============================================================ 18. REPORTS
+& BUSINESS ANALYTICS
+============================================================ Sales
+Reports: - Daily / monthly sales - Sales register - Product-wise sales -
+Customer-wise sales - Salesperson-wise sales - Retail vs wholesale
+sales - Discount report - Sales return report - Gross margin report
+
+Purchase Reports: - Purchase register - Supplier-wise purchase -
+Product-wise purchase - Purchase return report - Purchase price
+comparison
+
+Inventory Reports: - Stock summary - Stock ledger - Warehouse-wise
+stock - Stock valuation - Batch and expiry report - Low-stock report -
+Stock ageing - Slow-moving stock
+
+Accounting Reports: - General ledger - Cash book - Bank book - Journal
+register - Trial balance - Profit and Loss - Balance Sheet - Cash Flow -
+Account statements
+
+Party Reports: - Customer outstanding - Supplier outstanding -
+Receivable ageing - Payable ageing - Customer ledger - Supplier ledger -
+Collection and payment reports
+
+GST Reports: - GST sales register - GST purchase register - Output tax
+summary - Input tax credit summary - GSTR-1 preparation - GSTR-3B
+summary - Tax reconciliation
+
+Report features: - Date filters - Branch / warehouse filters - Product /
+customer / supplier filters - Drill-down to source documents - Excel and
+PDF export - Print - Saved filters
+
+============================================================ 19.
+APPROVAL & WORKFLOW MANAGEMENT
+============================================================ - Purchase
+order approval - Purchase bill approval - Sales discount approval -
+Credit-limit override approval - Stock adjustment approval - Stock
+transfer approval - Expense approval - Journal voucher approval -
+Invoice cancellation approval - Configurable approval limits - Approval
+history - Rejection reasons - Delegated approvals
+
+============================================================ 20.
+NOTIFICATION & COMMUNICATION
+============================================================ - Email
+notifications - SMS notifications - WhatsApp notifications - Invoice
+sharing - Payment reminders - Outstanding reminders - Low-stock alerts -
+Expiry alerts - Approval notifications - System alerts - Notification
+templates - Delivery status tracking
+
+============================================================ 21.
+DOCUMENT & FILE MANAGEMENT
+============================================================ - Customer
+documents - Supplier documents - Purchase bill attachments - Expense
+bill attachments - Product images - Invoice PDFs - Delivery documents -
+GST documents - File access permissions - Document download and
+preview - File storage integration
+
+============================================================ 22. SYSTEM
+ADMINISTRATION & SETTINGS
+============================================================ - Company
+settings - Financial year settings - Branch settings - Warehouse
+settings - Currency and regional settings - GST settings - Invoice
+templates - Thermal printer settings - Document numbering - Payment
+settings - Inventory valuation settings - Negative stock policy -
+Discount settings - Credit policy - Email and SMS configuration - API
+configuration - Backup settings - Data import and export - System
+preferences
+
+============================================================ 23. AUDIT,
+SECURITY & BACKUP
+============================================================ - Audit
+logs - User activity tracking - Document status history -
+Before-and-after value tracking - Login history - Failed login
+tracking - Role-based access control - Permission checks - Session
+management - Secure password hashing - API authentication -
+Sensitive-data masking - Database backup - Backup encryption - Restore
+testing - Error logging - Monitoring and alerts
+
+============================================================ 24.
+INTEGRATIONS
+============================================================ - GST /
+e-invoice service provider - E-way bill service provider - Payment
+gateway - Bank statement import - Email provider - SMS provider -
+WhatsApp Business provider - Barcode scanner - Thermal printer - Excel
+import/export - PDF generation - Cloud file storage - External
+accounting / ERP APIs (optional)
+
+============================================================ 25.
+RECOMMENDED APPLICATION MENU
+============================================================ 1.
+Dashboard 2. Sales - POS Billing - Sales Invoices - Sales Orders -
+Quotations - Delivery Challans - Sales Returns - Credit Notes 3.
+Purchase - Purchase Orders - Goods Receipt Notes - Purchase Bills -
+Purchase Returns - Debit Notes 4. Inventory - Products - Categories -
+Brands - Units - Stock Summary - Stock Ledger - Stock Transfers - Stock
+Adjustments - Warehouses - Batches and Expiry 5. Parties - Customers -
+Suppliers - Customer Outstanding - Supplier Outstanding 6. Accounting -
+Chart of Accounts - Journal Vouchers - Contra Vouchers - General
+Ledger - Trial Balance - Profit and Loss - Balance Sheet - Cash Flow 7.
+Payments - Receipts - Payments - Bank Accounts - Bank Reconciliation 8.
+Expenses - Expense Entry - Expense Categories 9. GST & Compliance - GST
+Dashboard - Sales Register - Purchase Register - GSTR-1 - GSTR-3B -
+E-Invoice - E-Way Bill 10. CRM 11. Reports 12. Approvals 13.
+Notifications 14. Administration - Company - Branches - Financial
+Years - Users - Roles and Permissions - Settings 15. Audit Logs
+
+============================================================ 26.
+RECOMMENDED DATABASE TABLE GROUPS
+============================================================
+Organization: - companies - branches - financial_years -
+fiscal_periods - warehouses - document_sequences
+
+Security: - users - roles - permissions - user_roles -
+role_permissions - user_branches - user_sessions
+
+Masters: - customers - customer_addresses - suppliers -
+supplier_addresses - products - product_categories - brands - units -
+product_units - price_lists - product_prices - tax_rates -
+product_taxes - payment_terms
+
+Sales: - sales_orders - sales_order_items - sales_invoices -
+sales_invoice_items - delivery_challans - sales_returns -
+sales_return_items - credit_notes
+
+Purchase: - purchase_orders - purchase_order_items - goods_receipts -
+goods_receipt_items - purchase_invoices - purchase_invoice_items -
+purchase_returns - debit_notes
+
+Inventory: - stock_ledger - stock_balances - stock_reservations -
+stock_transfers - stock_transfer_items - stock_adjustments -
+stock_adjustment_items - product_batches - product_opening_stock
+
+Accounting: - account_groups - accounts - vouchers - voucher_entries -
+journal_entries - cost_centres - voucher_cost_allocations -
+account_opening_balances
+
+Payments: - payments - payment_methods - payment_allocations -
+bank_accounts - bank_transactions - bank_reconciliations -
+bank_reconciliation_items
+
+Tax and compliance: - tax_transactions - gst_return_periods -
+einvoice_records - eway_bill_records
+
+Operations: - expense_categories - expenses - expense_items -
+approval_workflows - approval_requests - approval_actions -
+notifications - notification_templates - attachments - audit_logs -
+document_status_history - system_settings
+
+============================================================ 27.
+DEVELOPMENT PRIORITY
+============================================================ Phase 1 -
+Foundation: - Project setup - Company and financial year -
+Authentication - Users, roles and permissions - Master data - Products,
+units and GST
+
+Phase 2 - Inventory: - Warehouses - Stock ledger - Stock balances -
+Stock adjustments - Stock transfers - Stock valuation
+
+Phase 3 - Sales: - Retail POS - Wholesale sales - Sales orders - Sales
+invoices - Delivery challans - Sales returns
+
+Phase 4 - Purchase: - Purchase orders - GRN - Purchase bills - Purchase
+returns - Supplier balances
+
+Phase 5 - Accounting: - Chart of accounts - Double-entry posting
+engine - General ledger - Receipts and payments - Customer and supplier
+ledgers - Trial balance - P&L and Balance Sheet
+
+Phase 6 - Advanced: - Bank reconciliation - Expenses - GST reports -
+E-invoice and E-way bill integrations - Approvals - CRM - Notifications
+
+Phase 7 - Production readiness: - Security testing - Accounting
+reconciliation - Inventory reconciliation - Performance testing - Backup
+and restore testing - User acceptance testing - Production deployment
+
+============================================================ 28. CORE
+ACCEPTANCE RULES
+============================================================ - Every
+posted voucher must balance: total debit = total credit. - Every stock
+movement must have a traceable source document. - Posted documents must
+not be silently edited or deleted. - Corrections must use controlled
+reversals or adjustments. - Invoice numbers must be unique within the
+configured series. - Duplicate API requests must not create duplicate
+transactions. - Customer and supplier balances must reconcile with their
+ledgers. - Stock valuation must reconcile with inventory control
+accounts. - GST reports must reconcile with tax ledger balances. -
+Closed financial periods must prevent unauthorized postings. - All
+important actions must be recorded in audit logs. - Financial reports
+must be generated from posted accounting data.
+
+============================================================ END OF
+BILLING SOFTWARE MODULE REQUIREMENTS
+============================================================

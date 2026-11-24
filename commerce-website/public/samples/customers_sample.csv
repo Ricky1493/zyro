@@ -1,0 +1,3 @@
+CustomerCode,CustomerName,ContactPerson,Mobile,AlternateMobile,Email,GstNumber,PanNumber,CompanyName,Status,Remarks
+CUST001,Acme Corp,John Doe,9876543210,9123456780,john.doe@acme.com,27AADCB2230M1Z2,AADCB2230M,Acme Corporation,Active,VIP Customer
+CUST002,Globex Inc,Jane Smith,9123456780,,jane.smith@globex.com,,,,Active,

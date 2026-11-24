@@ -1,0 +1,350 @@
+{
+  "info": {
+    "name": "Phase 8 Inventory & Stock Management",
+    "description": "API validation collection for Phase 8 Inventory. Set baseUrl, credentials, IDs, and token before running live workflow tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:7100/api" },
+    { "key": "email", "value": "companyadmin@zyro.com" },
+    { "key": "password", "value": "Admin@123" },
+    { "key": "companyCode", "value": "ZYRODEMO" },
+    { "key": "token", "value": "" },
+    { "key": "companyId", "value": "1" },
+    { "key": "warehouseId", "value": "1" },
+    { "key": "toWarehouseId", "value": "2" },
+    { "key": "productId", "value": "1" },
+    { "key": "variantId", "value": "" },
+    { "key": "orderId", "value": "1" },
+    { "key": "dispatchId", "value": "1" },
+    { "key": "returnId", "value": "1" },
+    { "key": "batchId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Company Admin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('login succeeded', () => pm.response.to.have.status(200));",
+              "if (body && body.data) {",
+              "  pm.collectionVariables.set('token', body.data.accessToken || '');",
+              "  pm.collectionVariables.set('companyId', String(body.data.companyId || pm.collectionVariables.get('companyId')));",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"companyCode\": \"{{companyCode}}\"\n}"
+        },
+        "url": "{{baseUrl}}/ca/auth/login"
+      }
+    },
+    {
+      "name": "Warehouses - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"warehouseCode\": \"MAIN\",\n  \"warehouseName\": \"Main Warehouse\",\n  \"contactPerson\": \"Inventory Admin\",\n  \"mobile\": \"9999999999\",\n  \"email\": \"inventory@example.com\",\n  \"address\": \"Main stock location\",\n  \"status\": \"Active\"\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/warehouses"
+      }
+    },
+    {
+      "name": "Warehouses - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/warehouses?status=Active&page=1&pageSize=20"
+      }
+    },
+    {
+      "name": "Opening Stock - Save",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"warehouseId\": {{warehouseId}},\n  \"productId\": {{productId}},\n  \"variantId\": null,\n  \"quantity\": 100,\n  \"rate\": 250,\n  \"remarks\": \"Postman opening stock\"\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/opening-stock"
+      }
+    },
+    {
+      "name": "Opening Stock - History",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/opening-stock/history?warehouseId={{warehouseId}}"
+      }
+    },
+    {
+      "name": "Stock Ledger - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/ledger?warehouseId={{warehouseId}}&productId={{productId}}"
+      }
+    },
+    {
+      "name": "Reservation - Manual Reserve",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": {{orderId}},\n  \"referenceNumber\": \"MANUAL-RES-001\",\n  \"warehouseId\": {{warehouseId}},\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"variantId\": null,\n      \"quantity\": 2\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/reserve"
+      }
+    },
+    {
+      "name": "Reservation - List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/reservations?status=Reserved"
+      }
+    },
+    {
+      "name": "Reservation - Release",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": {{orderId}},\n  \"referenceNumber\": \"MANUAL-RES-001\",\n  \"warehouseId\": {{warehouseId}},\n  \"releaseStatus\": \"Released\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"variantId\": null,\n      \"quantity\": 2\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/release"
+      }
+    },
+    {
+      "name": "Dispatch - Create With Warehouse",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dispatchNumber\": \"\",\n  \"orderId\": {{orderId}},\n  \"warehouseId\": {{warehouseId}},\n  \"dispatchDate\": null,\n  \"courierName\": \"Manual Courier\",\n  \"trackingNumber\": \"TRACK-PH8-001\",\n  \"remarks\": \"Phase 8 stock deduction test\",\n  \"status\": \"Dispatched\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"variantId\": null,\n      \"quantityDispatched\": 1\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/dispatch"
+      }
+    },
+    {
+      "name": "Return - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"returnNumber\": \"\",\n  \"orderId\": {{orderId}},\n  \"warehouseId\": {{warehouseId}},\n  \"reason\": \"Phase 8 restock test\",\n  \"totalQty\": 1,\n  \"status\": \"Pending\",\n  \"remarks\": \"Return created from Postman\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"variantId\": null,\n      \"quantityReturned\": 1,\n      \"condition\": \"Saleable\",\n      \"remarks\": \"Saleable restock\"\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/returns"
+      }
+    },
+    {
+      "name": "Return - Approve",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Approved\",\n  \"remarks\": \"Approved from Phase 8 Postman collection\"\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/returns/{{returnId}}/status"
+      }
+    },
+    {
+      "name": "Transfer - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fromWarehouseId\": {{warehouseId}},\n  \"toWarehouseId\": {{toWarehouseId}},\n  \"remarks\": \"Phase 8 transfer test\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"variantId\": null,\n      \"quantity\": 1\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/transfer"
+      }
+    },
+    {
+      "name": "Adjustment - Save",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"warehouseId\": {{warehouseId}},\n  \"productId\": {{productId}},\n  \"variantId\": null,\n  \"physicalQty\": 95,\n  \"reason\": \"Cycle Count\",\n  \"remarks\": \"Phase 8 adjustment test\"\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/adjustment"
+      }
+    },
+    {
+      "name": "Batch - Save",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"warehouseId\": {{warehouseId}},\n  \"productId\": {{productId}},\n  \"variantId\": null,\n  \"batchNumber\": \"BATCH-PH8-001\",\n  \"mfgDate\": \"2026-01-01T00:00:00\",\n  \"expDate\": \"2027-01-01T00:00:00\",\n  \"quantity\": 10\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/batches"
+      }
+    },
+    {
+      "name": "Serial Number - Save",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"warehouseId\": {{warehouseId}},\n  \"productId\": {{productId}},\n  \"variantId\": null,\n  \"batchId\": {{batchId}},\n  \"serialNumber\": \"SER-PH8-001\",\n  \"status\": \"Available\"\n}"
+        },
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/serial-numbers"
+      }
+    },
+    {
+      "name": "Reports - Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/inventory/dashboard"
+      }
+    },
+    {
+      "name": "Reports - Stock Summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/reports/stock-summary"
+      }
+    },
+    {
+      "name": "Reports - Stock Ledger",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/reports/stock-ledger?warehouseId={{warehouseId}}&productId={{productId}}"
+      }
+    },
+    {
+      "name": "Reports - Stock Movement",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/reports/stock-movement"
+      }
+    },
+    {
+      "name": "Reports - Low Stock",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/reports/low-stock"
+      }
+    },
+    {
+      "name": "Reports - Inventory Valuation",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/reports/inventory-valuation"
+      }
+    },
+    {
+      "name": "Reports - Warehouse Stock",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/reports/warehouse-stock?warehouseId={{warehouseId}}"
+      }
+    },
+    {
+      "name": "Reports - Serials",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/reports/serial-numbers"
+      }
+    },
+    {
+      "name": "Reports - Batches",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/companies/{{companyId}}/reports/batches"
+      }
+    }
+  ]
+}

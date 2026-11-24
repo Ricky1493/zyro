@@ -1,0 +1,572 @@
+You are a senior UI/UX designer and React frontend engineer.
+
+Redesign and fully improve the complete CRM module shown in the attached screenshot. The current CRM Leads page looks clean but basic. Upgrade it into a premium, modern, enterprise CRM dashboard similar in quality to HubSpot, Zoho CRM, Salesforce Lightning, and Linear.
+
+Important:
+- Keep the existing CRM business logic, APIs, database fields, routes, permissions, and backend integration unchanged.
+- Do not remove any current functionality.
+- Improve UI, UX, responsiveness, consistency, validation, loading states, empty states, error states, and user flow.
+- Review every CRM page, every button, every popup, modal, dropdown, action icon, table link, sidebar item, and navigation route.
+- Ensure every clickable element opens the correct linked page, drawer, modal, or action.
+- Use React + Vite + Material UI or the existing project UI framework.
+- Build reusable components and avoid duplicate code.
+
+## Main Objective
+
+Create a modern CRM module with:
+- Clean enterprise dashboard layout
+- Premium spacing and typography
+- Better table usability
+- Better lead management workflow
+- Better forms and modals
+- Responsive desktop, tablet, and mobile design
+- Smooth micro interactions
+- Consistent blue primary color system
+- Modern cards, shadows, borders, hover states, and empty states
+
+---
+
+# Global CRM Layout Improvements
+
+Redesign the complete CRM layout:
+
+1. Left Sidebar
+- Modern collapsible sidebar.
+- Show logo, workspace/company name, navigation menu, user profile section.
+- Add active menu indicator with blue background and left accent border.
+- Add tooltip on collapsed sidebar icons.
+- Add expandable submenu support.
+- Add smooth collapse/expand animation.
+- Sidebar items:
+  - Dashboard
+  - CRM Dashboard
+  - CRM Leads
+  - CRM Reports
+  - Employees
+  - Roles & Permissions
+  - Settings
+  - Audit Logs
+- Add role-based menu visibility.
+- Add badge counts where applicable, for example:
+  - Leads count
+  - Pending follow-ups
+  - Notifications
+
+2. Top Header
+- Breadcrumb navigation.
+- Global search icon / command palette.
+- Notification dropdown.
+- Theme toggle light/dark mode.
+- User profile dropdown with:
+  - My Profile
+  - Change Password
+  - Company Settings
+  - Logout
+- Online/offline status indicator.
+- Mobile hamburger menu.
+
+3. Page Header
+- Large page title.
+- Short description.
+- Right-side action buttons.
+- Responsive button grouping.
+- Support primary, secondary, outlined, and danger actions.
+- Add page-level loading skeleton.
+
+---
+
+# CRM Leads Module
+
+Redesign the CRM Leads page shown in screenshot.
+
+## Leads List Page
+
+Create a premium lead listing page with:
+
+### Header Actions
+- Add Lead button
+- Import Excel button
+- Export Excel button
+- Download Sample File button
+- Bulk Assign button
+- Bulk Change Status button
+- Bulk Delete button with confirmation modal
+
+### KPI Summary Cards
+Show cards above the table:
+- Total Leads
+- New Leads
+- Contacted Leads
+- Qualified Leads
+- Converted Leads
+- Lost Leads
+- Leads Due for Follow-up Today
+
+Each card should:
+- Have icon
+- Count
+- Percentage trend
+- Clickable filter behavior
+- Loading skeleton state
+
+### Advanced Filters
+Create a collapsible filter section with:
+- Search by lead name, mobile, email, company, lead code
+- Status dropdown
+- Assigned To dropdown
+- Source dropdown
+- Date range filter
+- Follow-up date filter
+- City / State filter
+- Lead priority filter
+- Clear filters button
+- Save filter option
+- Filter count badge
+
+### Leads Table
+Create modern data table with:
+- Sticky header
+- Column sorting
+- Column visibility selector
+- Pagination
+- Page size selector
+- Row selection checkbox
+- Bulk actions toolbar
+- Responsive horizontal scroll
+- Row hover state
+- Empty state illustration
+- Loading skeleton rows
+- Error state with retry button
+
+Columns:
+- Checkbox
+- Lead Code
+- Lead Name
+- Company
+- Mobile
+- Email
+- Source
+- Assigned To
+- Priority
+- Status
+- Last Activity
+- Next Follow-up
+- Created Date
+- Actions
+
+Status should use colored chips:
+- New
+- Contacted
+- Qualified
+- Proposal Sent
+- Negotiation
+- Converted
+- Lost
+- Junk
+
+Priority should use chips:
+- Low
+- Medium
+- High
+- Urgent
+
+Actions dropdown should include:
+- View Lead
+- Edit Lead
+- Assign Lead
+- Add Follow-up
+- Add Note
+- Change Status
+- Convert to Customer
+- Delete Lead
+
+Do not use too many small icons without labels. Use a “More Actions” menu for secondary actions.
+
+---
+
+# Add / Edit Lead Modal
+
+Create a modern large modal or right-side drawer.
+
+Sections:
+
+## Basic Information
+- Lead Name
+- Mobile Number
+- Alternate Mobile
+- Email
+- Company Name
+- Designation
+- Website
+
+## Lead Details
+- Lead Source
+- Lead Status
+- Lead Priority
+- Assigned To
+- Estimated Deal Value
+- Requirement / Interested Product
+- Lead Description
+
+## Address Information
+- Address
+- City
+- State
+- Country
+- Pincode
+
+## Follow-up Information
+- Next Follow-up Date
+- Follow-up Time
+- Follow-up Type
+- Reminder option
+
+## Validation
+- Required field validation
+- Mobile number validation
+- Email validation
+- Duplicate mobile/email warning
+- Show inline errors
+- Disable submit while saving
+- Success toast after save
+
+Buttons:
+- Cancel
+- Save as Draft
+- Save Lead
+- Save & Add Another
+
+---
+
+# Lead Detail Page
+
+Create a dedicated Lead Details page.
+
+Layout:
+- Lead profile header with avatar initials.
+- Lead name, company, mobile, email, source, assigned employee.
+- Status and priority chips.
+- Quick action buttons:
+  - Edit
+  - Call
+  - WhatsApp
+  - Email
+  - Add Follow-up
+  - Convert Lead
+  - More Actions
+
+Tabs:
+1. Overview
+2. Activities
+3. Follow-ups
+4. Notes
+5. Documents
+6. Deals / Opportunities
+7. Audit History
+
+Overview should show:
+- Lead information card
+- Contact information card
+- Address card
+- Requirement card
+- Assignment card
+- Timeline summary
+- Upcoming follow-up card
+
+Activities tab:
+- Timeline UI
+- Call logs
+- Email logs
+- WhatsApp logs
+- Status changes
+- Assignment changes
+- Notes
+
+Follow-ups tab:
+- Follow-up table
+- Add follow-up modal
+- Mark completed action
+- Reschedule action
+- Overdue highlighting
+
+Notes tab:
+- Add note editor
+- Note list
+- Edit/delete own notes based on permission
+
+Documents tab:
+- Upload document
+- File preview
+- Download
+- Delete permission
+
+Audit history:
+- Show who changed what and when.
+
+---
+
+# CRM Dashboard
+
+Create a modern CRM Dashboard with:
+
+## KPI Cards
+- Total Leads
+- New Leads Today
+- Leads Assigned Today
+- Follow-ups Due Today
+- Overdue Follow-ups
+- Conversion Rate
+- Total Sales Pipeline Value
+
+## Charts
+- Leads by Source
+- Leads by Status
+- Monthly Lead Trend
+- Conversion Funnel
+- Employee-wise Lead Performance
+- Follow-up Completion Rate
+
+## Widgets
+- Upcoming Follow-ups
+- Overdue Follow-ups
+- Recently Added Leads
+- Top Performing Employees
+- Recent Activities
+- Quick Add Lead button
+
+Charts should support:
+- Date range filter
+- Employee filter
+- Source filter
+- Export chart data
+
+---
+
+# CRM Reports Module
+
+Create report pages with:
+
+1. Lead Source Report
+2. Lead Status Report
+3. Employee Performance Report
+4. Follow-up Report
+5. Conversion Report
+6. Lost Lead Report
+7. Lead Aging Report
+8. Daily / Weekly / Monthly Lead Report
+
+Features:
+- Date range filter
+- Employee filter
+- Source filter
+- Status filter
+- Export Excel
+- Export PDF
+- Print report
+- Chart + table view
+- Drill-down to lead list
+- Pagination
+- Saved report filters
+
+---
+
+# Employees Module
+
+Improve Employees module:
+
+- Employee listing with search, filters, status, department, role.
+- Add Employee modal.
+- Edit Employee modal.
+- Employee profile page.
+- Employee performance dashboard.
+- Assigned leads section.
+- Follow-up performance.
+- Role and permission mapping.
+- Activate/deactivate employee.
+- Reset password.
+- Audit history.
+
+---
+
+# Roles & Permissions Module
+
+Create a clean permission management screen.
+
+Features:
+- Role list on left.
+- Permission matrix on right.
+- Module-wise permissions:
+  - View
+  - Add
+  - Edit
+  - Delete
+  - Export
+  - Import
+  - Assign
+  - Approve
+- CRM specific permissions:
+  - View all leads
+  - View assigned leads only
+  - Assign leads
+  - Convert leads
+  - Delete leads
+  - Export leads
+- Clone role.
+- Create custom role.
+- Warning modal before changing permissions.
+
+---
+
+# Settings Module
+
+Create CRM Settings pages:
+
+1. Lead Sources
+2. Lead Status Master
+3. Follow-up Types
+4. Lead Priority Master
+5. Industry Master
+6. City / State Master
+7. Notification Settings
+8. Email Template Settings
+9. WhatsApp Template Settings
+10. CRM General Settings
+11. Import Mapping Settings
+
+Each master page should have:
+- Listing table
+- Add/Edit modal
+- Activate/deactivate toggle
+- Search
+- Pagination
+- Audit history
+
+---
+
+# Audit Logs Module
+
+Create modern audit logs page.
+
+Columns:
+- Date and Time
+- User
+- Module
+- Action
+- Record Name
+- Old Value
+- New Value
+- IP Address
+- Device / Browser
+
+Features:
+- Search
+- Date range filter
+- User filter
+- Module filter
+- Action filter
+- View details drawer
+- Export audit logs
+- Pagination
+
+---
+
+# Import Excel Flow
+
+Create complete Import Leads flow:
+
+Step 1: Upload Excel file  
+Step 2: Validate file  
+Step 3: Map Excel columns with CRM fields  
+Step 4: Preview records  
+Step 5: Show duplicate records  
+Step 6: Import confirmation  
+Step 7: Import success/failure summary  
+
+Include:
+- Download sample file
+- Required column indication
+- Duplicate mobile/email handling
+- Skip duplicate / update duplicate option
+- Error Excel download
+- Import progress bar
+- Import history page
+
+---
+
+# UX Requirements
+
+- Use modern Material UI components.
+- Use responsive breakpoints.
+- Use consistent spacing system.
+- Use 8px spacing grid.
+- Use rounded cards with subtle shadows.
+- Avoid excessive borders.
+- Use accessible colors and contrast.
+- Use tooltip for icon-only actions.
+- Use confirmation dialogs for delete, bulk delete, convert lead, deactivate employee.
+- Use toast notifications for success/error messages.
+- Use skeleton loaders.
+- Use empty state illustrations.
+- Use error boundary UI.
+- Use optimistic UI where safe.
+- Add keyboard support:
+  - Enter to search
+  - Escape to close modal
+  - Ctrl + K for global search
+- Maintain clean and professional enterprise appearance.
+
+---
+
+# Technical Requirements
+
+- React + Vite.
+- Use reusable components:
+  - PageHeader
+  - DataTable
+  - FilterPanel
+  - StatusChip
+  - PriorityChip
+  - ConfirmDialog
+  - FormDrawer
+  - EmptyState
+  - LoadingSkeleton
+  - ActivityTimeline
+  - KPIStatCard
+  - PermissionMatrix
+- Use React Hook Form for forms.
+- Use Yup or Zod validation.
+- Use React Query or Redux Toolkit for API state management.
+- Use Axios service layer.
+- Create clean folder structure.
+- Add TypeScript types if project supports TypeScript.
+- Keep API integration separate from UI components.
+- Do not hardcode data; use mock data only temporarily with clear API placeholders.
+- Preserve existing routes and add missing routes where needed.
+- Check every sidebar menu, action button, table action, popup, modal, dropdown, and linked page for proper navigation and functionality.
+
+---
+
+# Deliverables
+
+1. Redesigned complete CRM module.
+2. Fully responsive UI.
+3. All CRM pages connected through navigation.
+4. Working modals and drawers.
+5. Working filters, search, sorting, pagination, and bulk actions.
+6. Form validation.
+7. Proper empty/loading/error states.
+8. Modern UI matching premium CRM products.
+9. No broken links or dead buttons.
+10. Review all existing CRM pages and improve them consistently.
+
+Start with:
+1. CRM Layout
+2. CRM Dashboard
+3. CRM Leads List
+4. Add/Edit Lead Drawer
+5. Lead Details Page
+6. CRM Reports
+7. Employees
+8. Roles & Permissions
+9. Settings
+10. Audit Logs

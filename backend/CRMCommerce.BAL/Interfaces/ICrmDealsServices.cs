@@ -1,0 +1,27 @@
+using CRMCommerce.MODEL.DTOs.Deals;
+
+namespace CRMCommerce.BAL.Interfaces
+{
+    public interface ICrmDealsServices
+    {
+        Task<List<PipelineDto>> GetPipelinesAsync(int companyId);
+        Task<PipelineDto?> GetPipelineByIdAsync(int companyId, int pipelineId);
+        Task<int> SavePipelineAsync(int companyId, SavePipelineRequest req, int pipelineId = 0);
+        Task<bool> DeletePipelineAsync(int companyId, int pipelineId);
+
+        Task<DealKanbanBoardDto> GetKanbanBoardAsync(int companyId, int pipelineId, int? dealOwnerId = null, string? search = null);
+        Task<(List<DealDto> Items, int TotalCount)> GetDealsListAsync(int companyId, int pipelineId, int? stageId, string? status, int? dealOwnerId, string? search, int page, int pageSize);
+        Task<DealDto?> GetDealByIdAsync(int companyId, int dealId);
+        Task<int> CreateDealAsync(int companyId, CreateDealRequest req, int createdBy);
+        Task<bool> UpdateDealAsync(int companyId, int dealId, UpdateDealRequest req, int updatedBy);
+        Task<bool> MoveDealStageAsync(int companyId, int dealId, MoveDealStageRequest req, int changedBy);
+        Task<bool> DeleteDealAsync(int companyId, int dealId);
+
+        Task<ConvertLeadToDealResponse> ConvertLeadToAccountDealAsync(int companyId, ConvertLeadToDealRequest req, int userId);
+        Task<DealForecastSummaryDto> GetDealForecastAsync(int companyId, string? periodKey = null);
+
+        Task<List<AccountContactDto>> GetAccountContactsAsync(int companyId, int customerId);
+        Task<int> SaveAccountContactAsync(int companyId, SaveAccountContactRequest req, int contactId = 0);
+        Task<bool> DeleteAccountContactAsync(int companyId, int contactId);
+    }
+}

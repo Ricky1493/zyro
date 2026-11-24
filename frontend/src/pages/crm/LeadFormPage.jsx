@@ -1,0 +1,878 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import {
+  Box, Card, Typography, Button, TextField,
+  MenuItem, Select, FormControl, InputLabel, Divider, useTheme,
+  alpha, Switch, CircularProgress, Chip,
+  InputAdornment, Autocomplete, Avatar, Stack
+} from '@mui/material';
+import {
+  ArrowBack, Save, SaveAlt, Add, Person, Business, Phone,
+  Email, LocationOn, Description, AttachMoney, Event, CheckCircle,
+  Inventory2, Clear
+} from '@mui/icons-material';
+import PageHeader from '../../components/common/PageHeader';
+import { crmService } from '../../services/crmServices';
+import { catalogService } from '../../services/catalogServices';
+import { fetchEmployees } from '../../redux/slices/employeeSlice';
+import toast from 'react-hot-toast';
+
+const INITIAL_STATE = {
+  leadName: '',
+  mobile: '',
+  alternateMobile: '',
+  email: '',
+  companyName: '',
+  designation: '',
+  website: '',
+  source: 'Manual',
+  status: 'New',
+  priority: 'Medium',
+  assignedEmployeeId: '',
+  estimatedDealValue: '',
+  requirement: '',
+  remarks: '',
+  address: '',
+  city: '',
+  state: '',
+  // Initial follow-up
+  scheduleFollowUp: false,
+  followUpType: 'Call',
+  followUpDate: '',
+  followUpNotes: ''
+};
+
+const SOURCES = [
+  'Website Enquiry', 'Product Enquiry', 'Dealer Enquiry', 'Manual',
+  'Excel Import', 'Referral', 'Social Media', 'Cold Call', 'Exhibition'
+];
+
+const STATUSES = [
+  'New', 'Contacted', 'Interested', 'Follow-Up',
+  'Quotation Sent', 'Converted', 'Won', 'Closed', 'Lost'
+];
+
+const PRIORITIES = [
+  { value: 'Low', color: 'default' },
+  { value: 'Medium', color: 'info' },
+  { value: 'High', color: 'warning' },
+  { value: 'Urgent', color: 'error' }
+];
+
+const FOLLOWUP_TYPES = ['Call', 'Meeting', 'Visit', 'Reminder'];
+
+const READ_ONLY_FIELDS = [
+  'assignedEmployeeName', 'createdByName', 'updatedAt', 'createdBy',
+  'updatedBy', 'leadCode', 'scheduleFollowUp', 'followUpType', 'followUpDate', 'followUpNotes'
+];
+
+export default function LeadFormPage() {
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const isEdit = Boolean(id);
+
+  const { user } = useSelector(s => s.caAuth);
+  const companyId = user?.companyId || user?.company_id || 1;
+  const { items: employees = [] } = useSelector(s => s.employees || {});
+
+  const [formData, setFormData] = useState(INITIAL_STATE);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(isEdit);
+  const [errors, setErrors] = useState({});
+
+  // Dynamic States & Cities
+  const [masterStates, setMasterStates] = useState([]);
+  const [masterCities, setMasterCities] = useState([]);
+
+  // Catalog Products Autocomplete
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(false);
+
+  useEffect(() => {
+    if (companyId) {
+      dispatch(fetchEmployees({ companyId, params: { page: 1, pageSize: 200 } }));
+      loadStates();
+      loadCatalogProducts();
+      if (isEdit) {
+        loadLeadDetails();
+      }
+    }
+  }, [companyId, id]);
+
+  const loadStates = async () => {
+    try {
+      const res = await crmService.getStates(companyId);
+      setMasterStates(res.data?.data || res.data || []);
+    } catch (err) {
+      console.error('Failed to load states', err);
+    }
+  };
+
+  const loadCatalogProducts = async () => {
+    setProductsLoading(true);
+    try {
+      const res = await catalogService.getProducts(companyId, { page: 1, pageSize: 150 });
+      const items = res.data?.data?.items || res.data?.items || res.data?.data || [];
+      setCatalogProducts(Array.isArray(items) ? items : []);
+    } catch (err) {
+      console.error('Failed to load catalog products', err);
+    } finally {
+      setProductsLoading(false);
+    }
+  };
+
+  const loadLeadDetails = async () => {
+    setInitialLoading(true);
+    try {
+      const res = await crmService.getLeadById(companyId, id);
+      const raw = res.data?.data || res.data;
+      const lead = raw?.lead || raw;
+      if (lead) {
+        setFormData({
+          ...INITIAL_STATE,
+          ...lead,
+          leadName: lead.leadName || '',
+          companyName: lead.companyName || '',
+          mobile: lead.mobile || '',
+          alternateMobile: lead.alternateMobile || '',
+          email: lead.email || '',
+          designation: lead.designation || '',
+          website: lead.website || '',
+          source: lead.source || 'Manual',
+          status: lead.status || 'New',
+          priority: lead.priority || 'Medium',
+          assignedEmployeeId: lead.assignedEmployeeId != null ? String(lead.assignedEmployeeId) : '',
+          estimatedDealValue: lead.estimatedDealValue != null ? String(lead.estimatedDealValue) : '',
+          requirement: lead.requirement || '',
+          remarks: lead.remarks || '',
+          address: lead.address || '',
+          city: lead.city || '',
+          state: lead.state || ''
+        });
+      }
+    } catch (err) {
+      console.error('Failed to load lead details', err);
+      toast.error('Failed to load lead data');
+      navigate('/ca/crm/leads');
+    } finally {
+      setInitialLoading(false);
+    }
+  };
+
+  // State-City cascading
+  useEffect(() => {
+    if (formData.state && masterStates.length > 0 && companyId) {
+      const matched = masterStates.find(s => s.stateName === formData.state);
+      if (matched) {
+        crmService.getCities(companyId, matched.id)
+          .then(res => setMasterCities(res.data?.data || res.data || []))
+          .catch(() => setMasterCities([]));
+      } else {
+        setMasterCities([]);
+      }
+    } else {
+      setMasterCities([]);
+    }
+  }, [formData.state, masterStates, companyId]);
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
+  };
+
+  const validate = () => {
+    const errs = {};
+    if (!formData.leadName.trim()) {
+      errs.leadName = 'Lead name is required';
+    }
+    if (!formData.mobile.trim()) {
+      errs.mobile = 'Mobile number is required';
+    } else if (!/^\d{10}$/.test(formData.mobile.trim())) {
+      errs.mobile = 'Enter a valid 10-digit mobile number';
+    }
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errs.email = 'Enter a valid email address';
+    }
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSave = async (isDraft = false, addAnother = false) => {
+    if (!validate()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const payload = Object.fromEntries(
+        Object.entries({
+          ...formData,
+          status: isDraft ? 'New' : formData.status,
+          priority: isDraft ? 'Low' : formData.priority,
+          assignedEmployeeId: formData.assignedEmployeeId ? parseInt(formData.assignedEmployeeId, 10) : null,
+          estimatedDealValue: formData.estimatedDealValue ? parseFloat(formData.estimatedDealValue) : null
+        }).filter(([key]) => !READ_ONLY_FIELDS.includes(key))
+      );
+
+      const res = await crmService.saveLead(companyId, isEdit ? parseInt(id, 10) : 0, payload);
+      const savedLeadId = res.data?.data?.id || res.data?.id || id;
+
+      // Optional initial follow-up creation
+      if (formData.scheduleFollowUp && formData.followUpDate && savedLeadId) {
+        try {
+          await crmService.saveFollowUp(companyId, parseInt(savedLeadId, 10), {
+            followUpType: formData.followUpType || 'Call',
+            followUpDate: new Date().toISOString(),
+            nextFollowUpDate: new Date(formData.followUpDate).toISOString(),
+            remarks: formData.followUpNotes || 'Initial lead follow-up scheduled.',
+            outcomeStatus: 'Pending',
+            priority: 'Medium'
+          });
+        } catch (fErr) {
+          console.error('Initial follow-up failed to save', fErr);
+        }
+      }
+
+      toast.success(isEdit ? 'Lead updated successfully! 🎯' : 'Lead created successfully! 🚀');
+
+      if (addAnother) {
+        setFormData(INITIAL_STATE);
+        setErrors({});
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigate('/ca/crm/leads');
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to save lead');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (initialLoading) {
+    return (
+      <Box sx={{ p: 5, textAlign: 'center' }}>
+        <CircularProgress />
+        <Typography variant="body2" sx={{ mt: 2 }} color="textSecondary">
+          Loading lead details...
+        </Typography>
+      </Box>
+    );
+  }
+
+  const cardStyle = {
+    p: { xs: 2.5, md: 3.5 },
+    borderRadius: '16px',
+    mb: 3,
+    border: `1px solid ${theme.palette.divider}`,
+    boxShadow: '0 4px 20px rgba(0,0,0,0.02)',
+    width: '100%',
+    boxSizing: 'border-box'
+  };
+
+  const sectionHeaderSx = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 1.5,
+    mb: 3,
+    pb: 1.5,
+    borderBottom: `1px solid ${alpha(theme.palette.divider, 0.6)}`
+  };
+
+  return (
+    <Box sx={{ p: { xs: 2, md: 3 }, width: '100%', boxSizing: 'border-box' }}>
+      {/* ── Page Header & Top Action Controls ─────────────────────────── */}
+      <PageHeader
+        title={isEdit ? `Edit Lead: ${formData.leadName || 'Lead'}` : 'Add New Sales Lead'}
+        description={isEdit ? `Update contact info, stage, assignment, and commercial deal value for #${formData.leadCode || id}` : 'Capture primary contact info, commercial opportunity value, source attribution, and sales rep allocation'}
+        actions={
+          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+            <Button
+              variant="outlined"
+              startIcon={<ArrowBack />}
+              onClick={() => navigate('/ca/crm/leads')}
+              size="small"
+              sx={{ borderRadius: 999 }}
+            >
+              Back to Leads
+            </Button>
+            {!isEdit && (
+              <Button
+                variant="outlined"
+                color="secondary"
+                startIcon={<SaveAlt />}
+                onClick={() => handleSave(true, false)}
+                disabled={loading}
+                size="small"
+                sx={{ borderRadius: 999 }}
+              >
+                Save as Draft
+              </Button>
+            )}
+            {!isEdit && (
+              <Button
+                variant="outlined"
+                color="primary"
+                startIcon={<Add />}
+                onClick={() => handleSave(false, true)}
+                disabled={loading}
+                size="small"
+                sx={{ borderRadius: 999 }}
+              >
+                Save & Add Another
+              </Button>
+            )}
+            <Button
+              variant="contained"
+              startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Save />}
+              onClick={() => handleSave(false, false)}
+              disabled={loading}
+              size="small"
+              sx={{ borderRadius: 999, fontWeight: 700, px: 3 }}
+            >
+              {loading ? 'Saving...' : isEdit ? 'Update Lead' : 'Save Lead'}
+            </Button>
+          </Box>
+        }
+      />
+
+      {/* ── CARD 1: PRIMARY CONTACT & COMPANY DETAILS (FULL WIDTH) ────── */}
+      <Card sx={cardStyle}>
+        <Box sx={sectionHeaderSx}>
+          <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main', display: 'flex' }}>
+            <Person />
+          </Box>
+          <Box>
+            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              1. Primary Contact & Company Details
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              Essential personal contact info, company name, phone numbers, and web footprint
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+          gap: 2.5
+        }}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Lead Full Name *"
+            name="leadName"
+            value={formData.leadName}
+            onChange={handleChange}
+            error={Boolean(errors.leadName)}
+            helperText={errors.leadName}
+            placeholder="e.g. Rahul Sharma"
+          />
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Company / Dealership Name"
+            name="companyName"
+            value={formData.companyName}
+            onChange={handleChange}
+            placeholder="e.g. Apex Automotive Pvt Ltd"
+          />
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Mobile Number *"
+            name="mobile"
+            value={formData.mobile}
+            onChange={handleChange}
+            error={Boolean(errors.mobile)}
+            helperText={errors.mobile || '10-digit primary phone number'}
+            placeholder="9876543210"
+            InputProps={{
+              startAdornment: <InputAdornment position="start">+91</InputAdornment>
+            }}
+          />
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Alternate Mobile"
+            name="alternateMobile"
+            value={formData.alternateMobile}
+            onChange={handleChange}
+            placeholder="Optional secondary phone"
+          />
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Email Address"
+            name="email"
+            type="email"
+            value={formData.email}
+            onChange={handleChange}
+            error={Boolean(errors.email)}
+            helperText={errors.email}
+            placeholder="rahul@apexauto.com"
+          />
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Designation / Role"
+            name="designation"
+            value={formData.designation}
+            onChange={handleChange}
+            placeholder="e.g. Procurement Head / MD"
+          />
+
+          <Box sx={{ gridColumn: { xs: 'span 1', sm: 'span 2', md: 'span 2' } }}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Company Website"
+              name="website"
+              value={formData.website}
+              onChange={handleChange}
+              placeholder="https://www.apexauto.com"
+            />
+          </Box>
+        </Box>
+      </Card>
+
+      {/* ── CARD 2: CLASSIFICATION, ASSIGNMENT & COMMERCIALS (FULL WIDTH) ── */}
+      <Card sx={cardStyle}>
+        <Box sx={sectionHeaderSx}>
+          <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.secondary?.main || '#0ea5e9', 0.1), color: theme.palette.secondary?.main || '#0ea5e9', display: 'flex' }}>
+            <Business />
+          </Box>
+          <Box>
+            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              2. Classification, Assignment & Commercials
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              Pipeline status, acquisition channel, sales ownership, and estimated opportunity value
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+          gap: 2.5,
+          mb: 2.5
+        }}>
+          <FormControl fullWidth size="small">
+            <InputLabel>Lead Status</InputLabel>
+            <Select
+              value={formData.status}
+              name="status"
+              label="Lead Status"
+              onChange={handleChange}
+            >
+              {STATUSES.map(s => (
+                <MenuItem key={s} value={s}>
+                  {s}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth size="small">
+            <InputLabel>Lead Source</InputLabel>
+            <Select
+              value={formData.source}
+              name="source"
+              label="Lead Source"
+              onChange={handleChange}
+            >
+              {SOURCES.map(src => (
+                <MenuItem key={src} value={src}>
+                  {src}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth size="small">
+            <InputLabel>Assigned Sales Rep</InputLabel>
+            <Select
+              value={formData.assignedEmployeeId || ''}
+              name="assignedEmployeeId"
+              label="Assigned Sales Rep"
+              onChange={handleChange}
+            >
+              <MenuItem value="">
+                <em>-- Unassigned Pool --</em>
+              </MenuItem>
+              {employees.map(emp => (
+                <MenuItem key={emp.id} value={String(emp.id)}>
+                  {emp.firstName ? `${emp.firstName} ${emp.lastName || ''}`.trim() : (emp.fullName || emp.name || 'Sales Rep')} {emp.designation ? `(${emp.designation})` : ''}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Estimated Deal Value (₹)"
+            name="estimatedDealValue"
+            type="number"
+            value={formData.estimatedDealValue}
+            onChange={handleChange}
+            placeholder="e.g. 250000"
+            InputProps={{
+              startAdornment: <InputAdornment position="start">₹</InputAdornment>
+            }}
+            helperText={formData.estimatedDealValue ? `Approx: ₹${Number(formData.estimatedDealValue).toLocaleString('en-IN')}` : ''}
+          />
+        </Box>
+
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', pt: 1 }}>
+          <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+            Lead Priority Level:
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            {PRIORITIES.map(p => (
+              <Chip
+                key={p.value}
+                label={p.value}
+                color={formData.priority === p.value ? p.color : 'default'}
+                variant={formData.priority === p.value ? 'filled' : 'outlined'}
+                onClick={() => setFormData(prev => ({ ...prev, priority: p.value }))}
+                sx={{ fontWeight: 700, cursor: 'pointer', px: 1 }}
+              />
+            ))}
+          </Box>
+        </Box>
+      </Card>
+
+      {/* ── CARD 3: REQUIREMENTS & PRODUCT INTEREST (FULL WIDTH) ────── */}
+      <Card sx={cardStyle}>
+        <Box sx={sectionHeaderSx}>
+          <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.info.main, 0.1), color: 'info.main', display: 'flex' }}>
+            <Description />
+          </Box>
+          <Box>
+            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              3. Requirements & Product Interest
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              Search and link catalog items, or record bespoke customer demand and technical preferences
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          gap: 2.5
+        }}>
+          <Box>
+            <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+              Catalog Product Search & Linkage
+            </Typography>
+            <Autocomplete
+              freeSolo
+              size="small"
+              options={catalogProducts}
+              loading={productsLoading}
+              getOptionLabel={(option) => {
+                if (!option) return '';
+                if (typeof option === 'string') return option;
+                return `${option.productName || ''}${option.sku ? ` [${option.sku}]` : ''}`;
+              }}
+              value={formData.requirement || ''}
+              inputValue={formData.requirement || ''}
+              onInputChange={(_, newInputValue) => {
+                setFormData(prev => ({ ...prev, requirement: newInputValue }));
+              }}
+              onChange={(_, val) => {
+                if (typeof val === 'string') {
+                  setFormData(prev => ({ ...prev, requirement: val }));
+                } else if (val) {
+                  setFormData(prev => ({
+                    ...prev,
+                    requirement: val.productName || '',
+                    estimatedDealValue: prev.estimatedDealValue || String(val.sellingPrice || '')
+                  }));
+                } else {
+                  setFormData(prev => ({ ...prev, requirement: '' }));
+                }
+              }}
+              renderOption={(props, option) => {
+                const { key, ...restProps } = props;
+                if (typeof option === 'string') {
+                  return <Box component="li" key={key} {...restProps}>{option}</Box>;
+                }
+                return (
+                  <Box component="li" key={key || option.id} {...restProps} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', py: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Avatar variant="rounded" sx={{ width: 32, height: 32, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main' }}>
+                        <Inventory2 sx={{ fontSize: 18 }} />
+                      </Avatar>
+                      <Box>
+                        <Typography variant="body2" fontWeight={700}>{option.productName}</Typography>
+                        <Typography variant="caption" color="text.secondary">SKU: {option.sku || 'N/A'}</Typography>
+                      </Box>
+                    </Box>
+                    <Typography variant="body2" fontWeight={800} color="primary.main">
+                      ₹{Number(option.sellingPrice || 0).toLocaleString('en-IN')}
+                    </Typography>
+                  </Box>
+                );
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Interested Products / Requirement"
+                  placeholder="Type to search from product catalog or specify custom product..."
+                  helperText="Selecting a catalog product auto-fills the estimated deal value"
+                />
+              )}
+            />
+          </Box>
+
+          <Box>
+            <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+              Commercial & Technical Notes
+            </Typography>
+            <TextField
+              fullWidth
+              size="small"
+              multiline
+              rows={3}
+              label="Detailed Notes & Commercial Description"
+              name="remarks"
+              value={formData.remarks}
+              onChange={handleChange}
+              placeholder="Record customer preferences, monthly order volumes, dispatch timelines, fleet size, or specific criteria..."
+            />
+          </Box>
+        </Box>
+      </Card>
+
+      {/* ── CARD 4: ADDRESS & GEOGRAPHICAL LOCATION (FULL WIDTH) ────── */}
+      <Card sx={cardStyle}>
+        <Box sx={sectionHeaderSx}>
+          <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.success.main, 0.1), color: 'success.main', display: 'flex' }}>
+            <LocationOn />
+          </Box>
+          <Box>
+            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              4. Address & Geographical Location
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              Territory assignment, state, city, and full facility / showroom physical address
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: '2fr 1fr 1fr' },
+          gap: 2.5
+        }}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Full Street Address"
+            name="address"
+            value={formData.address}
+            onChange={handleChange}
+            placeholder="e.g. Plot No 42, MIDC Industrial Area, Phase II"
+          />
+
+          <FormControl fullWidth size="small">
+            <InputLabel>State</InputLabel>
+            <Select
+              value={formData.state || ''}
+              name="state"
+              label="State"
+              onChange={handleChange}
+            >
+              <MenuItem value=""><em>-- Select State --</em></MenuItem>
+              {masterStates.map(st => (
+                <MenuItem key={st.id || st.stateName} value={st.stateName}>
+                  {st.stateName}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          {masterCities.length > 0 ? (
+            <FormControl fullWidth size="small">
+              <InputLabel>City</InputLabel>
+              <Select
+                value={formData.city || ''}
+                name="city"
+                label="City"
+                onChange={handleChange}
+              >
+                <MenuItem value=""><em>-- Select City --</em></MenuItem>
+                {masterCities.map(c => (
+                  <MenuItem key={c.id || c.cityName} value={c.cityName}>
+                    {c.cityName}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          ) : (
+            <TextField
+              fullWidth
+              size="small"
+              label="City"
+              name="city"
+              value={formData.city}
+              onChange={handleChange}
+              placeholder="Enter city"
+            />
+          )}
+        </Box>
+      </Card>
+
+      {/* ── CARD 5: INITIAL FOLLOW-UP CADENCE (OPTIONAL) ───────────── */}
+      {!isEdit && (
+        <Card sx={{ ...cardStyle, border: `1px solid ${alpha(theme.palette.warning.main, 0.4)}`, bgcolor: alpha(theme.palette.warning.main, 0.015) }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.warning.main, 0.15), color: 'warning.main', display: 'flex' }}>
+                <Event />
+              </Box>
+              <Box>
+                <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                  5. Schedule Initial Follow-Up (Optional)
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Automatically create a calendar activity and alert notification for the sales rep upon lead creation
+                </Typography>
+              </Box>
+            </Box>
+            <Switch
+              checked={formData.scheduleFollowUp}
+              onChange={e => setFormData(p => ({ ...p, scheduleFollowUp: e.target.checked }))}
+              color="warning"
+            />
+          </Box>
+
+          {formData.scheduleFollowUp && (
+            <Box sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: '1fr 1fr 2fr' },
+              gap: 2.5,
+              pt: 1.5,
+              borderTop: `1px dashed ${alpha(theme.palette.divider, 0.8)}`
+            }}>
+              <FormControl fullWidth size="small">
+                <InputLabel>Follow-Up Type</InputLabel>
+                <Select
+                  value={formData.followUpType}
+                  name="followUpType"
+                  label="Follow-Up Type"
+                  onChange={handleChange}
+                >
+                  {FOLLOWUP_TYPES.map(ft => (
+                    <MenuItem key={ft} value={ft}>{ft}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              <TextField
+                fullWidth
+                size="small"
+                type="datetime-local"
+                label="Scheduled Date & Time"
+                name="followUpDate"
+                value={formData.followUpDate}
+                onChange={handleChange}
+                InputLabelProps={{ shrink: true }}
+              />
+
+              <TextField
+                fullWidth
+                size="small"
+                label="Follow-Up Agenda & Goals"
+                name="followUpNotes"
+                value={formData.followUpNotes}
+                onChange={handleChange}
+                placeholder="e.g. Intro discovery call to understand monthly requirements and price expectations..."
+              />
+            </Box>
+          )}
+        </Card>
+      )}
+
+      {/* ── BOTTOM STICKY ACTION BAR ─────────────────────────────────── */}
+      <Card sx={{
+        p: 2.5,
+        borderRadius: '16px',
+        bgcolor: '#fff',
+        border: `1px solid ${theme.palette.divider}`,
+        boxShadow: '0 -4px 24px rgba(0,0,0,0.04)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 2,
+        position: 'sticky',
+        bottom: 16,
+        zIndex: 10
+      }}>
+        <Button
+          variant="outlined"
+          color="inherit"
+          startIcon={<ArrowBack />}
+          onClick={() => navigate('/ca/crm/leads')}
+          disabled={loading}
+          sx={{ borderRadius: 999 }}
+        >
+          Cancel & Return to List
+        </Button>
+
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          {!isEdit && (
+            <Button
+              variant="outlined"
+              color="secondary"
+              startIcon={<SaveAlt />}
+              onClick={() => handleSave(true, false)}
+              disabled={loading}
+              sx={{ borderRadius: 999 }}
+            >
+              Save as Draft
+            </Button>
+          )}
+          {!isEdit && (
+            <Button
+              variant="outlined"
+              color="primary"
+              startIcon={<Add />}
+              onClick={() => handleSave(false, true)}
+              disabled={loading}
+              sx={{ borderRadius: 999 }}
+            >
+              Save & Add Another
+            </Button>
+          )}
+          <Button
+            variant="contained"
+            size="medium"
+            startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <CheckCircle />}
+            onClick={() => handleSave(false, false)}
+            disabled={loading}
+            sx={{ borderRadius: 999, fontWeight: 800, px: 3.5 }}
+          >
+            {loading ? 'Saving...' : isEdit ? 'Update Lead' : 'Save Lead'}
+          </Button>
+        </Box>
+      </Card>
+    </Box>
+  );
+}

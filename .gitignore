@@ -1,0 +1,73 @@
+# ==============================================================================
+# ZYRO PLATFORM - MASTER GITIGNORE
+# ==============================================================================
+
+# --- .NET & Visual Studio ---
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+_ReSharper*/
+*.dotCover
+
+# --- Node.js & Frontend Dependencies ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+lerna-debug.log*
+
+# --- Frontend Build Artifacts ---
+dist/
+dist-ssr/
+out/
+build/
+*.tsbuildinfo
+
+# --- Deployment Packages & Staging ---
+deploy/
+publish/
+publish_api/
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# --- Local Backups & Legacy Dumps ---
+backupfolder/
+zyro_backup_*/
+*.bak
+*.orig
+
+# --- Temporary Files, Logs & Scratch ---
+*.log
+*.tmp
+*.temp
+scratch/
+scratch_*.py
+scratch_*.js
+inspect_*.py
+dom_dump.html
+testresult_*.txt
+backend_build.log
+curl_output.txt
+
+# --- Environment & Sensitive Configs ---
+.env
+.env.local
+.env.*.local
+
+# --- OS & Editor Metadata ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*~

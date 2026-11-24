@@ -1,0 +1,388 @@
+# PHASE 7.2 ENHANCEMENT – HOMEPAGE CONTENT MANAGEMENT
+
+IMPORTANT
+
+CMS module already exists.
+
+Do NOT recreate CMS.
+
+Analyze existing implementation first.
+
+====================================================
+OBJECTIVE
+=========
+
+Allow Company Admin to manage homepage content completely from CMS.
+
+Homepage should not remain blank after CMS setup.
+
+Admin should be able to:
+
+Manage Banners
+
+Manage Featured Products
+
+Manage Featured Categories
+
+Manage Homepage Sections
+
+====================================================
+CHECK EXISTING IMPLEMENTATION
+=============================
+
+Analyze:
+
+Homepage Management
+
+Banner Management
+
+Product Management
+
+Category Management
+
+CMS APIs
+
+Homepage APIs
+
+====================================================
+
+Verify:
+
+Homepage actually consumes CMS data.
+
+====================================================
+
+1. BANNER MANAGEMENT ENHANCEMENT
+   ====================================================
+
+Verify if banner module already exists.
+
+If yes:
+
+Fix and connect with homepage.
+
+If no:
+
+Create functionality.
+
+====================================================
+
+Banner Types
+
+Homepage Banner
+
+Offer Banner
+
+Category Banner
+
+Dealer Banner
+
+Customer Banner
+
+====================================================
+
+Fields
+
+Banner Title
+
+Banner Subtitle
+
+Image
+
+Button Text
+
+Button URL
+
+Sort Order
+
+Status
+
+Show On Homepage
+
+====================================================
+
+DUMMY DATA
+
+Banner 1
+
+Title:
+India's Leading Spare Parts Supplier
+
+Subtitle:
+Trusted By Dealers Across India
+
+Button:
+Explore Products
+
+====================================================
+
+Banner 2
+
+Title:
+Summer Offer
+
+Subtitle:
+Up To 20% Discount
+
+Button:
+View Products
+
+====================================================
+
+Verify:
+
+Homepage Banner Slider Displays Data
+
+====================================================
+2. FEATURED PRODUCTS
+====================
+
+Verify Existing Product Table.
+
+Do NOT create duplicate products.
+
+====================================================
+
+Add Field
+
+IsFeatured
+
+SortOrder
+
+====================================================
+
+OR
+
+Create Mapping Table
+
+cms_featured_products
+
+====================================================
+
+Fields
+
+CompanyId
+
+ProductId
+
+SortOrder
+
+Status
+
+====================================================
+
+Company Admin Screen
+
+Homepage Management
+
+↓
+
+Featured Products
+
+====================================================
+
+Actions
+
+Select Product
+
+Remove Product
+
+Sort Product
+
+Enable/Disable
+
+====================================================
+
+DUMMY DATA
+
+Brake Pad
+
+Brake Disc
+
+Brake Shoe
+
+====================================================
+
+Verify:
+
+Homepage shows Featured Products.
+
+====================================================
+3. FEATURED CATEGORIES
+======================
+
+Allow Category Highlighting.
+
+====================================================
+
+Fields
+
+CategoryId
+
+SortOrder
+
+Status
+
+====================================================
+
+DUMMY DATA
+
+Brake System
+
+Suspension
+
+Engine Parts
+
+====================================================
+
+Verify:
+
+Homepage displays featured categories.
+
+====================================================
+4. HOMEPAGE SECTION CONTROL
+===========================
+
+Allow Enable/Disable
+
+Hero Banner
+
+Featured Categories
+
+Featured Products
+
+Testimonials
+
+Blogs
+
+FAQ
+
+Contact Section
+
+====================================================
+
+Example
+
+Featured Products = ON
+
+Testimonials = OFF
+
+====================================================
+
+Verify homepage follows settings.
+
+====================================================
+5. WEBSITE INTEGRATION
+======================
+
+Verify commerce-website consumes CMS APIs.
+
+====================================================
+
+Homepage
+
+↓
+
+Banner API
+
+↓
+
+Featured Products API
+
+↓
+
+Featured Categories API
+
+↓
+
+Render UI
+
+====================================================
+API REQUIREMENTS
+================
+
+GET /api/cms/homepage
+
+GET /api/cms/banners
+
+GET /api/cms/featured-products
+
+GET /api/cms/featured-categories
+
+====================================================
+
+Reuse existing APIs if available.
+
+Create only missing APIs.
+
+====================================================
+TESTING REQUIREMENTS
+====================
+
+Test Case 1
+
+Create Banner
+
+Verify Homepage Displays Banner
+
+====================================================
+
+Test Case 2
+
+Add Featured Product
+
+Verify Homepage Displays Product
+
+====================================================
+
+Test Case 3
+
+Add Featured Category
+
+Verify Homepage Displays Category
+
+====================================================
+
+Test Case 4
+
+Disable Featured Products
+
+Verify Section Hidden
+
+====================================================
+
+Test Case 5
+
+Change Sort Order
+
+Verify Display Order Changes
+
+====================================================
+OUTPUT REQUIRED
+===============
+
+1. Existing CMS Analysis
+
+2. Missing Homepage Features
+
+3. Fixes Applied
+
+4. Demo Data Created
+
+5. APIs Used
+
+6. Test Results
+
+7. Manual Testing Guide
+
+IMPORTANT
+
+If functionality already exists:
+
+Do not rebuild.
+
+Create demo data and verify homepage displays it.
+
+If functionality is missing:
+
+Implement, test, and validate.

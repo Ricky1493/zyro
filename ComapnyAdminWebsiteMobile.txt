@@ -1,0 +1,729 @@
+# COMPANY ADMIN – WEBSITE SETTINGS MODULE (AUDIT + ENHANCE + TEST)
+
+IMPORTANT
+
+Website Settings module is already developed.
+
+Do NOT rebuild from scratch.
+
+First analyze existing implementation.
+
+Then:
+
+1. Audit current functionality
+2. Identify missing features
+3. Identify UI issues
+4. Identify API issues
+5. Identify database issues
+6. Fix issues found
+7. Add missing functionality
+8. Test every flow
+9. Retest after fixes
+10. Generate validation report
+
+====================================================
+MODULE LOCATION
+===============
+
+Company Admin
+
+↓
+
+Website
+
+├ Website Settings
+├ Branding
+├ CRM Integration
+├ Payment Gateway
+├ Customer Settings
+├ Dealer Settings
+├ Catalog Settings
+├ SEO Settings
+├ Email Settings
+├ WhatsApp Settings
+└ Social Media
+
+====================================================
+STEP 1 – EXISTING IMPLEMENTATION ANALYSIS
+=========================================
+
+Analyze:
+
+Database Tables
+
+Stored Procedures
+
+Controllers
+
+Services
+
+Repositories
+
+APIs
+
+React Pages
+
+Redux Slices
+
+Routes
+
+Menu Configuration
+
+Role Permissions
+
+====================================================
+
+Provide Report:
+
+Existing Features
+
+Missing Features
+
+Broken Features
+
+Unused Features
+
+Duplicate Logic
+
+Recommended Improvements
+
+====================================================
+CHECK commerce_config FIRST
+===========================
+
+Before creating any table:
+
+Analyze:
+
+commerce_config
+
+company
+
+company_settings
+
+website_settings
+
+branding
+
+payment_gateway
+
+====================================================
+
+Reuse existing tables.
+
+Do NOT create duplicate configuration tables.
+
+commerce_config should remain primary configuration source.
+
+====================================================
+SIDE MENU VALIDATION
+====================
+
+Verify menu exists:
+
+Company Admin
+
+↓
+
+Website
+
+├ Website Settings
+├ Branding
+├ CRM Integration
+├ Payment Gateway
+├ Customer Settings
+├ Dealer Settings
+├ Catalog Settings
+├ SEO Settings
+├ Email Settings
+├ WhatsApp Settings
+└ Social Media
+
+====================================================
+
+Verify:
+
+Menu Visibility
+
+Permissions
+
+Icons
+
+Routes
+
+Navigation
+
+====================================================
+
+1. WEBSITE SETTINGS
+   ====================================================
+
+Verify Fields
+
+Website Name
+
+Website URL
+
+Support Email
+
+Support Mobile
+
+Footer Text
+
+Copyright Text
+
+Website Status
+
+====================================================
+
+Validate:
+
+Save
+
+Update
+
+Load
+
+====================================================
+DUMMY DATA
+==========
+
+Website Name
+
+Gupta Motors
+
+Website URL
+
+https://guptamotors.demo.com
+
+Support Email
+
+[support@guptamotors.com](mailto:support@guptamotors.com)
+
+Support Mobile
+
+9876543210
+
+====================================================
+2. BRANDING
+===========
+
+Verify
+
+Logo Upload
+
+Favicon Upload
+
+Primary Color
+
+Secondary Color
+
+Theme Color
+
+Header Style
+
+Footer Style
+
+====================================================
+
+Validate
+
+Image Upload
+
+Image Preview
+
+Theme Application
+
+====================================================
+
+DUMMY DATA
+
+Primary Color
+
+#1976D2
+
+Secondary Color
+
+#FF9800
+
+====================================================
+3. CRM INTEGRATION
+==================
+
+Verify
+
+Website Enquiry To Lead
+
+Product Enquiry To Lead
+
+Dealer Enquiry To Lead
+
+Auto Lead Assignment
+
+Default Lead Source
+
+Default Lead Owner
+
+====================================================
+
+DUMMY DATA
+
+Website Enquiry To Lead = Yes
+
+Product Enquiry To Lead = Yes
+
+Auto Assignment = Yes
+
+Lead Source = Website
+
+====================================================
+
+Verify
+
+Website Enquiry
+
+↓
+
+CRM Lead Created
+
+====================================================
+4. PAYMENT GATEWAY
+==================
+
+IMPORTANT
+
+Support Multiple Payment Gateways.
+
+Only One Active Gateway.
+
+====================================================
+
+Supported
+
+Razorpay
+
+Cashfree
+
+PayU
+
+PhonePe
+
+CCAvenue
+
+Custom Gateway
+
+====================================================
+
+Fields
+
+Gateway Name
+
+Merchant Id
+
+API Key
+
+API Secret
+
+Webhook URL
+
+Environment
+
+Priority
+
+Is Active
+
+====================================================
+
+BUSINESS RULE
+
+Multiple gateways allowed.
+
+Only one gateway active.
+
+====================================================
+
+DUMMY DATA
+
+Gateway 1
+
+Razorpay
+
+Active = Yes
+
+====================================================
+
+Gateway 2
+
+Cashfree
+
+Active = No
+
+====================================================
+
+TEST
+
+Activate Cashfree
+
+↓
+
+Razorpay Automatically Inactive
+
+====================================================
+
+Verify
+
+Checkout uses Active Gateway.
+
+====================================================
+5. CUSTOMER SETTINGS
+====================
+
+Verify
+
+Customer Login
+
+Customer Registration
+
+Guest Checkout
+
+Wishlist
+
+Multiple Addresses
+
+Loyalty Points
+
+====================================================
+
+DUMMY DATA
+
+Customer Login = Yes
+
+Customer Registration = Yes
+
+Guest Checkout = No
+
+Wishlist = Yes
+
+====================================================
+6. DEALER SETTINGS
+==================
+
+Verify
+
+Dealer Login
+
+Dealer Registration
+
+Dealer Pricing
+
+Bulk Orders
+
+Credit Orders
+
+Outstanding Display
+
+====================================================
+
+DUMMY DATA
+
+Dealer Pricing = Yes
+
+Bulk Orders = Yes
+
+Credit Orders = Yes
+
+====================================================
+7. CATALOG SETTINGS
+===================
+
+Verify
+
+Show Price
+
+Show Stock
+
+Show Dealer Price
+
+Show Documents
+
+Show Videos
+
+Show Related Products
+
+====================================================
+
+DUMMY DATA
+
+Show Price = Yes
+
+Show Stock = Yes
+
+Show Documents = Yes
+
+Show Videos = Yes
+
+====================================================
+8. SEO SETTINGS
+===============
+
+Verify
+
+Meta Title
+
+Meta Description
+
+Keywords
+
+Google Analytics
+
+Google Tag Manager
+
+Facebook Pixel
+
+Canonical URL
+
+====================================================
+
+DUMMY DATA
+
+Meta Title
+
+Gupta Motors Spare Parts
+
+Meta Description
+
+Leading supplier of automotive spare parts
+
+====================================================
+9. EMAIL SETTINGS
+=================
+
+IMPORTANT
+
+System uses Way2WebWorld Email API.
+
+Do NOT implement SMTP.
+
+====================================================
+
+Verify Existing Logic
+
+IEmailService
+
+↓
+
+Way2WebWorldEmailService
+
+====================================================
+
+Company Admin Fields
+
+Sender Id
+
+Display Name
+
+Reply To Email
+
+Email Enabled
+
+====================================================
+
+DUMMY DATA
+
+Sender Id = 1
+
+Display Name = Gupta Motors
+
+Reply To = [support@guptamotors.com](mailto:support@guptamotors.com)
+
+====================================================
+
+Execute
+
+Send Test Email
+
+Verify API Response
+
+====================================================
+
+Verify
+
+Controllers use IEmailService
+
+No direct uploadtoserver2 calls.
+
+====================================================
+10. WHATSAPP SETTINGS
+=====================
+
+Verify
+
+WhatsApp Number
+
+Order Notifications
+
+Enquiry Notifications
+
+OTP Notifications
+
+====================================================
+
+DUMMY DATA
+
+WhatsApp Number
+
+919876543210
+
+====================================================
+11. SOCIAL MEDIA
+================
+
+Verify
+
+Facebook
+
+Instagram
+
+LinkedIn
+
+YouTube
+
+Twitter/X
+
+====================================================
+
+DUMMY DATA
+
+Facebook
+
+https://facebook.com/guptamotors
+
+Instagram
+
+https://instagram.com/guptamotors
+
+====================================================
+COMPANY ISOLATION TEST
+======================
+
+Create:
+
+Company A
+
+Company B
+
+====================================================
+
+Verify
+
+Company A settings
+
+Must not appear for Company B.
+
+====================================================
+API TESTING
+===========
+
+Test
+
+GET
+
+POST
+
+PUT
+
+DELETE
+
+====================================================
+
+Validate
+
+JWT
+
+Permissions
+
+Company Isolation
+
+Validation Rules
+
+====================================================
+DATABASE TESTING
+================
+
+Verify
+
+Settings Saved
+
+Settings Updated
+
+Settings Loaded
+
+====================================================
+
+Generate SQL Verification Queries.
+
+====================================================
+UI TESTING
+==========
+
+Verify
+
+Forms
+
+Tabs
+
+Cards
+
+Uploads
+
+Validation Messages
+
+Responsive Layout
+
+====================================================
+FINAL OUTPUT REQUIRED
+=====================
+
+1. Existing Feature Analysis
+
+2. Missing Features Found
+
+3. Bugs Found
+
+4. Database Issues
+
+5. API Issues
+
+6. UI Issues
+
+7. Fixes Applied
+
+8. New Features Added
+
+9. Demo Data Created
+
+10. Test Results
+
+11. SQL Verification Queries
+
+12. Postman Collection
+
+13. Manual Testing Guide
+
+14. Validation Report
+
+IMPORTANT
+
+Do not mark complete until:
+
+All Website settings save correctly.
+
+All Website settings load correctly.
+
+Payment Gateway activation works.
+
+Email configuration works.
+
+Company isolation works.
+
+All tests pass successfully.

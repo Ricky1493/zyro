@@ -1,0 +1,1 @@
+const mysql = require('mysql2/promise'); async function run() { const c = await mysql.createConnection({host:'50.7.144.138',user:'admin_zyro',password:'ZYro@2025!',database:'admin_zyro'}); const [rows] = await c.query('SELECT * FROM returns'); console.log(rows); c.end(); } run().catch(console.error);  

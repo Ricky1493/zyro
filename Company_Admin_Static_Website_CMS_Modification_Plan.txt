@@ -1,0 +1,173 @@
+Company Admin - Static Website CMS Module (Modification Plan)
+
+1. Super Admin Changes
+
+-   If Commerce Website is enabled, Static Website is automatically
+    enabled.
+-   Static Website becomes read-only while Commerce is enabled.
+-   Customers can choose:
+    -   Static Website Only
+    -   Commerce Website (includes Static Website automatically)
+
+Business Rules: - Static ✔ + Commerce ✖ = Static Website Only - Static
+✔ + Commerce ✔ = Commerce Website + Static Pages - Static ✖ + Commerce ✔
+= Not Allowed (auto-convert to ✔✔) - Static ✖ + Commerce ✖ = No Website
+
+------------------------------------------------------------------------
+
+2. Company Admin – Website CMS Module
+
+Menu Structure - Dashboard - Website Settings - Page Management -
+Navigation Menu - Footer Management - Homepage Builder - Media Library -
+SEO Settings - Forms - Analytics
+
+------------------------------------------------------------------------
+
+3. Dashboard
+
+Cards: - Total Pages - Published Pages - Draft Pages - Header Menus -
+Footer Menus - Media Files
+
+Widgets: - Recent Activities - Recently Modified Pages
+
+------------------------------------------------------------------------
+
+4. Page Management
+
+Company Admin can create unlimited pages.
+
+Examples: - Home - About - Contact - Privacy Policy - Terms &
+Conditions - FAQ - Career - Blog - Dealer Network - Warranty - Shipping
+Policy - Refund Policy
+
+Page Fields: - Page Title - URL Slug - Parent Page - Display Order -
+Template - Status - Show in Header - Show in Footer - Featured Image -
+Banner Image - Rich Text Content - SEO Title - SEO Keywords - SEO
+Description
+
+------------------------------------------------------------------------
+
+5. Parent / Child Pages
+
+Examples: About - Our Team - Advisory - Vision - Mission
+
+Support - FAQ - Downloads - Warranty
+
+Unlimited nesting supported.
+
+------------------------------------------------------------------------
+
+6. Navigation Menu Builder
+
+Features: - Drag & Drop - Nested Menus - Header Menu - Footer Menu -
+Mega Menu (Future) - External Links - Open in New Tab - Icons - Display
+Order
+
+------------------------------------------------------------------------
+
+7. Footer Management
+
+Manage: - Footer Logo - Footer Description - Copyright - Address -
+Email - Phone - WhatsApp - Social Media Links - Google Map
+
+Footer Columns: - Company - Products - Support - Legal
+
+------------------------------------------------------------------------
+
+8. Website Settings
+
+Manage: - Company Logo - Dark Logo - Favicon - Website Name - Tagline -
+Primary Color - Secondary Color - Fonts - Loader - Default Banner -
+Maintenance Mode
+
+------------------------------------------------------------------------
+
+9. Homepage Builder
+
+Enable/Disable Sections: - Hero Banner - About - Products - Categories -
+Services - Gallery - Testimonials - Clients - Blog - FAQ - Contact - Map
+
+Each section supports: - Display Order - Background - Images - Content
+
+------------------------------------------------------------------------
+
+10. Rich Text Editor
+
+Support: - Headings - Tables - Images - Videos - Buttons - Links - HTML
+Source
+
+------------------------------------------------------------------------
+
+11. Media Library
+
+Manage: - Images - PDFs - Videos - Documents - Icons
+
+Functions: - Upload - Preview - Rename - Delete - Copy URL
+
+------------------------------------------------------------------------
+
+12. SEO Management
+
+Per Page: - SEO Title - Meta Description - Keywords - Canonical URL -
+Open Graph - Schema JSON
+
+Automatic: - XML Sitemap - Robots.txt
+
+------------------------------------------------------------------------
+
+13. Page Status
+
+-   Draft
+-   Published
+-   Scheduled
+-   Archived
+
+Actions: - Preview - Save Draft - Publish - Duplicate - Delete
+
+------------------------------------------------------------------------
+
+14. Permissions
+
+Company Admin: - Create Pages - Edit Pages - Delete Pages - Publish
+Pages - Manage Menus - Manage Footer - Upload Media - Website Settings -
+SEO
+
+Employee (Optional): - View - Edit - Publish - Delete (Role Based)
+
+------------------------------------------------------------------------
+
+15. Database Tables
+
+website_settings website_pages website_page_content website_menu
+website_footer website_home_sections website_media website_seo
+website_page_versions
+
+------------------------------------------------------------------------
+
+16. Recommended Future Enhancements
+
+-   Live Page Preview (Desktop/Tablet/Mobile)
+-   Reusable Components
+-   Page Templates
+-   Drag & Drop Homepage Builder
+-   Version History & Restore
+-   Analytics Integration
+-   Contact Form Builder
+-   Multi-language Support
+-   Blog Module
+-   Banner Management
+-   Popup Management
+-   Cookie Consent
+-   Newsletter Subscription
+-   Search Functionality
+-   Custom CSS/JS
+-   Audit Logs
+
+------------------------------------------------------------------------
+
+Final Workflow
+
+Super Admin ↓ Enable Static Website ↓ If Commerce Enabled → Static
+Website Auto Enabled ↓ Company Admin ↓ Website Settings Create Pages
+Build Menus Manage Footer Homepage Builder Upload Media SEO Settings
+Publish Website ↓ Live Website

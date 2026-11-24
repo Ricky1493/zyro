@@ -1,0 +1,698 @@
+# PHASE 7.3 WEBSITE ENHANCEMENT – MODERN B2B PRODUCT DISCOVERY & ENQUIRY FLOW
+
+IMPORTANT
+
+Website is already developed.
+
+Do NOT rebuild from scratch.
+
+First analyze existing implementation.
+
+Then:
+
+1. Audit existing website
+2. Identify missing functionality
+3. Fix issues
+4. Enhance UX/UI
+5. Test every flow
+6. Retest after fixes
+
+====================================================
+CURRENT ISSUES TO FIX
+=====================
+
+1. MRP not showing
+
+2. Selling Price not showing
+
+3. Product cards have different heights
+
+4. Product cards not consistent across:
+
+Home Page
+
+Product Listing
+
+Product Details
+
+5. Dynamic hierarchy filters not working
+
+6. Category menu navigation incomplete
+
+7. Price filter missing
+
+8. Featured product View All flow incomplete
+
+9. Product enquiry flow not modern
+
+====================================================
+OBJECTIVE
+=========
+
+Transform website into modern B2B catalog experience.
+
+Inspired by:
+
+IndiaMART
+
+Moglix
+
+IndustryBuying
+
+TyreDekho
+
+B2B Automotive Catalogs
+
+====================================================
+MAIN MENU ENHANCEMENT
+=====================
+
+Build Dynamic Mega Menu.
+
+====================================================
+
+Products
+
+↓
+
+Category
+
+↓
+
+Subcategory
+
+↓
+
+Subcategory 2
+
+↓
+
+Make
+
+↓
+
+Model
+
+====================================================
+
+Example
+
+Brake System
+
+↓
+
+Brake Pads
+
+↓
+
+Premium Pads
+
+↓
+
+Toyota
+
+↓
+
+Corolla
+
+====================================================
+
+On Hover
+
+Load child nodes dynamically.
+
+====================================================
+
+On Click
+
+Redirect to Product Listing Page.
+
+====================================================
+SINGLE PRODUCT LISTING PAGE
+===========================
+
+IMPORTANT
+
+Only one reusable listing page.
+
+====================================================
+
+Examples
+
+/products
+
+====================================================
+
+Must support:
+
+Category Listing
+
+Subcategory Listing
+
+Subcategory 2 Listing
+
+Make Listing
+
+Model Listing
+
+Featured Products
+
+Search Results
+
+Homepage View All
+
+====================================================
+
+Examples
+
+/products?category=1
+
+/products?subcategory=5
+
+/products?make=Toyota
+
+/products?model=Corolla
+
+/products?featured=true
+
+====================================================
+DYNAMIC FILTER ENGINE
+=====================
+
+IMPORTANT
+
+Do NOT show all filters always.
+
+Show filters according to hierarchy level.
+
+====================================================
+
+Example
+
+Category Selected
+
+↓
+
+Auto Select Category
+
+↓
+
+Load Subcategory
+
+====================================================
+
+Subcategory Selected
+
+↓
+
+Load Subcategory 2
+
+====================================================
+
+Subcategory 2 Selected
+
+↓
+
+Load Make
+
+====================================================
+
+Make Selected
+
+↓
+
+Load Model
+
+====================================================
+
+Model Selected
+
+↓
+
+Load Products
+
+====================================================
+
+Filters should follow Product Hierarchy Configuration.
+
+====================================================
+PRICE FILTER
+============
+
+Add
+
+Price Slider
+
+====================================================
+
+Example
+
+₹100
+
+↓
+
+₹500
+
+====================================================
+
+Filter by
+
+MRP
+
+or
+
+Selling Price
+
+====================================================
+
+Verify API supports filtering.
+
+====================================================
+PRODUCT CARD REDESIGN
+=====================
+
+IMPORTANT
+
+All product cards must have same height.
+
+====================================================
+
+Apply on:
+
+Homepage
+
+Featured Products
+
+Listing Page
+
+Related Products
+
+====================================================
+
+Show
+
+Image
+
+Product Name
+
+Short Description
+
+MRP
+
+Selling Price
+
+Discount %
+
+Enquiry Button
+
+Add To Enquiry Cart
+
+====================================================
+
+Cards should never jump in height.
+
+====================================================
+PRICE DISPLAY FIX
+=================
+
+Verify Product APIs.
+
+====================================================
+
+Show
+
+MRP
+
+Selling Price
+
+Discount
+
+====================================================
+
+Example
+
+MRP
+
+₹1000
+
+Selling Price
+
+₹850
+
+You Save
+
+15%
+
+====================================================
+
+Fix if API already returns values.
+
+====================================================
+HOMEPAGE VIEW ALL
+=================
+
+Current
+
+Featured Products
+
+↓
+
+View All
+
+====================================================
+
+Should Redirect
+
+/products?featured=true
+
+====================================================
+
+Same listing page.
+
+====================================================
+
+No separate page required.
+
+====================================================
+MODERN PRODUCT DETAIL PAGE
+==========================
+
+Sections
+
+Image Gallery
+
+Description
+
+Specifications
+
+Documents
+
+Videos
+
+Related Products
+
+Enquiry Actions
+
+====================================================
+
+Sticky Right Panel
+
+MRP
+
+Selling Price
+
+Add To Enquiry Cart
+
+Send Enquiry
+
+====================================================
+MULTI PRODUCT ENQUIRY CART
+==========================
+
+IMPORTANT
+
+Do NOT force enquiry product by product.
+
+====================================================
+
+New Flow
+
+Product
+
+↓
+
+Add To Enquiry Cart
+
+====================================================
+
+User adds
+
+Brake Pad
+
+Brake Disc
+
+Brake Shoe
+
+====================================================
+
+Click
+
+Proceed To Enquiry
+
+====================================================
+
+Popup Opens
+
+====================================================
+
+Fields
+
+Name
+
+Mobile
+
+Email
+
+Company Name
+
+City
+
+Remarks
+
+====================================================
+
+Submit
+
+====================================================
+
+Create single enquiry containing all products.
+
+====================================================
+ENQUIRY CONFIRMATION
+====================
+
+After submit
+
+Show Modern Success Popup
+
+====================================================
+
+Thank You
+
+Our team will contact you shortly.
+
+Enquiry No:
+
+ENQ000123
+
+====================================================
+
+Option
+
+Continue Browsing
+
+====================================================
+CRM INTEGRATION
+===============
+
+Create One CRM Lead.
+
+====================================================
+
+Lead Contains
+
+Customer Information
+
+All Products
+
+Remarks
+
+Source = Website
+
+====================================================
+UI MODERNIZATION
+================
+
+Use modern B2B design.
+
+====================================================
+
+Requirements
+
+Large Banner
+
+Mega Menu
+
+Sticky Filters
+
+Sticky Product Actions
+
+Hover Effects
+
+Skeleton Loading
+
+Responsive Design
+
+Mobile Friendly
+
+====================================================
+API VALIDATION
+==============
+
+Verify Existing APIs.
+
+Fix if needed.
+
+====================================================
+
+Products
+
+Filters
+
+Price Filter
+
+Featured Products
+
+Enquiry Cart
+
+Enquiry Submission
+
+====================================================
+DUMMY DATA
+==========
+
+Create
+
+2 Homepage Banners
+
+6 Featured Products
+
+3 Categories
+
+3 Makes
+
+3 Models
+
+====================================================
+
+Verify homepage populated.
+
+====================================================
+TESTING REQUIREMENTS
+====================
+
+Test Case 1
+
+Mega Menu Works
+
+====================================================
+
+Test Case 2
+
+Category Listing Works
+
+====================================================
+
+Test Case 3
+
+Subcategory Loading Works
+
+====================================================
+
+Test Case 4
+
+Dynamic Filters Work
+
+====================================================
+
+Test Case 5
+
+Price Filter Works
+
+====================================================
+
+Test Case 6
+
+MRP/SP Visible
+
+====================================================
+
+Test Case 7
+
+All Cards Same Height
+
+====================================================
+
+Test Case 8
+
+View All Redirect Works
+
+====================================================
+
+Test Case 9
+
+Add Multiple Products To Enquiry Cart
+
+====================================================
+
+Test Case 10
+
+Submit Enquiry
+
+Verify CRM Lead Created
+
+====================================================
+
+Test Case 11
+
+Success Popup Appears
+
+====================================================
+
+Test Case 12
+
+Mobile Responsive
+
+====================================================
+OUTPUT REQUIRED
+===============
+
+1. Existing Website Analysis
+
+2. Missing Features Found
+
+3. UI Issues Found
+
+4. API Issues Found
+
+5. Fixes Applied
+
+6. Enhancements Added
+
+7. Demo Data Created
+
+8. Test Results
+
+9. Manual Testing Guide
+
+10. Validation Report
+
+IMPORTANT
+
+Do not mark Phase 7.3 complete until:
+
+Menu works.
+
+Filters work.
+
+Price filter works.
+
+MRP/SP visible.
+
+Cards consistent.
+
+Enquiry Cart works.
+
+CRM integration works.
+
+All tests pass successfully.
