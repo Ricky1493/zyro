@@ -38,7 +38,7 @@ const INITIAL_STATE = {
 };
 
 const SOURCES = ['Website Enquiry', 'Product Enquiry', 'Dealer Enquiry', 'Manual', 'Excel Import', 'Referral', 'Social Media', 'Cold Call', 'Exhibition'];
-const STATUSES = ['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Closed', 'Lost'];
+const STATUSES = ['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Won', 'Closed', 'Lost'];
 const PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
 const FOLLOWUP_TYPES = ['Call', 'Meeting', 'Visit', 'Reminder'];
 
@@ -49,6 +49,7 @@ const STATUS_COLORS = {
   'Follow-Up':      '#d97706',
   'Quotation Sent': '#4f46e5',
   'Converted':      '#059669',
+  'Won':            '#059669',
   'Lost':           '#dc2626',
   'Closed':         '#6b7280',
 };

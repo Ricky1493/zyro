@@ -468,7 +468,11 @@ export default function LeadDetailsPage() {
       .then(res => {
         const data = res.data?.data || res.data || {};
         const items = Array.isArray(data) ? data : (data?.items || []);
-        setQuotations(items);
+        // Deduplicate by ID and sort latest first
+        const uniqueMap = new Map();
+        items.forEach(q => { if (q && q.id) uniqueMap.set(q.id, q); });
+        const uniqueItems = Array.from(uniqueMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+        setQuotations(uniqueItems);
       })
       .catch(err => {
         console.error('Failed to load lead quotations', err);
@@ -603,12 +607,13 @@ export default function LeadDetailsPage() {
   const { lead, followUps, timeline, notes = [], documents = [] } = leadDetails;
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 }, width: '100%', boxSizing: 'border-box' }}>
+    <Box sx={{ width: '100%', maxWidth: '100%', p: { xs: 1, sm: 2, md: 2.5 }, boxSizing: 'border-box' }}>
       {/* ── Header ── */}
       <Button startIcon={<ArrowBack />} onClick={() => navigate(-1)} sx={{ mb: 2, borderRadius: 999 }}>Back to Leads</Button>
 
       {/* ── Hero Card ── */}
       <Card sx={{
+        width: '100%',
         mb: 3, borderRadius: '12px', overflow: 'visible', position: 'relative',
         background: `linear-gradient(135deg, ${theme.palette.background.paper} 0%, ${alpha(theme.palette.primary.main, 0.05)} 100%)`,
         border: `1px solid ${theme.palette.divider}`,
@@ -1140,7 +1145,7 @@ export default function LeadDetailsPage() {
 
       {/* ── Tab 5: Quotations & Proposals ── */}
       <TabPanel value={tabValue} index={5}>
-        <Card sx={{ p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+        <Card sx={{ width: '100%', p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Receipt sx={{ color: theme.palette.primary.main, fontSize: 28 }} />

@@ -102,14 +102,14 @@ export default function PublicQuoteAcceptance() {
 
   return (
     <Box sx={{ bgcolor: '#f3f4f6', minHeight: '100vh', py: 4 }}>
-      <Container maxWidth="md">
+      <Container maxWidth="lg" sx={{ width: '100%', px: { xs: 2, md: 3 } }}>
         {/* Top Header Card */}
         <Paper elevation={0} sx={{ p: 4, mb: 3, borderRadius: 3, border: '1px solid #e5e7eb' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
             <Box>
               <Chip label="OFFICIAL COMMERCIAL PROPOSAL" color="primary" size="small" sx={{ fontWeight: 800, mb: 1 }} />
               <Typography variant="h4" fontWeight={900} color="text.primary">
-                {quote.companyName || 'Zyro Commercial B2B'}
+                {quote.companyName || 'Way2WebWorld'}
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Verified Vendor Portal • Quotation #{quote.quoteNumber} (Rev {quote.revisionNumber})

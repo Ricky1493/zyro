@@ -209,15 +209,29 @@ export default function LeadFormPage() {
 
     setLoading(true);
     try {
-      const payload = Object.fromEntries(
-        Object.entries({
-          ...formData,
-          status: isDraft ? 'New' : formData.status,
-          priority: isDraft ? 'Low' : formData.priority,
-          assignedEmployeeId: formData.assignedEmployeeId ? parseInt(formData.assignedEmployeeId, 10) : null,
-          estimatedDealValue: formData.estimatedDealValue ? parseFloat(formData.estimatedDealValue) : null
-        }).filter(([key]) => !READ_ONLY_FIELDS.includes(key))
-      );
+      const payload = {
+        id: isEdit ? parseInt(id, 10) : 0,
+        companyId,
+        leadCode: formData.leadCode || undefined,
+        leadName: formData.leadName?.trim() || '',
+        designation: formData.designation?.trim() || '',
+        companyName: formData.companyName?.trim() || '',
+        contactPerson: formData.contactPerson?.trim() || formData.leadName?.trim() || '',
+        mobile: formData.mobile?.trim() || '',
+        alternateMobile: formData.alternateMobile?.trim() || '',
+        email: formData.email?.trim() || '',
+        industry: formData.industry || '',
+        website: formData.website?.trim() || '',
+        address: formData.address?.trim() || '',
+        city: formData.city?.trim() || '',
+        state: formData.state?.trim() || '',
+        requirement: formData.requirement?.trim() || '',
+        source: formData.source || 'Manual',
+        status: isDraft ? 'New' : (formData.status || 'New'),
+        priority: isDraft ? 'Low' : (formData.priority || 'Medium'),
+        assignedEmployeeId: formData.assignedEmployeeId ? parseInt(formData.assignedEmployeeId, 10) : null,
+        remarks: formData.remarks?.trim() || ''
+      };
 
       const res = await crmService.saveLead(companyId, isEdit ? parseInt(id, 10) : 0, payload);
       const savedLeadId = res.data?.data?.id || res.data?.id || id;

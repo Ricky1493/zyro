@@ -9,37 +9,38 @@ namespace CRMCommerce.MODEL.DTOs
     {
         public int Id { get; set; }
         public int CompanyId { get; set; }
-        public string LeadCode { get; set; }
-        public string LeadName { get; set; }
-        public string Designation { get; set; }
-        public string CompanyName { get; set; }
-        public string ContactPerson { get; set; }
-        public string Mobile { get; set; }
-        public string AlternateMobile { get; set; }
-        public string Email { get; set; }
-        public string Industry { get; set; }
-        public string Website { get; set; }
-        public string Address { get; set; }
-        public string City { get; set; }
-        public string State { get; set; }
-        public string Requirement { get; set; }
-        public string Source { get; set; }
-        public string Status { get; set; }
+        public string? LeadCode { get; set; }
+        public string? LeadName { get; set; }
+        public string? Designation { get; set; }
+        public string? CompanyName { get; set; }
+        public string? ContactPerson { get; set; }
+        public string? Mobile { get; set; }
+        public string? AlternateMobile { get; set; }
+        public string? Email { get; set; }
+        public string? Industry { get; set; }
+        public string? Website { get; set; }
+        public string? Address { get; set; }
+        public string? City { get; set; }
+        public string? State { get; set; }
+        public string? Requirement { get; set; }
+        public string? Source { get; set; }
+        public string? Status { get; set; }
+        public string? Priority { get; set; }
         public int? AssignedEmployeeId { get; set; }
-        public string Remarks { get; set; }
+        public string? Remarks { get; set; }
         public int? CreatedBy { get; set; }
         public DateTime CreatedAt { get; set; }
         public int? UpdatedBy { get; set; }
         public DateTime UpdatedAt { get; set; }
 
         // Extra fields from joins
-        public string AssignedEmployeeName { get; set; }
-        public string CreatedByName { get; set; }
+        public string? AssignedEmployeeName { get; set; }
+        public string? CreatedByName { get; set; }
         public DateTime? NextFollowUpDate { get; set; }
         public int LeadAgeDays { get; set; }
-        public string AgingBucket { get; set; }
+        public string? AgingBucket { get; set; }
         public int LeadScore { get; set; }
-        public string LeadGrade { get; set; }
+        public string? LeadGrade { get; set; }
     }
 
     public class CrmBulkAssignDto
@@ -53,27 +54,27 @@ namespace CRMCommerce.MODEL.DTOs
         public int Id { get; set; }
         public int CompanyId { get; set; }
         public int LeadId { get; set; }
-        public string FollowUpType { get; set; }
+        public string? FollowUpType { get; set; }
         public DateTime FollowUpDate { get; set; }
         public DateTime? NextFollowUpDate { get; set; }
-        public string Remarks { get; set; }
-        public string OutcomeStatus { get; set; } = "Pending";
-        public string OutcomeRemarks { get; set; }
+        public string? Remarks { get; set; }
+        public string? OutcomeStatus { get; set; } = "Pending";
+        public string? OutcomeRemarks { get; set; }
         public DateTime? CompletedAt { get; set; }
-        public string Priority { get; set; } = "Medium";
+        public string? Priority { get; set; } = "Medium";
         public int CreatedBy { get; set; }
         public DateTime CreatedAt { get; set; }
 
         // Join
-        public string CreatedByName { get; set; }
-        public string LeadName { get; set; }
-        public string LeadCode { get; set; }
-        public string CustomerCompanyName { get; set; }
-        public string ContactMobile { get; set; }
-        public string ContactEmail { get; set; }
-        public string LeadStatus { get; set; }
+        public string? CreatedByName { get; set; }
+        public string? LeadName { get; set; }
+        public string? LeadCode { get; set; }
+        public string? CustomerCompanyName { get; set; }
+        public string? ContactMobile { get; set; }
+        public string? ContactEmail { get; set; }
+        public string? LeadStatus { get; set; }
         public int? AssignedEmployeeId { get; set; }
-        public string AssignedEmployeeName { get; set; }
+        public string? AssignedEmployeeName { get; set; }
     }
 
     public class FollowUpSummaryDto

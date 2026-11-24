@@ -184,7 +184,7 @@ export default function QuotationDetailPage() {
               COMMERCIAL PROPOSAL
             </Typography>
             <Typography variant="subtitle1" fontWeight={700} color="text.secondary">
-              {quote.companyName || user?.companyName || user?.company_name || 'Gabriel India'}
+              {quote.companyName?.trim() || user?.companyName?.trim() || user?.company_name?.trim() || 'Way2WebWorld'}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'right' }}>
@@ -221,7 +221,7 @@ export default function QuotationDetailPage() {
               {quote.createdByName || user?.fullName || 'Sales Executive'}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {quote.companyName || user?.companyName || user?.company_name || 'Gabriel India'}
+              {quote.companyName?.trim() || user?.companyName?.trim() || user?.company_name?.trim() || 'Way2WebWorld'}
             </Typography>
           </Grid>
         </Grid>

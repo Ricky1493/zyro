@@ -659,7 +659,7 @@ export default function LeadListPage() {
           <FormControl fullWidth size="small">
             <InputLabel>Select Status</InputLabel>
             <Select value={bulkStatus} label="Select Status" onChange={(e) => setBulkStatus(e.target.value)}>
-              {['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Closed', 'Lost'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+              {['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Won', 'Closed', 'Lost'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
             </Select>
           </FormControl>
         </DialogContent>
