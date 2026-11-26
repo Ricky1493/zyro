@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 
 const StatCard = ({ icon, label, value, color }) => (
-  <Paper sx={{ flex: 1, p: 2.5, borderRadius: 3, background: `linear-gradient(135deg, ${alpha(color, 0.08)} 0%, ${alpha(color, 0.02)} 100%)`, border: `1px solid ${alpha(color, 0.18)}`, display: 'flex', alignItems: 'center', gap: 2, minWidth: 200 }}>
+  <Paper sx={{ flex: 1, p: 2.5, borderRadius: 1, background: `linear-gradient(135deg, ${alpha(color, 0.08)} 0%, ${alpha(color, 0.02)} 100%)`, border: `1px solid ${alpha(color, 0.18)}`, display: 'flex', alignItems: 'center', gap: 2, minWidth: 200 }}>
     <Avatar sx={{ bgcolor: alpha(color, 0.15), color, width: 48, height: 48 }}>{icon}</Avatar>
     <Box>
       <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Typography>
@@ -85,12 +85,12 @@ export default function StockLedgerPage() {
       </Box>
 
       {/* ── Filter Bar ── */}
-      <Paper sx={{ p: 2.5, mb: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', bgcolor: 'white', display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+      <Paper sx={{ p: 2.5, mb: 3, borderRadius: 1, border: '1px solid', borderColor: 'divider', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', bgcolor: 'white', display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
         <TextField 
           label="Warehouse Facility" 
           name="warehouseId" select 
           value={filters.warehouseId} onChange={handleFilterChange} 
-          size="small" sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+          size="small" sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
         >
           <MenuItem value="">All Warehouses</MenuItem>
           {warehouses.map(w => <MenuItem key={w.id} value={w.id}>{w.warehouseName}</MenuItem>)}
@@ -100,7 +100,7 @@ export default function StockLedgerPage() {
           options={products}
           getOptionLabel={(option) => `${option.productName} (${option.sku})`}
           onChange={(e, newValue) => setFilters({ ...filters, productId: newValue ? newValue.id : '' })}
-          sx={{ minWidth: 250, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+          sx={{ minWidth: 250, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
           size="small"
           renderInput={(params) => <TextField {...params} label="Product Filter" />}
         />
@@ -108,20 +108,20 @@ export default function StockLedgerPage() {
         <TextField 
           size="small" type="date" name="fromDate" label="From Date" 
           InputLabelProps={{ shrink: true }} value={filters.fromDate} onChange={handleFilterChange}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
         />
         <TextField 
           size="small" type="date" name="toDate" label="To Date" 
           InputLabelProps={{ shrink: true }} value={filters.toDate} onChange={handleFilterChange}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
         />
-        <Button variant="contained" onClick={fetchLedger} startIcon={<FilterAlt />} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none', px: 3, height: 40 }}>
+        <Button variant="contained" onClick={fetchLedger} startIcon={<FilterAlt />} sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none', px: 3, height: 40 }}>
           Apply Filters
         </Button>
       </Paper>
 
       {/* ── Data Table ── */}
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
             <TableHead>

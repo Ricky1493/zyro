@@ -59,7 +59,7 @@ export default function CompanyUsersPage() {
         </Box>
       </Box>
 
-      <Card sx={{ borderRadius: 2, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
+      <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
         <TableContainer>
           <Table>
             <TableHead sx={{ bgcolor: '#fafafa' }}>

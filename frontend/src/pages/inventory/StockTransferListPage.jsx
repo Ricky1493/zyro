@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 const StatCard = ({ icon, label, value, color }) => (
-  <Paper sx={{ flex: 1, p: 2.5, borderRadius: 3, background: `linear-gradient(135deg, ${alpha(color, 0.08)} 0%, ${alpha(color, 0.02)} 100%)`, border: `1px solid ${alpha(color, 0.18)}`, display: 'flex', alignItems: 'center', gap: 2, minWidth: 200 }}>
+  <Paper sx={{ flex: 1, p: 2.5, borderRadius: 1, background: `linear-gradient(135deg, ${alpha(color, 0.08)} 0%, ${alpha(color, 0.02)} 100%)`, border: `1px solid ${alpha(color, 0.18)}`, display: 'flex', alignItems: 'center', gap: 2, minWidth: 200 }}>
     <Avatar sx={{ bgcolor: alpha(color, 0.15), color, width: 48, height: 48 }}>{icon}</Avatar>
     <Box>
       <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Typography>
@@ -77,7 +77,7 @@ export default function StockTransferListPage() {
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.3 }}>Move inventory between warehouses securely.</Typography>
         </Box>
         <Box>
-          <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/ca/inventory/transfers/new')} sx={{ borderRadius: 2.5, px: 3, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
+          <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/ca/inventory/transfers/new')} sx={{ borderRadius: 1.5, px: 3, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
             New Transfer
           </Button>
         </Box>
@@ -91,7 +91,7 @@ export default function StockTransferListPage() {
       </Box>
 
       {/* ── Data Table ── */}
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -145,8 +145,8 @@ export default function StockTransferListPage() {
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3.5, pb: 3, gap: 1.5 }}>
-          <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting} variant="outlined" sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3 }}>Cancel</Button>
-          <Button variant="contained" color="error" onClick={confirmDelete} disabled={isDeleting} startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : null} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3, background: 'linear-gradient(135deg, #b71c1c 0%, #e53935 100%)', boxShadow: 'none' }}>
+          <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting} variant="outlined" sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, px: 3 }}>Cancel</Button>
+          <Button variant="contained" color="error" onClick={confirmDelete} disabled={isDeleting} startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : null} sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700, px: 3, background: 'linear-gradient(135deg, #b71c1c 0%, #e53935 100%)', boxShadow: 'none' }}>
             {isDeleting ? 'Reversing...' : 'Confirm Delete'}
           </Button>
         </DialogActions>

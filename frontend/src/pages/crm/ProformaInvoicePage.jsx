@@ -399,7 +399,7 @@ export default function ProformaInvoicePage() {
         <DialogTitle sx={{ fontWeight: 800 }}>Create New Proforma Invoice</DialogTitle>
         <DialogContent dividers>
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <TextField
                 fullWidth
                 size="small"
@@ -410,7 +410,7 @@ export default function ProformaInvoicePage() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <TextField
                 fullWidth
                 size="small"
@@ -421,7 +421,7 @@ export default function ProformaInvoicePage() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <TextField
                 fullWidth
                 size="small"
@@ -432,7 +432,7 @@ export default function ProformaInvoicePage() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <TextField
                 fullWidth
                 size="small"
@@ -443,7 +443,7 @@ export default function ProformaInvoicePage() {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <Autocomplete
                 size="small"
                 freeSolo
@@ -550,7 +550,7 @@ export default function ProformaInvoicePage() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={4}>
+            <Grid xs={12} sm={4}>
               <TextField
                 fullWidth
                 size="small"
@@ -561,7 +561,7 @@ export default function ProformaInvoicePage() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={4}>
+            <Grid xs={12} sm={4}>
               <TextField
                 fullWidth
                 size="small"
@@ -572,7 +572,7 @@ export default function ProformaInvoicePage() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={4}>
+            <Grid xs={12} sm={4}>
               <FormControl fullWidth size="small">
                 <InputLabel>GST Rate (%)</InputLabel>
                 <Select
@@ -589,7 +589,7 @@ export default function ProformaInvoicePage() {
               </FormControl>
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <TextField
                 fullWidth
                 size="small"
@@ -599,7 +599,7 @@ export default function ProformaInvoicePage() {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <Box sx={{ p: 1.5, bgcolor: alpha(theme.palette.primary.main, 0.05), borderRadius: 1.5 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                   <Typography variant="caption">Taxable Value:</Typography>

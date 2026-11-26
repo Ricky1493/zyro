@@ -19,10 +19,13 @@ import {
   Receipt, OpenInNew, ContentCopy, Add
 } from '@mui/icons-material';
 import { fetchLeadDetails, clearLeadDetails, addLeadNote, deleteLeadNote, uploadLeadDocument, deleteLeadDocument } from '../../redux/slices/crmSlice';
+import { fetchEmployees } from '../../redux/slices/employeeSlice';
 import { crmService } from '../../services/crmServices';
 import FollowUpModal from './FollowUpModal';
+import LeadModal from './LeadModal';
 import ConvertLeadModal from './deals/ConvertLeadModal';
 import dayjs from 'dayjs';
+import toast from 'react-hot-toast';
 import { getFullAssetUrl } from '../../services/api';
 
 // ─── Config ─────────────────────────────────────────────────────────────────
@@ -32,6 +35,7 @@ const STATUS_CONFIG = {
   'Interested':     { color: '#7c3aed', bg: '#f5f3ff' },
   'Follow-Up':      { color: '#d97706', bg: '#fffbeb' },
   'Quotation Sent': { color: '#4f46e5', bg: '#eef2ff' },
+  'Convert to Deal': { color: '#059669', bg: '#ecfdf5' },
   'Converted':      { color: '#059669', bg: '#ecfdf5' },
   'Won':            { color: '#059669', bg: '#ecfdf5' },
   'Lost':           { color: '#dc2626', bg: '#fef2f2' },
@@ -71,7 +75,7 @@ function StatusChip({ status }) {
       px: 1.5, py: 0.5, borderRadius: 999,
       bgcolor: cfg.bg, border: `1.5px solid ${alpha(cfg.color, 0.35)}`,
     }}>
-      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: cfg.color, mr: 0.8 }} />
+      <Box sx={{ width: 7, height: 7, borderRadius: '4px', bgcolor: cfg.color, mr: 0.8 }} />
       <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: cfg.color, letterSpacing: 0.4 }}>
         {status}
       </Typography>
@@ -115,7 +119,7 @@ function FollowUpTimeline({ followUps, theme, onLogOutcome }) {
 
         return (
           <Box key={f.id} sx={{ display: 'flex', gap: 2, mb: 2.5, position: 'relative', zIndex: 1 }}>
-            <Box sx={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0, bgcolor: cfg.bg, border: `2px solid ${cfg.color}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 40, height: 40, borderRadius: '4px', flexShrink: 0, bgcolor: cfg.bg, border: `2px solid ${cfg.color}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Icon sx={{ fontSize: 18, color: cfg.color }} />
             </Box>
             <Box sx={{ flex: 1 }}>
@@ -223,11 +227,11 @@ function LeadTimeline({ timeline, theme }) {
         const c = getTimelineColor(t.actionType);
         return (
           <Box key={t.id} sx={{ display: 'flex', gap: 2, mb: 2.5, position: 'relative', zIndex: 1 }}>
-            <Box sx={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0, bgcolor: alpha(c, 0.1), border: `2px solid ${c}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 40, height: 40, borderRadius: '4px', flexShrink: 0, bgcolor: alpha(c, 0.1), border: `2px solid ${c}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Circle sx={{ fontSize: 10, color: c }} />
             </Box>
             <Box sx={{ flex: 1 }}>
-              <Card sx={{ p: 2, borderRadius: 2.5, border: `1px solid ${alpha(c, 0.15)}` }}>
+              <Card sx={{ p: 2, borderRadius: 1.5, border: `1px solid ${alpha(c, 0.15)}` }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.75 }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, color: c, fontSize: '0.8rem' }}>{t.actionType}</Typography>
                   <Typography variant="caption" color="text.secondary">{dayjs(t.createdAt).format('MMM D, YYYY h:mm A')}</Typography>
@@ -336,7 +340,7 @@ function DocumentPreviewModal({ open, onClose, document: doc }) {
     }
     if (isText) {
       return (
-        <Box sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.03), borderRadius: 2, minHeight: 200 }}>
+        <Box sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.03), borderRadius: 1, minHeight: 200 }}>
           <Typography variant="body2" sx={{ fontFamily: 'monospace', whiteSpace: 'pre-wrap', color: 'text.primary' }}>
             Preview not available inline. Please download the file.
           </Typography>
@@ -426,9 +430,16 @@ export default function LeadDetailsPage() {
   const dispatch = useDispatch();
   const { user } = useSelector(s => s.caAuth);
   const { leadDetails, leadDetailsLoading, noteLoading, docLoading, noteError, docError } = useSelector(s => s.crm);
+  const { items: employees = [] } = useSelector(s => s.employees || { items: [] });
 
   const [followUpModalOpen, setFollowUpModalOpen] = useState(false);
   const [convertModalOpen, setConvertModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [assignModalOpen, setAssignModalOpen] = useState(false);
+  const [assignEmployeeId, setAssignEmployeeId] = useState('');
+  const [assigningLead, setAssigningLead] = useState(false);
+  const [deleteLeadDialogOpen, setDeleteLeadDialogOpen] = useState(false);
+  const [deletingLead, setDeletingLead] = useState(false);
   const [tabValue, setTabValue] = useState(0);
   const [anchorEl, setAnchorEl] = useState(null);
 
@@ -495,9 +506,41 @@ export default function LeadDetailsPage() {
   useEffect(() => {
     if (user?.companyId && id) {
       dispatch(fetchLeadDetails({ companyId: user.companyId, id }));
+      dispatch(fetchEmployees({ companyId: user.companyId, params: { page: 1, pageSize: 100 } }));
     }
     return () => dispatch(clearLeadDetails());
   }, [dispatch, user, id]);
+
+  const handleAssignLead = async () => {
+    setAssigningLead(true);
+    try {
+      await crmService.assignLead(user.companyId, id, assignEmployeeId || 0);
+      toast.success('Lead assigned successfully! 👤');
+      showSnack('Lead assigned successfully! 👤', 'success');
+      setAssignModalOpen(false);
+      dispatch(fetchLeadDetails({ companyId: user.companyId, id }));
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to assign lead');
+      showSnack(err.response?.data?.message || 'Failed to assign lead', 'error');
+    } finally {
+      setAssigningLead(false);
+    }
+  };
+
+  const handleDeleteLeadConfirm = async () => {
+    setDeletingLead(true);
+    try {
+      await crmService.deleteLead(user.companyId, id);
+      toast.success('Lead deleted successfully');
+      setDeleteLeadDialogOpen(false);
+      navigate('/ca/crm/leads');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete lead');
+      showSnack(err.response?.data?.message || 'Failed to delete lead', 'error');
+    } finally {
+      setDeletingLead(false);
+    }
+  };
 
   const handleFollowUpSuccess = () => {
     dispatch(fetchLeadDetails({ companyId: user.companyId, id }));
@@ -527,12 +570,23 @@ export default function LeadDetailsPage() {
     }
     setSavingOutcome(true);
     try {
-      await crmService.updateFollowUpOutcome(user.companyId, selectedFollowUp.id, outcomeForm);
+      const payload = {
+        ...outcomeForm,
+        nextFollowUpDate: (outcomeForm.scheduleNext && outcomeForm.nextFollowUpDate) ? outcomeForm.nextFollowUpDate : null,
+        nextRemarks: outcomeForm.scheduleNext ? outcomeForm.nextRemarks : null,
+        nextFollowUpType: outcomeForm.scheduleNext ? (outcomeForm.nextFollowUpType || 'Call') : null
+      };
+      await crmService.updateFollowUpOutcome(user.companyId, selectedFollowUp.id, payload);
       showSnack('Follow-up outcome logged successfully! 🎯');
       setOutcomeDialogOpen(false);
       dispatch(fetchLeadDetails({ companyId: user.companyId, id }));
     } catch (err) {
-      showSnack(err.response?.data?.message || 'Failed to record outcome', 'error');
+      const errorMsg =
+        err.response?.data?.message ||
+        (err.response?.data?.errors ? Object.values(err.response.data.errors).flat().join(', ') : null) ||
+        err.response?.data?.title ||
+        'Failed to record outcome';
+      showSnack(errorMsg, 'error');
     } finally {
       setSavingOutcome(false);
     }
@@ -640,23 +694,23 @@ export default function LeadDetailsPage() {
               <PriorityChip priority={lead.priority} />
             </Box>
             <Grid container spacing={2} sx={{ mt: 1 }}>
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid xs={12} sm={6} md={3}>
                 <Typography variant="caption" color="text.secondary">Company</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{lead.companyName || '—'}</Typography>
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid xs={12} sm={6} md={3}>
                 <Typography variant="caption" color="text.secondary">Mobile</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{lead.mobile || '—'}</Typography>
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid xs={12} sm={6} md={3}>
                 <Typography variant="caption" color="text.secondary">Email</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{lead.email || '—'}</Typography>
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid xs={12} sm={6} md={3}>
                 <Typography variant="caption" color="text.secondary">Assigned To</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{lead.assignedEmployeeName || 'Unassigned'}</Typography>
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
+              <Grid xs={12} sm={6} md={3}>
                 <Typography variant="caption" color="text.secondary">Created Date</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>{lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : '—'}</Typography>
               </Grid>
@@ -664,37 +718,37 @@ export default function LeadDetailsPage() {
           </Box>
 
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignSelf: 'center' }}>
-            <Button variant="outlined" size="small" startIcon={<PhoneIcon />} onClick={() => window.open(`tel:${lead.mobile}`)} sx={{ borderRadius: 999 }}>Call</Button>
-            <Button variant="outlined" size="small" startIcon={<WhatsApp sx={{ color: '#25D366' }} />} onClick={() => window.open(`https://wa.me/${lead.mobile}`)} sx={{ borderRadius: 999 }}>WhatsApp</Button>
-            <Button variant="outlined" size="small" startIcon={<Email />} onClick={() => window.open(`mailto:${lead.email}`)} sx={{ borderRadius: 999 }}>Email</Button>
-            <Button variant="outlined" size="small" startIcon={<Edit />} onClick={() => navigate(`/ca/crm/leads/${id}/edit`)} sx={{ borderRadius: 999 }}>Edit</Button>
-            <Button variant="contained" size="small" startIcon={<AddComment />} onClick={() => setFollowUpModalOpen(true)} sx={{ borderRadius: 999, background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})` }}>Follow-up</Button>
-            {lead.status !== 'Converted' && lead.status !== 'Won' && (
+            <Button variant="outlined" size="small" startIcon={<PhoneIcon />} onClick={() => window.open(`tel:${lead.mobile}`)} sx={{ borderRadius: 1 }}>Call</Button>
+            <Button variant="outlined" size="small" startIcon={<WhatsApp sx={{ color: '#25D366' }} />} onClick={() => window.open(`https://wa.me/${lead.mobile}`)} sx={{ borderRadius: 1 }}>WhatsApp</Button>
+            <Button variant="outlined" size="small" startIcon={<Email />} onClick={() => window.open(`mailto:${lead.email}`)} sx={{ borderRadius: 1 }}>Email</Button>
+            <Button variant="outlined" size="small" startIcon={<Edit />} onClick={() => setEditModalOpen(true)} sx={{ borderRadius: 1 }}>Edit</Button>
+            <Button variant="contained" size="small" startIcon={<AddComment />} onClick={() => setFollowUpModalOpen(true)} sx={{ borderRadius: 1, background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})` }}>Follow-up</Button>
+            {lead.status !== 'Convert to Deal' && lead.status !== 'Converted' && lead.status !== 'Won' && (
               <Button
                 variant="contained"
                 color="success"
                 size="small"
                 startIcon={<Transform />}
                 onClick={() => setConvertModalOpen(true)}
-                sx={{ borderRadius: 999 }}
+                sx={{ borderRadius: 1 }}
               >
                 Convert to Deal
               </Button>
             )}
-            <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ border: `1px solid ${theme.palette.divider}` }}><MoreVert /></IconButton>
+            <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: 1 }}><MoreVert /></IconButton>
           </Box>
         </Box>
       </Card>
 
-      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)} PaperProps={{ sx: { minWidth: 200, borderRadius: '12px', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' } }}>
-        <MenuItem onClick={() => { setAnchorEl(null); navigate(`/ca/crm/leads/${id}/edit`); }}>
+      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)} PaperProps={{ sx: { minWidth: 200, borderRadius: 1, boxShadow: '0 8px 32px rgba(0,0,0,0.1)' } }}>
+        <MenuItem onClick={() => { setAnchorEl(null); setEditModalOpen(true); }}>
           <ListItemIcon><Edit fontSize="small" /></ListItemIcon><ListItemText>Edit Lead</ListItemText>
         </MenuItem>
-        <MenuItem onClick={() => setAnchorEl(null)}>
+        <MenuItem onClick={() => { setAnchorEl(null); setAssignEmployeeId(lead.assignedEmployeeId || ''); setAssignModalOpen(true); }}>
           <ListItemIcon><AssignmentInd fontSize="small" /></ListItemIcon><ListItemText>Assign</ListItemText>
         </MenuItem>
         <Divider />
-        <MenuItem onClick={() => setAnchorEl(null)} sx={{ color: 'error.main' }}>
+        <MenuItem onClick={() => { setAnchorEl(null); setDeleteLeadDialogOpen(true); }} sx={{ color: 'error.main' }}>
           <ListItemIcon><Delete fontSize="small" color="error" /></ListItemIcon><ListItemText>Delete</ListItemText>
         </MenuItem>
       </Menu>
@@ -741,31 +795,31 @@ export default function LeadDetailsPage() {
       {/* ── Tab 0: Overview ── */}
       <TabPanel value={tabValue} index={0}>
         <Grid container spacing={3}>
-          <Grid item xs={12} md={8}>
+          <Grid xs={12} md={8}>
             <Card sx={{ p: 3, mb: 3, borderRadius: '12px', border: `1px solid ${theme.palette.divider}`, boxShadow: theme.shadows[1] }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>Lead Information</Typography>
               <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <Typography variant="caption" color="text.secondary">Requirement</Typography>
                   <Typography variant="body2">{lead.requirement || '—'}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <Typography variant="caption" color="text.secondary">Alternate Mobile</Typography>
                   <Typography variant="body2">{lead.alternateMobile || '—'}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <Typography variant="caption" color="text.secondary">Source</Typography>
                   <Typography variant="body2">{lead.source || '—'}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <Typography variant="caption" color="text.secondary">Industry</Typography>
                   <Typography variant="body2">{lead.industry || '—'}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <Typography variant="caption" color="text.secondary">Designation</Typography>
                   <Typography variant="body2">{lead.designation || '—'}</Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid xs={12}>
                   <Typography variant="caption" color="text.secondary">Description / Remarks</Typography>
                   <Typography variant="body2">{lead.remarks || '—'}</Typography>
                 </Grid>
@@ -779,8 +833,8 @@ export default function LeadDetailsPage() {
               </Box>
             </Card>
           </Grid>
-          <Grid item xs={12} md={4}>
-            <Card sx={{ p: 3, mb: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: alpha(theme.palette.primary.main, 0.02) }}>
+          <Grid xs={12} md={4}>
+            <Card sx={{ p: 3, mb: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: alpha(theme.palette.primary.main, 0.02) }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>Upcoming Follow-up</Typography>
               {lead.nextFollowUpDate ? (
                 <Box>
@@ -797,7 +851,7 @@ export default function LeadDetailsPage() {
             </Card>
 
             {/* Quotations & Proposals Summary Card */}
-            <Card sx={{ p: 3, mb: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: alpha(theme.palette.info.main, 0.02) }}>
+            <Card sx={{ p: 3, mb: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: alpha(theme.palette.info.main, 0.02) }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Receipt color="primary" fontSize="small" />
@@ -815,7 +869,7 @@ export default function LeadDetailsPage() {
                       key={q.id}
                       sx={{
                         p: 1.5,
-                        borderRadius: 2,
+                        borderRadius: 1,
                         bgcolor: 'background.paper',
                         border: '1px solid',
                         borderColor: 'divider',
@@ -855,7 +909,7 @@ export default function LeadDetailsPage() {
                     variant="outlined"
                     size="small"
                     startIcon={<Add />}
-                    onClick={() => navigate('/ca/crm/quotes/new')}
+                    onClick={() => navigate(`/ca/crm/quotes/new?leadId=${lead.id}&leadName=${encodeURIComponent(lead.leadName || '')}&companyName=${encodeURIComponent(lead.companyName || '')}&dealId=${lead.dealId || ''}`)}
                     sx={{ mt: 2, borderRadius: 999 }}
                   >
                     Create Quotation
@@ -869,14 +923,14 @@ export default function LeadDetailsPage() {
 
       {/* ── Tab 1: Activities ── */}
       <TabPanel value={tabValue} index={1}>
-        <Card sx={{ p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+        <Card sx={{ p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
           <LeadTimeline timeline={timeline} theme={theme} />
         </Card>
       </TabPanel>
 
 {/* ── Tab 2: Follow-ups ── */}
       <TabPanel value={tabValue} index={2}>
-        <Card sx={{ p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+        <Card sx={{ p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Follow-up History</Typography>
             <Button variant="contained" size="small" startIcon={<AddComment />} onClick={() => setFollowUpModalOpen(true)} sx={{ borderRadius: 999 }}>Add Follow-up</Button>
@@ -887,7 +941,7 @@ export default function LeadDetailsPage() {
 
 {/* ── Tab 3: Notes (Dynamic) ── */}
       <TabPanel value={tabValue} index={3}>
-        <Card sx={{ p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+        <Card sx={{ p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
           {/* Add Note Section */}
           <Box sx={{ mb: 3 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -902,7 +956,7 @@ export default function LeadDetailsPage() {
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
               disabled={noteLoading}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 3 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
             />
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1.5, gap: 1 }}>
               {noteText.trim() && (
@@ -937,7 +991,7 @@ export default function LeadDetailsPage() {
                   key={note.id}
                   variant="outlined"
                   sx={{
-                    p: 2.5, borderRadius: 3,
+                    p: 2.5, borderRadius: 1,
                     border: `1px solid ${alpha(theme.palette.warning.main, 0.2)}`,
                     bgcolor: alpha(theme.palette.warning.main, 0.03),
                     transition: 'box-shadow 0.2s ease',
@@ -950,7 +1004,7 @@ export default function LeadDetailsPage() {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Box sx={{
-                        width: 24, height: 24, borderRadius: '50%',
+                        width: 24, height: 24, borderRadius: '4px',
                         bgcolor: alpha(theme.palette.primary.main, 0.12),
                         display: 'flex', alignItems: 'center', justifyContent: 'center'
                       }}>
@@ -986,7 +1040,7 @@ export default function LeadDetailsPage() {
 
 {/* ── Tab 4: Documents (Dynamic) ── */}
       <TabPanel value={tabValue} index={4}>
-        <Card sx={{ p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+        <Card sx={{ p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
               <Description sx={{ color: 'primary.main' }} /> Documents & Attachments
@@ -1018,7 +1072,7 @@ export default function LeadDetailsPage() {
             sx={{
               mb: 3, py: 4, px: 3,
               border: `2px dashed ${alpha(theme.palette.primary.main, 0.3)}`,
-              borderRadius: 3,
+              borderRadius: 1,
               bgcolor: alpha(theme.palette.primary.main, 0.02),
               textAlign: 'center',
               cursor: 'pointer',
@@ -1054,7 +1108,7 @@ export default function LeadDetailsPage() {
                     key={doc.id}
                     variant="outlined"
                     sx={{
-                      p: 2, borderRadius: 2.5,
+                      p: 2, borderRadius: 1.5,
                       border: `1px solid ${theme.palette.divider}`,
                       transition: 'box-shadow 0.2s ease',
                       '&:hover': { boxShadow: '0 4px 16px rgba(0,0,0,0.07)' }
@@ -1063,7 +1117,7 @@ export default function LeadDetailsPage() {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                       {/* File Icon */}
                       <Box sx={{
-                        width: 44, height: 44, borderRadius: 2, flexShrink: 0,
+                        width: 44, height: 44, borderRadius: 1, flexShrink: 0,
                         bgcolor: alpha(fileColor, 0.1),
                         display: 'flex', alignItems: 'center', justifyContent: 'center'
                       }}>
@@ -1145,7 +1199,7 @@ export default function LeadDetailsPage() {
 
       {/* ── Tab 5: Quotations & Proposals ── */}
       <TabPanel value={tabValue} index={5}>
-        <Card sx={{ width: '100%', p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+        <Card sx={{ width: '100%', p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Receipt sx={{ color: theme.palette.primary.main, fontSize: 28 }} />
@@ -1160,7 +1214,7 @@ export default function LeadDetailsPage() {
               variant="contained"
               size="small"
               startIcon={<Add />}
-              onClick={() => navigate('/ca/crm/quotes/new')}
+              onClick={() => navigate(`/ca/crm/quotes/new?leadId=${lead.id}&leadName=${encodeURIComponent(lead.leadName || '')}&companyName=${encodeURIComponent(lead.companyName || '')}&dealId=${lead.dealId || ''}`)}
               sx={{ borderRadius: 999, fontWeight: 700 }}
             >
               Create Quotation
@@ -1181,14 +1235,14 @@ export default function LeadDetailsPage() {
               <Button
                 variant="contained"
                 startIcon={<Add />}
-                onClick={() => navigate('/ca/crm/quotes/new')}
+                onClick={() => navigate(`/ca/crm/quotes/new?leadId=${lead.id}&leadName=${encodeURIComponent(lead.leadName || '')}&companyName=${encodeURIComponent(lead.companyName || '')}&dealId=${lead.dealId || ''}`)}
                 sx={{ borderRadius: 999 }}
               >
                 Create First Quotation
               </Button>
             </Box>
           ) : (
-            <TableContainer sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}>
+            <TableContainer sx={{ borderRadius: 1, border: `1px solid ${theme.palette.divider}` }}>
               <Table size="small">
                 <TableHead sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}>
                   <TableRow>
@@ -1267,6 +1321,15 @@ export default function LeadDetailsPage() {
                                 </IconButton>
                               </Tooltip>
                             )}
+                            <Tooltip title="Create Revision">
+                              <IconButton
+                                size="small"
+                                color="secondary"
+                                onClick={() => navigate(`/ca/crm/quotes/new?leadId=${lead.id}&leadName=${encodeURIComponent(lead.leadName || '')}&companyName=${encodeURIComponent(lead.companyName || '')}&dealId=${lead.dealId || ''}&quoteId=${q.id}&mode=revision`)}
+                              >
+                                <Add fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
                             <Tooltip title="View Proposal">
                               <IconButton
                                 size="small"
@@ -1345,7 +1408,7 @@ export default function LeadDetailsPage() {
         </DialogTitle>
         <DialogContent dividers sx={{ p: 3 }}>
           {selectedFollowUp && (
-            <Box sx={{ mb: 2.5, p: 2, bgcolor: alpha(theme.palette.primary.main, 0.05), borderRadius: 2, border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}` }}>
+            <Box sx={{ mb: 2.5, p: 2, bgcolor: alpha(theme.palette.primary.main, 0.05), borderRadius: 1, border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}` }}>
               <Typography variant="subtitle2" fontWeight={700}>
                 {selectedFollowUp.followUpType} with {lead?.leadName} {lead?.companyName ? `(${lead.companyName})` : ''}
               </Typography>
@@ -1391,7 +1454,7 @@ export default function LeadDetailsPage() {
                 <MenuItem value="Interested">Interested</MenuItem>
                 <MenuItem value="Follow-Up">Follow-Up</MenuItem>
                 <MenuItem value="Quotation Sent">Quotation Sent</MenuItem>
-                <MenuItem value="Converted">Converted (Deal Won 🎉)</MenuItem>
+                <MenuItem value="Convert to Deal">Convert to Deal (Deal Won 🎉)</MenuItem>
                 <MenuItem value="Lost">Lost</MenuItem>
                 <MenuItem value="Closed">Closed</MenuItem>
               </Select>
@@ -1413,7 +1476,7 @@ export default function LeadDetailsPage() {
           </Box>
         </DialogContent>
         <DialogActions sx={{ p: 2, px: 3, gap: 1 }}>
-          <Button onClick={() => setOutcomeDialogOpen(false)} disabled={savingOutcome} variant="outlined" sx={{ borderRadius: 999 }}>
+          <Button onClick={() => setOutcomeDialogOpen(false)} disabled={savingOutcome} variant="outlined" sx={{ borderRadius: 1 }}>
             Cancel
           </Button>
           <Button
@@ -1422,9 +1485,92 @@ export default function LeadDetailsPage() {
             onClick={handleSaveOutcome}
             disabled={savingOutcome || !outcomeForm.outcomeRemarks.trim()}
             startIcon={savingOutcome ? <CircularProgress size={16} color="inherit" /> : <CheckCircle />}
-            sx={{ borderRadius: 999, px: 3, fontWeight: 700 }}
+            sx={{ borderRadius: 1, px: 3, fontWeight: 700 }}
           >
             {savingOutcome ? 'Saving...' : 'Save Outcome'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── Edit Lead Modal ── */}
+      <LeadModal
+        open={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        leadData={lead}
+        employees={employees}
+        onSuccess={() => {
+          setEditModalOpen(false);
+          dispatch(fetchLeadDetails({ companyId: user?.companyId, id }));
+          showSnack('Lead updated successfully!', 'success');
+        }}
+      />
+
+      {/* ── Assign Lead Dialog ── */}
+      <Dialog
+        open={assignModalOpen}
+        onClose={() => setAssignModalOpen(false)}
+        PaperProps={{ sx: { borderRadius: 1, minWidth: 360 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 800 }}>Assign Lead to Sales Representative</DialogTitle>
+        <DialogContent dividers>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Assign <strong>{lead.leadName}</strong> ({lead.companyName || 'Lead'}) to an active sales team member.
+          </Typography>
+          <FormControl fullWidth size="small">
+            <InputLabel>Sales Representative</InputLabel>
+            <Select
+              value={assignEmployeeId}
+              label="Sales Representative"
+              onChange={(e) => setAssignEmployeeId(e.target.value)}
+            >
+              <MenuItem value=""><em>Unassigned</em></MenuItem>
+              {employees.map(emp => (
+                <MenuItem key={emp.id} value={emp.id}>
+                  {emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || `Employee #${emp.id}`}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </DialogContent>
+        <DialogActions sx={{ p: 2, gap: 1 }}>
+          <Button onClick={() => setAssignModalOpen(false)} disabled={assigningLead} variant="outlined" sx={{ borderRadius: 1 }}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleAssignLead}
+            disabled={assigningLead}
+            variant="contained"
+            sx={{ borderRadius: 1 }}
+          >
+            {assigningLead ? 'Assigning...' : 'Assign Lead'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── Delete Lead Confirm Dialog ── */}
+      <Dialog
+        open={deleteLeadDialogOpen}
+        onClose={() => setDeleteLeadDialogOpen(false)}
+        PaperProps={{ sx: { borderRadius: 1, minWidth: 360 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 800, color: 'error.main' }}>Delete Lead Profile</DialogTitle>
+        <DialogContent dividers>
+          <Typography variant="body2" color="text.secondary">
+            Are you sure you want to delete lead <strong>{lead.leadName}</strong>? This will permanently remove all associated interactions, documents, and records. This action cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 2, gap: 1 }}>
+          <Button onClick={() => setDeleteLeadDialogOpen(false)} disabled={deletingLead} variant="outlined" sx={{ borderRadius: 1 }}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleDeleteLeadConfirm}
+            disabled={deletingLead}
+            variant="contained"
+            color="error"
+            sx={{ borderRadius: 1 }}
+          >
+            {deletingLead ? 'Deleting...' : 'Confirm Delete'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -1440,7 +1586,7 @@ export default function LeadDetailsPage() {
           onClose={() => setSnack(s => ({ ...s, open: false }))}
           severity={snack.severity}
           variant="filled"
-          sx={{ borderRadius: 3, boxShadow: '0 8px 32px rgba(0,0,0,0.12)' }}
+          sx={{ borderRadius: 1, boxShadow: '0 8px 32px rgba(0,0,0,0.12)' }}
         >
           {snack.message}
         </Alert>

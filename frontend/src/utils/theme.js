@@ -4,6 +4,7 @@ export const getTheme = (mode) => {
   const isLight = mode === 'light';
 
   return createTheme({
+    spacing: 6.4, // 20% reduced spacing (default 8px * 0.8 = 6.4px) across all sx, padding, margins, gaps and grids
     palette: {
       mode,
       primary: {
@@ -48,7 +49,7 @@ export const getTheme = (mode) => {
       caption: { fontSize: '0.75rem', lineHeight: 1.5 },
       button: { textTransform: 'none', fontWeight: 600, letterSpacing: '0.01em' },
     },
-    shape: { borderRadius: 12 },
+    shape: { borderRadius: 6 },
     shadows: [
       'none',
       isLight ? '0px 1px 3px rgba(0,0,0,0.06), 0px 1px 2px rgba(0,0,0,0.04)' : '0px 1px 3px rgba(0,0,0,0.3)',
@@ -69,8 +70,8 @@ export const getTheme = (mode) => {
       MuiButton: {
         styleOverrides: {
           root: {
-            borderRadius: 50,
-            padding: '8px 24px',
+            borderRadius: 6,
+            padding: '6px 16px', // 20% reduced from 8px 20px
             boxShadow: 'none',
             fontWeight: 600,
             textTransform: 'none',
@@ -82,8 +83,25 @@ export const getTheme = (mode) => {
               boxShadow: isLight ? '0 4px 12px rgba(39,176,139,0.3)' : 'none',
             },
           },
-          sizeLarge: { padding: '11px 32px', fontSize: '0.9375rem' },
-          sizeSmall: { padding: '5px 16px', fontSize: '0.8125rem' },
+          sizeLarge: { padding: '9px 22px', fontSize: '0.9375rem' }, // 20% reduced from 11px 28px
+          sizeSmall: { padding: '4px 11px', fontSize: '0.8125rem' }, // 20% reduced from 5px 14px
+        },
+      },
+      MuiAvatar: {
+        styleOverrides: {
+          root: {
+            borderRadius: 6,
+          },
+        },
+      },
+      MuiPaper: {
+        styleOverrides: {
+          root: {
+            borderRadius: 6,
+          },
+          rounded: {
+            borderRadius: 6,
+          },
         },
       },
       MuiCard: {
@@ -95,14 +113,22 @@ export const getTheme = (mode) => {
             boxShadow: isLight
               ? '0px 1px 3px rgba(0,0,0,0.04), 0px 1px 2px rgba(0,0,0,0.03)'
               : '0px 2px 8px rgba(0,0,0,0.3)',
-            borderRadius: 12,
+            borderRadius: 6,
+          },
+        },
+      },
+      MuiCardHeader: {
+        styleOverrides: {
+          root: {
+            padding: '13px 19px', // 20% reduced from 16px 24px
           },
         },
       },
       MuiCardContent: {
         styleOverrides: {
           root: {
-            '&:last-child': { paddingBottom: 24 },
+            padding: '13px 19px', // 20% reduced from 16px 24px
+            '&:last-child': { paddingBottom: 19 },
           },
         },
       },
@@ -111,7 +137,7 @@ export const getTheme = (mode) => {
         styleOverrides: {
           root: {
             '& .MuiOutlinedInput-root': {
-              borderRadius: 7,
+              borderRadius: 4,
               backgroundColor: isLight ? '#FFFFFF' : 'rgba(255,255,255,0.04)',
               '& fieldset': {
                 borderColor: isLight ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.12)',
@@ -126,10 +152,11 @@ export const getTheme = (mode) => {
       MuiChip: {
         styleOverrides: {
           root: {
+            borderRadius: 4,
             fontWeight: 600,
             fontSize: '0.75rem',
           },
-          sizeSmall: { height: 22 },
+          sizeSmall: { height: 22, borderRadius: 4 },
         },
       },
       MuiTableHead: {
@@ -142,6 +169,7 @@ export const getTheme = (mode) => {
               fontSize: '0.7rem',
               textTransform: 'uppercase',
               letterSpacing: '0.07em',
+              padding: '8px 13px', // 20% reduced
               borderBottom: `1px solid ${isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'}`,
             },
           },
@@ -151,7 +179,17 @@ export const getTheme = (mode) => {
         styleOverrides: {
           root: {
             borderBottom: `1px solid ${isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)'}`,
-            padding: '12px 16px',
+            padding: '9.5px 13px', // 20% reduced from 12px 16px
+          },
+        },
+      },
+      MuiToolbar: {
+        styleOverrides: {
+          root: {
+            minHeight: '52px !important', // 20% reduced from 64px
+            '@media (min-width: 600px)': {
+              minHeight: '52px !important',
+            },
           },
         },
       },
@@ -215,13 +253,17 @@ export const getTheme = (mode) => {
             textTransform: 'none',
             fontWeight: 600,
             fontSize: '0.875rem',
-            minHeight: 48,
+            minHeight: 38, // 20% reduced from 48
+            padding: '7px 13px',
             letterSpacing: '0.005em',
           },
         },
       },
       MuiTabs: {
         styleOverrides: {
+          root: {
+            minHeight: 38,
+          },
           indicator: {
             height: 2,
             borderRadius: '2px 2px 0 0',
@@ -236,8 +278,8 @@ export const getTheme = (mode) => {
             '&:not(:last-child)': { borderBottom: 0 },
             '&::before': { display: 'none' },
             '&.Mui-expanded': { margin: 0 },
-            '&:first-of-type': { borderRadius: '8px 8px 0 0' },
-            '&:last-of-type': { borderRadius: '0 0 8px 8px' },
+            '&:first-of-type': { borderRadius: '6px 6px 0 0' },
+            '&:last-of-type': { borderRadius: '0 0 6px 6px' },
           },
         },
       },
@@ -246,17 +288,24 @@ export const getTheme = (mode) => {
           root: {
             fontWeight: 600,
             fontSize: '0.875rem',
-            minHeight: 52,
-            '&.Mui-expanded': { minHeight: 52 },
-            '& .MuiAccordionSummary-content': { margin: '12px 0' },
-            '& .MuiAccordionSummary-content.Mui-expanded': { margin: '12px 0' },
+            minHeight: 42, // 20% reduced from 52
+            '&.Mui-expanded': { minHeight: 42 },
+            '& .MuiAccordionSummary-content': { margin: '9.5px 0' }, // 20% reduced from 12px
+            '& .MuiAccordionSummary-content.Mui-expanded': { margin: '9.5px 0' },
+          },
+        },
+      },
+      MuiAccordionDetails: {
+        styleOverrides: {
+          root: {
+            padding: '10px 16px', // 20% reduced
           },
         },
       },
       MuiDialog: {
         styleOverrides: {
           paper: {
-            borderRadius: 12,
+            borderRadius: 6,
             backgroundImage: 'none',
             boxShadow: '0 25px 50px rgba(0,0,0,0.15)',
           },
@@ -267,7 +316,21 @@ export const getTheme = (mode) => {
           root: {
             fontWeight: 700,
             fontSize: '1.05rem',
-            paddingBottom: 8,
+            padding: '13px 19px 6px', // 20% reduced
+          },
+        },
+      },
+      MuiDialogContent: {
+        styleOverrides: {
+          root: {
+            padding: '16px 19px', // 20% reduced from 20px 24px
+          },
+        },
+      },
+      MuiDialogActions: {
+        styleOverrides: {
+          root: {
+            padding: '10px 19px', // 20% reduced from 12px 24px
           },
         },
       },
@@ -278,16 +341,27 @@ export const getTheme = (mode) => {
             color: isLight ? '#6B7280' : '#94a3b8',
           },
           separator: {
-            marginLeft: 6,
-            marginRight: 6,
+            marginLeft: 5,
+            marginRight: 5,
           },
         },
       },
       MuiListItemButton: {
         styleOverrides: {
           root: {
-            borderRadius: 8,
+            borderRadius: 6,
+            paddingTop: 6, // 20% reduced
+            paddingBottom: 6,
             transition: 'all 0.15s ease',
+          },
+        },
+      },
+      MuiMenuItem: {
+        styleOverrides: {
+          root: {
+            paddingTop: 6, // 20% reduced
+            paddingBottom: 6,
+            minHeight: 34,
           },
         },
       },

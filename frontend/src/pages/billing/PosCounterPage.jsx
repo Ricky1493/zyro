@@ -468,7 +468,7 @@ export default function PosCounterPage() {
       <Grid container spacing={2.5}>
         {/* Left Column: Barcode Search & Cart Register */}
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Card sx={{ borderRadius: 3, p: 2.5, mb: 2.5, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ borderRadius: 1, p: 2.5, mb: 2.5, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Grid container spacing={2} alignItems="center">
               {/* Barcode Scanner Gun Field */}
               <Grid size={{ xs: 12, md: 5 }}>
@@ -533,7 +533,7 @@ export default function PosCounterPage() {
           </Card>
 
           {/* Cart Items Table */}
-          <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
             <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
               <Typography variant="subtitle1" fontWeight={700}>
                 Active Register ({cart.length} items)
@@ -630,7 +630,7 @@ export default function PosCounterPage() {
         {/* Right Column: Customer Details & Bill Summary */}
         <Grid size={{ xs: 12, lg: 4 }}>
           {/* Customer Selection Card */}
-          <Card sx={{ borderRadius: 3, p: 2.5, mb: 2.5, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ borderRadius: 1, p: 2.5, mb: 2.5, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
               <Typography variant="subtitle2" fontWeight={700} color="text.secondary">
                 CUSTOMER DETAILS
@@ -691,7 +691,7 @@ export default function PosCounterPage() {
                 />
 
                 {selectedCustomer && (
-                  <Box sx={{ mt: 1.5, p: 1.5, bgcolor: '#f0fdf4', borderRadius: 2, border: '1px solid #bbf7d0' }}>
+                  <Box sx={{ mt: 1.5, p: 1.5, bgcolor: '#f0fdf4', borderRadius: 1, border: '1px solid #bbf7d0' }}>
                     <Typography variant="body2" fontWeight={700} color="#166534">
                       {selectedCustomer.customerName}
                     </Typography>
@@ -705,7 +705,7 @@ export default function PosCounterPage() {
           </Card>
 
           {/* Bill Calculation Breakdown */}
-          <Card sx={{ borderRadius: 3, p: 2.5, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ borderRadius: 1, p: 2.5, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="subtitle2" fontWeight={700} color="text.secondary" gutterBottom>
               BILL CALCULATION
             </Typography>
@@ -746,7 +746,7 @@ export default function PosCounterPage() {
               startIcon={<CheckCircle />}
               onClick={openCheckout}
               disabled={cart.length === 0}
-              sx={{ py: 1.5, fontWeight: 700, borderRadius: 2 }}
+              sx={{ py: 1.5, fontWeight: 700, borderRadius: 1 }}
             >
               TENDER & PAY (F8)
             </Button>
@@ -760,7 +760,7 @@ export default function PosCounterPage() {
         onClose={() => setCheckoutModalOpen(false)}
         maxWidth="sm"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ fontWeight: 800, borderBottom: '1px solid #e2e8f0' }}>
           Tender Payment • Total: ₹{grandTotal.toLocaleString('en-IN')}
@@ -817,7 +817,7 @@ export default function PosCounterPage() {
           </Grid>
 
           {paymentSplits.cash > 0 && (
-            <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+            <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
               <Typography variant="body2" fontWeight={700} gutterBottom>
                 Cash Tender Calculation:
               </Typography>
@@ -860,7 +860,7 @@ export default function PosCounterPage() {
         onClose={() => setReceiptModalOpen(false)}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
           <Typography variant="h6" fontWeight={800}>Thermal Receipt</Typography>
@@ -878,7 +878,7 @@ export default function PosCounterPage() {
                 p: 2,
                 bgcolor: '#ffffff',
                 border: '1px dashed #94a3b8',
-                borderRadius: 2
+                borderRadius: 1
               }}
             >
               <Typography align="center" fontWeight={900} sx={{ fontSize: '15px', letterSpacing: '0.04em' }}>
@@ -992,7 +992,7 @@ export default function PosCounterPage() {
         onClose={() => setHeldBillsModalOpen(false)}
         maxWidth="sm"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ fontWeight: 800 }}>Held Bills on Counter</DialogTitle>
         <DialogContent>
@@ -1031,7 +1031,7 @@ export default function PosCounterPage() {
         onClose={() => setCustomerModalOpen(false)}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ fontWeight: 800 }}>Register New Customer</DialogTitle>
         <DialogContent>

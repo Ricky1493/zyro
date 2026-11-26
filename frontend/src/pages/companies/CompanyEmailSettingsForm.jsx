@@ -201,7 +201,7 @@ export default function CompanyEmailSettingsForm({ companyId }) {
             variant="contained"
             disabled={saving}
             startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <Save />}
-            sx={{ borderRadius: 50, fontWeight: 700, px: 4, py: 1, boxShadow: '0 4px 14px rgba(39,176,139,0.25)' }}
+            sx={{ borderRadius: '4px', fontWeight: 700, px: 4, py: 1, boxShadow: '0 4px 14px rgba(39,176,139,0.25)' }}
           >
             {saving ? 'Saving...' : 'Save Settings'}
           </Button>

@@ -17,6 +17,11 @@
       50% { opacity: 0.85; transform: scale(1.03); }
     }
     .pulse-subtle { animation: pulse-subtle 2s infinite ease-in-out; }
+    /* UI Radius Override: Clean subtle rectangular radius (6px) */
+    .rounded-full,
+    .rounded-3xl,
+    .rounded-2xl,
+    .rounded-xl { border-radius: 6px !important; }
   </style>
 </head>
 <body class="bg-slate-900 md:bg-slate-950 text-slate-100 antialiased min-h-screen p-0 md:p-6 flex flex-col items-center justify-center font-sans select-none">
@@ -71,6 +76,9 @@
     </button>
     <button onclick="setScreen('order')" id="btn-order" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
       🛒 Spot Order
+    </button>
+    <button onclick="setScreen('payment')" id="btn-payment" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
+      💰 Payment
     </button>
     <button onclick="setScreen('new-cust')" id="btn-new-cust" class="nav-pill px-3 py-1.5 text-xs font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all">
       ➕ New Outlet
@@ -311,22 +319,26 @@
           <!-- Quick Action Buttons Grid -->
           <div>
             <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Field Actions</h4>
-            <div class="grid grid-cols-4 gap-2 text-center">
-              <button onclick="setScreen('beat')" class="bg-slate-800/90 hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+            <div class="grid grid-cols-5 gap-1.5 text-center">
+              <button onclick="setScreen('beat')" class="bg-slate-800/90 hover:bg-slate-700 p-2 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
                 <span class="text-base">🗺️</span>
-                <span class="text-[9px] font-bold text-slate-200">Beat Plan</span>
+                <span class="text-[8px] font-bold text-slate-200">Beat</span>
               </button>
-              <button onclick="setScreen('visit')" class="bg-slate-800/90 hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+              <button onclick="setScreen('visit')" class="bg-slate-800/90 hover:bg-slate-700 p-2 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
                 <span class="text-base">📍</span>
-                <span class="text-[9px] font-bold text-slate-200">Check-In</span>
+                <span class="text-[8px] font-bold text-slate-200">Check-In</span>
               </button>
-              <button onclick="setScreen('order')" class="bg-slate-800/90 hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+              <button onclick="setScreen('order')" class="bg-slate-800/90 hover:bg-slate-700 p-2 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
                 <span class="text-base">🛒</span>
-                <span class="text-[9px] font-bold text-slate-200">Book Order</span>
+                <span class="text-[8px] font-bold text-slate-200">Order</span>
               </button>
-              <button onclick="setScreen('new-cust')" class="bg-slate-800/90 hover:bg-slate-700 p-2.5 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+              <button onclick="setScreen('payment')" class="bg-slate-800/90 hover:bg-slate-700 p-2 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
+                <span class="text-base">💰</span>
+                <span class="text-[8px] font-bold text-slate-200">Payment</span>
+              </button>
+              <button onclick="setScreen('new-cust')" class="bg-slate-800/90 hover:bg-slate-700 p-2 rounded-2xl border border-slate-700 flex flex-col items-center gap-1 transition">
                 <span class="text-base">➕</span>
-                <span class="text-[9px] font-bold text-slate-200">New Outlet</span>
+                <span class="text-[8px] font-bold text-slate-200">Outlet</span>
               </button>
             </div>
           </div>
@@ -770,29 +782,51 @@
             </div>
           </div>
 
-          <!-- Visit Audit Checklist -->
+          <!-- Visit In-Store Audit & Checklist -->
           <div class="bg-slate-800 p-3 rounded-2xl border border-slate-700 space-y-2">
-            <span class="text-xs font-bold text-slate-300 block">Meeting Checklist</span>
-            <div class="space-y-1.5 text-xs text-slate-300">
-              <label class="flex items-center gap-2 bg-slate-900/60 p-2 rounded-xl">
-                <input type="checkbox" checked class="w-4 h-4 rounded text-emerald-500" />
-                <span>Showcase New Brake Pads Catalog</span>
-              </label>
-              <label class="flex items-center gap-2 bg-slate-900/60 p-2 rounded-xl">
-                <input type="checkbox" checked class="w-4 h-4 rounded text-emerald-500" />
-                <span>Stock Audit & Physical Verification</span>
-              </label>
-              <label class="flex items-center gap-2 bg-slate-900/60 p-2 rounded-xl">
-                <input type="checkbox" class="w-4 h-4 rounded text-emerald-500" />
-                <span>Payment / Cheque Collection</span>
-              </label>
+            <span class="text-xs font-bold text-slate-300 block">In-Store Merchandising & Stock Audit</span>
+            <div class="space-y-2 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[9px] text-slate-400 block mb-0.5">Physical Stock Units</label>
+                  <input id="audit-stock-units" type="number" value="18" placeholder="Units in shelf" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="text-[9px] text-slate-400 block mb-0.5">Shelf Visibility</label>
+                  <select id="audit-shelf-display" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white">
+                    <option value="Excellent">⭐ Excellent</option>
+                    <option value="Good" selected>👍 Good</option>
+                    <option value="Average">😐 Average</option>
+                    <option value="Poor">⚠️ Poor</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[9px] text-slate-400 block mb-0.5">Competitor Brand</label>
+                  <input id="audit-competitor-brand" type="text" placeholder="e.g. Bosch / Castrol" value="Bosch Auto" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="text-[9px] text-slate-400 block mb-0.5">Competitor Price (₹)</label>
+                  <input id="audit-competitor-price" type="number" placeholder="₹ Price" value="1750" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white" />
+                </div>
+              </div>
+              <div>
+                <label class="text-[9px] text-slate-400 block mb-0.5">Retailer Feedback / Next Requirements</label>
+                <input id="audit-feedback" type="text" placeholder="Wants faster delivery on ceramic brake pads" value="Fast moving inventory, requested Friday replenishment" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white" />
+              </div>
             </div>
           </div>
 
-          <!-- Action: Proceed to Spot Order -->
-          <button onclick="setScreen('order')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30">
-            <span>🛒</span> Take Commercial Spot Order →
-          </button>
+          <!-- Dual Field Actions: Spot Order & Payment Collection -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setScreen('order')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/30">
+              <span>🛒</span> Spot Order
+            </button>
+            <button onclick="setScreen('payment')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/30">
+              <span>💰</span> Collect Payment
+            </button>
+          </div>
         </div>
       </div>
 
@@ -925,6 +959,93 @@
 
             <button onclick="dismissOrderModal()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-xl text-xs">
               Continue Beat Route →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SCREEN 9: FIELD PAYMENT COLLECTION                       -->
+      <!-- ======================================================== -->
+      <div id="screen-payment" class="screen-view hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+          <button onclick="setScreen('visit')" class="text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1">
+            ← Back
+          </button>
+          <div>
+            <h2 class="text-xs font-bold text-white text-center">Payment Collection</h2>
+            <p class="text-[9px] text-slate-400 text-center">Sharma Auto Spares (VCUST-00003)</p>
+          </div>
+          <span class="text-[10px] bg-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded">Ledger</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3">
+          <!-- Outstanding Balance & Credit Limit Status Card -->
+          <div class="bg-gradient-to-br from-amber-950/60 to-slate-800 p-3.5 rounded-2xl border border-amber-500/40 space-y-2">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[9px] font-bold text-amber-400 uppercase tracking-wider">Account Overdue</span>
+                <div id="cust-outstanding-display" class="text-lg font-black text-amber-300 mt-0.5">₹42,500.00</div>
+              </div>
+              <div class="text-right">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Credit Limit</span>
+                <div class="text-xs font-bold text-slate-200 mt-0.5">₹1,00,000.00</div>
+              </div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-300 pt-1 border-t border-slate-700/60">
+              <span>Oldest Invoice: <strong>INV-2026-089 (18 days)</strong></span>
+              <span class="text-emerald-400 font-bold">Credit Available: ₹57,500</span>
+            </div>
+          </div>
+
+          <!-- Collection Form -->
+          <div class="space-y-2.5">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Collection Amount (₹) *</label>
+              <input id="pay-amount" type="number" value="15000" placeholder="Enter amount collected" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-base font-extrabold p-2.5 text-emerald-400" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Payment Mode *</label>
+                <select id="pay-mode" onchange="handlePaymentModeChange()" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white">
+                  <option value="Cash">💵 Cash</option>
+                  <option value="Cheque" selected>📑 Cheque</option>
+                  <option value="UPI">📱 UPI / QR</option>
+                  <option value="NEFT">🏦 Bank NEFT/RTGS</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Reference / UTR / Cheque #</label>
+                <input id="pay-ref" type="text" placeholder="e.g. CHQ-991204" value="CHQ-882103" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white" />
+              </div>
+            </div>
+
+            <div id="cheque-fields" class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Bank Name</label>
+                <input id="pay-bank" type="text" placeholder="e.g. HDFC Bank" value="HDFC Bank, CP Branch" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Cheque Date</label>
+                <input id="pay-date" type="date" value="2026-11-25" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Cheque / Cash Receipt Photo</label>
+              <div onclick="simulatePhotoCapture()" class="h-20 bg-slate-800 border border-dashed border-slate-700 rounded-xl flex items-center justify-center text-slate-400 text-xs gap-1.5 cursor-pointer hover:border-emerald-500 transition">
+                <span id="photo-proof-status">📷 Tap to capture payment proof receipt</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Notes / Remarks</label>
+              <input id="pay-notes" type="text" placeholder="e.g. Part payment against October invoice" value="Part payment against invoice INV-2026-089" class="w-full bg-slate-800 border border-slate-700 rounded-xl text-xs p-2 text-white" />
+            </div>
+
+            <button onclick="handlePaymentSubmit()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/30">
+              <span>💳</span> Confirm Payment & Update Ledger
             </button>
           </div>
         </div>
@@ -1313,6 +1434,119 @@
       }
     }
 
+    // ========================================================
+    // PAYMENT COLLECTION & GEOFENCING STATE LOGIC
+    // ========================================================
+    let currentCustomerOutstanding = 42500;
+    let paymentProofCaptured = false;
+
+    function handlePaymentModeChange() {
+      const mode = document.getElementById('pay-mode').value;
+      const chequeFields = document.getElementById('cheque-fields');
+      if (chequeFields) {
+        chequeFields.style.display = mode === 'Cheque' ? 'grid' : 'none';
+      }
+    }
+
+    function simulatePhotoCapture() {
+      paymentProofCaptured = true;
+      const statusEl = document.getElementById('photo-proof-status');
+      if (statusEl) {
+        statusEl.innerHTML = `<span class="text-emerald-400 font-bold">✓ Cheque Photo Captured (GPS: 28.6315°N, 77.2167°E • Watermarked)</span>`;
+      }
+    }
+
+    function handlePaymentSubmit() {
+      const amount = parseFloat(document.getElementById('pay-amount').value) || 0;
+      const mode = document.getElementById('pay-mode').value;
+      const ref = document.getElementById('pay-ref').value;
+      const notes = document.getElementById('pay-notes').value;
+
+      if (amount <= 0) {
+        alert('Please enter a valid payment amount.');
+        return;
+      }
+
+      // Deduct balance
+      currentCustomerOutstanding = Math.max(0, currentCustomerOutstanding - amount);
+      const displayEl = document.getElementById('cust-outstanding-display');
+      if (displayEl) {
+        displayEl.innerText = `₹${currentCustomerOutstanding.toLocaleString('en-IN')}.00`;
+      }
+
+      const paymentRecord = {
+        type: 'COLLECTION',
+        amount,
+        mode,
+        ref,
+        notes,
+        customer: 'Sharma Auto Spares',
+        timestamp: new Date().toISOString()
+      };
+
+      if (isOffline) {
+        queueOfflineItem(paymentRecord);
+        alert(`Payment of ₹${amount.toLocaleString('en-IN')} recorded in Offline Mode! Queued for auto-sync.`);
+      } else {
+        alert(`✓ Payment of ₹${amount.toLocaleString('en-IN')} via ${mode} received!\nReceipt #REC-${new Date().getTime().toString().slice(-6)} issued.\nLedger updated immediately.`);
+      }
+
+      setScreen('visit');
+    }
+
+    // ========================================================
+    // GEOFENCING (Haversine Formula) & GPS RADAR
+    // ========================================================
+    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3; // Earth radius in meters
+      const phi1 = lat1 * Math.PI / 180;
+      const phi2 = lat2 * Math.PI / 180;
+      const deltaPhi = (lat2 - lat1) * Math.PI / 180;
+      const deltaLambda = (lon2 - lon1) * Math.PI / 180;
+
+      const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+                Math.cos(phi1) * Math.cos(phi2) *
+                Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    // ========================================================
+    // OFFLINE QUEUE & AUTO-SYNC ENGINE
+    // ========================================================
+    function getOfflineQueue() {
+      try {
+        return JSON.parse(localStorage.getItem('zyro_offline_queue') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function queueOfflineItem(item) {
+      const q = getOfflineQueue();
+      q.push(item);
+      localStorage.setItem('zyro_offline_queue', JSON.stringify(q));
+      updateOfflineQueueBadge();
+    }
+
+    function updateOfflineQueueBadge() {
+      const count = getOfflineQueue().length;
+      const statusText = document.getElementById('network-status-text');
+      if (statusText && isOffline) {
+        statusText.innerText = `Mode: Offline (${count} Queued)`;
+      }
+    }
+
+    function syncOfflineQueueToServer() {
+      const q = getOfflineQueue();
+      if (q.length === 0) return;
+
+      console.log('Syncing offline items to Zyro backend API:', q);
+      // Simulate sync
+      localStorage.removeItem('zyro_offline_queue');
+      alert(`🔄 Synced ${q.length} offline field records (orders, payments, check-ins) to Zyro Cloud!`);
+    }
+
     function toggleOfflineMode() {
       isOffline = !isOffline;
       const ribbon = document.getElementById('offline-ribbon');
@@ -1332,6 +1566,7 @@
         btn.className = "px-3 py-1 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 transition flex items-center gap-1.5";
         signal.innerText = '5G';
         signal.className = "text-[10px] text-emerald-400 font-bold";
+        syncOfflineQueueToServer();
       }
     }
 

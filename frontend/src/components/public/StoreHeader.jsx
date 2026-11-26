@@ -209,7 +209,7 @@ export default function StoreHeader({ branding, categories = [] }) {
               mt: 1,
               width: 250,
               p: 1.5,
-              borderRadius: 2,
+              borderRadius: 1,
               boxShadow: '0 8px 24px rgba(0,0,0,0.15)'
             }
           }}

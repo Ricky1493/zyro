@@ -292,7 +292,7 @@ export default function BillingPurchasesPage() {
       />
 
       {/* Filter Bar */}
-      <Card sx={{ p: 2, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 2, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Grid container spacing={2} alignItems="center">
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
@@ -335,7 +335,7 @@ export default function BillingPurchasesPage() {
       </Card>
 
       {/* Purchase Bills Table */}
-      <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
         <TableContainer component={Paper} elevation={0}>
           <Table size="small">
             <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
@@ -475,7 +475,7 @@ export default function BillingPurchasesPage() {
         onClose={() => setCreateModalOpen(false)}
         maxWidth="lg"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ fontWeight: 800, borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>Record Inward Purchase Bill</span>
@@ -543,7 +543,7 @@ export default function BillingPurchasesPage() {
                 INWARD GOODS & INVENTORY IMPACT (Auto-updates warehouse stock)
               </Typography>
 
-              <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2 }}>
+              <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 1 }}>
                 <Table size="small">
                   <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
                     <TableRow>
@@ -672,7 +672,7 @@ export default function BillingPurchasesPage() {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+              <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
                 <Stack spacing={1}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Typography variant="body2" color="text.secondary">Taxable Amount:</Typography>
@@ -725,7 +725,7 @@ export default function BillingPurchasesPage() {
         onClose={() => setViewModalOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid #e2e8f0' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -760,7 +760,7 @@ export default function BillingPurchasesPage() {
               <Grid container spacing={2}>
                 {/* Vendor Card */}
                 <Grid size={{ xs: 12, md: 5 }}>
-                  <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', height: '100%' }}>
+                  <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0', height: '100%' }}>
                     <Typography variant="caption" fontWeight={700} color="text.secondary">
                       SUPPLIER / VENDOR DETAILS
                     </Typography>
@@ -788,7 +788,7 @@ export default function BillingPurchasesPage() {
 
                 {/* Warehouse & Fulfillment */}
                 <Grid size={{ xs: 12, md: 3.5 }}>
-                  <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', height: '100%' }}>
+                  <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0', height: '100%' }}>
                     <Typography variant="caption" fontWeight={700} color="text.secondary">
                       INWARD LOCATION & PAYMENT
                     </Typography>
@@ -825,7 +825,7 @@ export default function BillingPurchasesPage() {
 
                 {/* Total KPI */}
                 <Grid size={{ xs: 12, md: 3.5 }}>
-                  <Card sx={{ p: 2, bgcolor: '#f0fdf4', borderRadius: 2, border: '1px solid #bbf7d0', height: '100%' }}>
+                  <Card sx={{ p: 2, bgcolor: '#f0fdf4', borderRadius: 1, border: '1px solid #bbf7d0', height: '100%' }}>
                     <Typography variant="caption" fontWeight={700} color="success.dark">
                       TOTAL INWARD BILL
                     </Typography>
@@ -847,7 +847,7 @@ export default function BillingPurchasesPage() {
                 <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>
                   Inwarded Goods & Line Items
                 </Typography>
-                <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #cbd5e1', borderRadius: 2 }}>
+                <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #cbd5e1', borderRadius: 1 }}>
                   <Table size="small">
                     <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 800 } }}>
                       <TableRow>
@@ -885,7 +885,7 @@ export default function BillingPurchasesPage() {
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: 7 }}>
                   {viewBill.remarks && (
-                    <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+                    <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
                       <Typography variant="caption" fontWeight={700} color="text.secondary">
                         REMARKS / INWARD NOTES
                       </Typography>
@@ -894,7 +894,7 @@ export default function BillingPurchasesPage() {
                   )}
                 </Grid>
                 <Grid size={{ xs: 12, md: 5 }}>
-                  <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+                  <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
                     <Stack spacing={1}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Typography variant="body2">Total Taxable Value:</Typography>
@@ -957,7 +957,7 @@ export default function BillingPurchasesPage() {
         onClose={() => setPrintModalOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
           <Typography variant="h6" fontWeight={800}>Purchase Inward Bill Preview</Typography>
@@ -973,7 +973,7 @@ export default function BillingPurchasesPage() {
                 p: 4,
                 bgcolor: '#ffffff',
                 border: '1px solid #cbd5e1',
-                borderRadius: 2,
+                borderRadius: 1,
                 fontFamily: '"Inter", sans-serif'
               }}
             >
@@ -1013,7 +1013,7 @@ export default function BillingPurchasesPage() {
               </Grid>
 
               {/* Vendor Details */}
-              <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', mb: 3 }}>
+              <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0', mb: 3 }}>
                 <Typography variant="caption" fontWeight={700} color="text.secondary">
                   PURCHASED FROM / SUPPLIER:
                 </Typography>
@@ -1065,7 +1065,7 @@ export default function BillingPurchasesPage() {
               {/* Totals Breakdown */}
               <Grid container spacing={2}>
                 <Grid size={{ xs: 6 }}>
-                  <Box sx={{ p: 2, border: '1px dashed #cbd5e1', borderRadius: 2 }}>
+                  <Box sx={{ p: 2, border: '1px dashed #cbd5e1', borderRadius: 1 }}>
                     <Typography variant="caption" fontWeight={700} color="text.secondary">
                       INWARD AUDIT & STOCK STATUS:
                     </Typography>

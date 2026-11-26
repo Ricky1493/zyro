@@ -57,7 +57,7 @@ export default function LoginPage() {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: 1 }}
           onClose={() => dispatch(clearError())}
         >
           {error}

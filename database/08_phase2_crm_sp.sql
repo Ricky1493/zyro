@@ -303,7 +303,7 @@ BEGIN
         COUNT(*) AS TotalLeads,
         SUM(CASE WHEN status = 'New' THEN 1 ELSE 0 END) AS NewLeads,
         SUM(CASE WHEN status IN ('New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent') THEN 1 ELSE 0 END) AS PendingLeads,
-        SUM(CASE WHEN status = 'Converted' THEN 1 ELSE 0 END) AS ConvertedLeads,
+        SUM(CASE WHEN status IN ('Convert to Deal', 'Converted') THEN 1 ELSE 0 END) AS ConvertedLeads,
         SUM(CASE WHEN status = 'Lost' THEN 1 ELSE 0 END) AS LostLeads
     FROM crm_leads
     WHERE company_id = p_company_id

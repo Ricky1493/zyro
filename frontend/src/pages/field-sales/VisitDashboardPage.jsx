@@ -43,6 +43,7 @@ export default function VisitDashboardPage() {
 
   // Dashboard data
   const [data, setData] = useState(null);
+  const [telemetry, setTelemetry] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Dynamic Theme Colors
@@ -120,6 +121,10 @@ export default function VisitDashboardPage() {
         toDate: toDate || undefined,
       });
       setData(res.data?.data || null);
+
+      fieldSalesService.getManagerTelemetry(companyId, { date: fromDate || undefined })
+        .then(r => setTelemetry(r.data?.data || []))
+        .catch(() => {});
     } catch {
       // ignore
     } finally {
@@ -262,7 +267,7 @@ export default function VisitDashboardPage() {
                 sx={{
                   bgcolor: '#ffffff',
                   minWidth: 150,
-                  '& .MuiOutlinedInput-root': { borderRadius: 20, fontSize: '0.82rem' },
+                  '& .MuiOutlinedInput-root': { borderRadius: 1, fontSize: '0.82rem' },
                 }}
               >
                 <MenuItem value="">All Team Reps</MenuItem>
@@ -272,11 +277,24 @@ export default function VisitDashboardPage() {
               </TextField>
             )}
             <Button
+              variant="outlined"
+              startIcon={<LocationOn />}
+              onClick={() => navigate('/ca/field-sales/map-view')}
+              sx={{
+                borderRadius: 1,
+                textTransform: 'none',
+                fontWeight: 700,
+                px: 2,
+              }}
+            >
+              Live Map
+            </Button>
+            <Button
               variant="contained"
               startIcon={<Add />}
               onClick={() => navigate('/ca/field-sales/visits/new')}
               sx={{
-                borderRadius: 20,
+                borderRadius: 1,
                 textTransform: 'none',
                 fontWeight: 700,
                 px: 2.2,
@@ -458,7 +476,7 @@ export default function VisitDashboardPage() {
                 <Stack spacing={1}>
                   {outcomeData.map((d, i) => (
                     <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: d.color, flexShrink: 0 }} />
+                      <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: d.color, flexShrink: 0 }} />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography variant="caption" noWrap sx={{ fontWeight: 600, fontSize: '0.72rem', color: '#475569', display: 'block' }}>
                           {d.name}
@@ -551,30 +569,118 @@ export default function VisitDashboardPage() {
                 label="Routes"
                 size="small"
                 onClick={() => navigate('/ca/field-sales/routes')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
               />
               <Chip
                 label="Beat Plans"
                 size="small"
                 onClick={() => navigate('/ca/field-sales/beat-plans')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha('#ec4899', 0.08), color: '#ec4899' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha('#ec4899', 0.08), color: '#ec4899' }}
               />
               <Chip
                 label="Customers"
                 size="small"
                 onClick={() => navigate('/ca/field-sales/customers')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
               />
               <Chip
                 label="Visits List"
                 size="small"
                 onClick={() => navigate('/ca/field-sales/visits')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
               />
             </Stack>
           </DashboardCard>
         </Grid>
       </Grid>
+
+      {/* ── ROW 2.5: FSO LIVE GROUND TELEMETRY & FIELD SHIFT MONITORING ── */}
+      {telemetry && telemetry.length > 0 && (
+        <Box sx={{ mb: 2.5 }}>
+          <DashboardCard
+            title="Field Sales Telemetry & Shift Monitoring"
+            subtitle="Real-time attendance, active check-in store, and on-field sales & collections"
+            action={
+              <Chip
+                label={`● ${telemetry.filter(t => t.punchInTime && !t.punchOutTime).length} Reps Active Now`}
+                size="small"
+                sx={{ bgcolor: alpha(successColor, 0.1), color: successColor, fontWeight: 700, borderRadius: 1 }}
+              />
+            }
+          >
+            <Box sx={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
+                    <th style={{ padding: '8px 12px' }}>Executive</th>
+                    <th style={{ padding: '8px 12px' }}>Shift Punch-In</th>
+                    <th style={{ padding: '8px 12px' }}>Distance (KM)</th>
+                    <th style={{ padding: '8px 12px' }}>Current Status</th>
+                    <th style={{ padding: '8px 12px' }}>Visits Done</th>
+                    <th style={{ padding: '8px 12px' }}>Booked Volume</th>
+                    <th style={{ padding: '8px 12px' }}>Collections</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {telemetry.map((rep) => {
+                    const isPunchedIn = Boolean(rep.punchInTime && !rep.punchOutTime);
+                    return (
+                      <tr key={rep.employeeId} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '10px 12px', fontWeight: 600, color: '#0f172a' }}>
+                          {rep.fullName}
+                          <span style={{ display: 'block', fontSize: '0.72rem', color: '#64748b', fontWeight: 400 }}>{rep.mobile || rep.email}</span>
+                        </td>
+                        <td style={{ padding: '10px 12px' }}>
+                          {rep.punchInTime ? (
+                            <span style={{ color: '#0f172a', fontWeight: 500 }}>
+                              {new Date(rep.punchInTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                          ) : (
+                            <span style={{ color: '#94a3b8' }}>Not Punched In</span>
+                          )}
+                        </td>
+                        <td style={{ padding: '10px 12px', fontWeight: 600, color: primaryColor }}>
+                          {rep.totalKmTraveled ? `${rep.totalKmTraveled} km` : '—'}
+                        </td>
+                        <td style={{ padding: '10px 12px' }}>
+                          {rep.currentActiveOutlet ? (
+                            <Chip
+                              label={`📍 At ${rep.currentActiveOutlet}`}
+                              size="small"
+                              sx={{ bgcolor: alpha(primaryColor, 0.1), color: primaryColor, fontWeight: 600, fontSize: '0.72rem' }}
+                            />
+                          ) : isPunchedIn ? (
+                            <Chip
+                              label="Active On-Field"
+                              size="small"
+                              sx={{ bgcolor: alpha(successColor, 0.1), color: successColor, fontWeight: 600, fontSize: '0.72rem' }}
+                            />
+                          ) : (
+                            <Chip
+                              label={rep.punchOutTime ? "Shift Ended" : "Off-Duty"}
+                              size="small"
+                              sx={{ bgcolor: '#f1f5f9', color: '#64748b', fontSize: '0.72rem' }}
+                            />
+                          )}
+                        </td>
+                        <td style={{ padding: '10px 12px', fontWeight: 600 }}>
+                          {rep.completedVisits || 0} / {rep.plannedVisits || 0}
+                        </td>
+                        <td style={{ padding: '10px 12px', fontWeight: 700, color: successColor }}>
+                          ₹{Number(rep.bookedVolume || 0).toLocaleString('en-IN')}
+                        </td>
+                        <td style={{ padding: '10px 12px', fontWeight: 700, color: warningColor }}>
+                          ₹{Number(rep.collectedVolume || 0).toLocaleString('en-IN')}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Box>
+          </DashboardCard>
+        </Box>
+      )}
 
       {/* ── ROW 3: RECENT ACTIVITY + TEAM MEMBER LIST + PROGRESS TABLE ── */}
       <Grid container spacing={2.5} sx={{ width: '100%' }}>

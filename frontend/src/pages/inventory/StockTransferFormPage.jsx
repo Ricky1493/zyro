@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 const SectionCard = ({ title, icon, children, accent = '#3949ab' }) => (
-  <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden', boxShadow: 'none' }}>
+  <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden', boxShadow: 'none' }}>
     <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(accent, 0.04) }}>
       <Avatar sx={{ bgcolor: alpha(accent, 0.12), color: accent, width: 32, height: 32 }}>{icon}</Avatar>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>{title}</Typography>
@@ -133,7 +133,7 @@ export default function StockTransferFormPage() {
 
       {/* ── Form Container ── */}
       <Box sx={{ px: { xs: 2, md: 4 }, mt: -4 }}>
-        <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider', bgcolor: 'white', p: { xs: 2, md: 4 } }}>
+        <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider', bgcolor: 'white', p: { xs: 2, md: 4 } }}>
           <form onSubmit={handleSubmit}>
             <Grid container spacing={4}>
               
@@ -172,9 +172,9 @@ export default function StockTransferFormPage() {
                 <SectionCard title="Products to Transfer" icon={<Inventory2 fontSize="small" />} accent="#0288d1">
                   <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                     <Typography variant="body2" color="text.secondary">Specify the items and quantities to move.</Typography>
-                    <Button startIcon={<Add />} onClick={addItem} variant="outlined" size="small" sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}>Add Product Line</Button>
+                    <Button startIcon={<Add />} onClick={addItem} variant="outlined" size="small" sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>Add Product Line</Button>
                   </Box>
-                  <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
+                  <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }}>
                     <Table size="small">
                       <TableHead sx={{ bgcolor: alpha('#0288d1', 0.04) }}>
                         <TableRow>
@@ -223,8 +223,8 @@ export default function StockTransferFormPage() {
               {/* Actions */}
               <Grid item xs={12}>
                 <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end', mt: 1, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
-                  <Button variant="outlined" size="large" onClick={() => navigate('/ca/inventory/transfers')} sx={{ borderRadius: 2.5, px: 4, textTransform: 'none', fontWeight: 600 }}>Cancel</Button>
-                  <Button type="submit" variant="contained" size="large" startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <SwapHoriz />} disabled={loading} sx={{ borderRadius: 2.5, px: 5, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
+                  <Button variant="outlined" size="large" onClick={() => navigate('/ca/inventory/transfers')} sx={{ borderRadius: 1.5, px: 4, textTransform: 'none', fontWeight: 600 }}>Cancel</Button>
+                  <Button type="submit" variant="contained" size="large" startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <SwapHoriz />} disabled={loading} sx={{ borderRadius: 1.5, px: 5, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
                     {loading ? 'Processing...' : 'Confirm Transfer'}
                   </Button>
                 </Box>

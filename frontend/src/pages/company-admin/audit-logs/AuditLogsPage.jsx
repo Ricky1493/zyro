@@ -51,7 +51,7 @@ export default function AuditLogsPage() {
         </Box>
       </Box>
 
-      <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
+      <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
         <Box sx={{ p: 2, display: 'flex', gap: 2, alignItems: 'center', borderBottom: '1px solid #eee', flexWrap: 'wrap' }}>
           <TextField
             select

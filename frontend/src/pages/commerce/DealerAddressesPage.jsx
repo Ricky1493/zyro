@@ -48,7 +48,7 @@ export default function DealerAddressesPage() {
 
       {/* ── Content Container ── */}
       <Box sx={{ px: { xs: 2, md: 4 }, mt: -4 }}>
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 3, boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
             <LocationOn sx={{ color: '#3949ab' }} />
             <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'text.primary' }}>Select a Dealer</Typography>
@@ -60,12 +60,12 @@ export default function DealerAddressesPage() {
             onChange={(_, value) => setSelectedDealer(value)}
             getOptionLabel={option => `${option.dealerName} (${option.dealerCode || option.mobile})`}
             renderInput={params => <TextField {...params} size="small" placeholder="Search by name, code, or mobile..." />}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
           />
         </Paper>
 
         {selectedDealer && (
-          <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+          <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
             <Box sx={{ p: 3, bgcolor: 'white' }}>
               <DealerAddressesTab companyId={companyId} dealerId={selectedDealer.id} />
             </Box>

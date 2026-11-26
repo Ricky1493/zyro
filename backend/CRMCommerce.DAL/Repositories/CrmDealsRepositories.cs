@@ -195,7 +195,10 @@ namespace CRMCommerce.DAL.Repositories
             string dealSql = @"
                 SELECT d.id AS Id, d.company_id AS CompanyId, d.deal_code AS DealCode, d.deal_name AS DealName,
                        d.customer_id AS CustomerId, c.customer_name AS CustomerName, c.mobile AS CustomerMobile, c.email AS CustomerEmail,
-                       d.contact_id AS ContactId, ac.full_name AS ContactName, ac.mobile AS ContactMobile, ac.email AS ContactEmail,
+                       d.contact_id AS ContactId,
+                       COALESCE(NULLIF(ac.full_name, ''), NULLIF(c.contact_person, '')) AS ContactName,
+                       COALESCE(NULLIF(ac.mobile, ''), NULLIF(c.mobile, '')) AS ContactMobile,
+                       COALESCE(NULLIF(ac.email, ''), NULLIF(c.email, '')) AS ContactEmail,
                        d.pipeline_id AS PipelineId, p.pipeline_name AS PipelineName,
                        d.stage_id AS StageId, s.stage_name AS StageName, s.stage_color AS StageColor,
                        d.deal_value AS DealValue, d.win_probability AS WinProbability, d.weighted_value AS WeightedValue,
@@ -304,7 +307,10 @@ namespace CRMCommerce.DAL.Repositories
             string dataSql = $@"
                 SELECT d.id AS Id, d.company_id AS CompanyId, d.deal_code AS DealCode, d.deal_name AS DealName,
                        d.customer_id AS CustomerId, c.customer_name AS CustomerName, c.mobile AS CustomerMobile, c.email AS CustomerEmail,
-                       d.contact_id AS ContactId, ac.full_name AS ContactName, ac.mobile AS ContactMobile, ac.email AS ContactEmail,
+                       d.contact_id AS ContactId,
+                       COALESCE(NULLIF(ac.full_name, ''), NULLIF(c.contact_person, '')) AS ContactName,
+                       COALESCE(NULLIF(ac.mobile, ''), NULLIF(c.mobile, '')) AS ContactMobile,
+                       COALESCE(NULLIF(ac.email, ''), NULLIF(c.email, '')) AS ContactEmail,
                        d.pipeline_id AS PipelineId, p.pipeline_name AS PipelineName,
                        d.stage_id AS StageId, s.stage_name AS StageName, s.stage_color AS StageColor,
                        d.deal_value AS DealValue, d.win_probability AS WinProbability, d.weighted_value AS WeightedValue,
@@ -345,7 +351,10 @@ namespace CRMCommerce.DAL.Repositories
             const string dealSql = @"
                 SELECT d.id AS Id, d.company_id AS CompanyId, d.deal_code AS DealCode, d.deal_name AS DealName,
                        d.customer_id AS CustomerId, c.customer_name AS CustomerName, c.mobile AS CustomerMobile, c.email AS CustomerEmail,
-                       d.contact_id AS ContactId, ac.full_name AS ContactName, ac.mobile AS ContactMobile, ac.email AS ContactEmail,
+                       d.contact_id AS ContactId,
+                       COALESCE(NULLIF(ac.full_name, ''), NULLIF(c.contact_person, '')) AS ContactName,
+                       COALESCE(NULLIF(ac.mobile, ''), NULLIF(c.mobile, '')) AS ContactMobile,
+                       COALESCE(NULLIF(ac.email, ''), NULLIF(c.email, '')) AS ContactEmail,
                        d.pipeline_id AS PipelineId, p.pipeline_name AS PipelineName,
                        d.stage_id AS StageId, s.stage_name AS StageName, s.stage_color AS StageColor,
                        d.deal_value AS DealValue, d.win_probability AS WinProbability, d.weighted_value AS WeightedValue,
@@ -605,6 +614,21 @@ namespace CRMCommerce.DAL.Repositories
                     status,
                     lossReason = req.LossReason
                 }, tran);
+
+                // Auto-sync associated lead when deal is marked Won
+                if (status == "Won" || newStage.IsWon)
+                {
+                    try
+                    {
+                        await conn.ExecuteAsync(@"
+                            UPDATE crm_leads 
+                            SET status = 'Won' 
+                            WHERE company_id = @companyId 
+                              AND id = (SELECT lead_id FROM crm_deals WHERE id = @dealId LIMIT 1);
+                        ", new { companyId, dealId }, tran);
+                    }
+                    catch { }
+                }
 
                 // Record stage history
                 const string histSql = @"

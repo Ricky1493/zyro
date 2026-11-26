@@ -95,7 +95,7 @@ export default function QuotationListPage() {
 
       {/* KPI Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={4}>
+        <Grid xs={12} sm={4}>
           <Card sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.05), border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}` }}>
             <Typography variant="caption" color="primary.main" fontWeight={800}>TOTAL PROPOSALS</Typography>
             <Typography variant="h4" fontWeight={900} color="primary.main" sx={{ mt: 0.5 }}>
@@ -104,7 +104,7 @@ export default function QuotationListPage() {
             <Typography variant="caption" color="text.secondary">₹{totalValue.toLocaleString('en-IN')} total proposal value</Typography>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid xs={12} sm={4}>
           <Card sx={{ p: 2, bgcolor: alpha('#10b981', 0.05), border: '1px solid', borderColor: alpha('#10b981', 0.2) }}>
             <Typography variant="caption" color="#059669" fontWeight={800}>ACCEPTED & CONVERTED</Typography>
             <Typography variant="h4" fontWeight={900} color="#059669" sx={{ mt: 0.5 }}>
@@ -113,7 +113,7 @@ export default function QuotationListPage() {
             <Typography variant="caption" color="text.secondary">₹{acceptedValue.toLocaleString('en-IN')} confirmed orders</Typography>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid xs={12} sm={4}>
           <Card sx={{ p: 2, bgcolor: alpha('#f59e0b', 0.05), border: '1px solid', borderColor: alpha('#f59e0b', 0.2) }}>
             <Typography variant="caption" color="#d97706" fontWeight={800}>PENDING PROPOSALS</Typography>
             <Typography variant="h4" fontWeight={900} color="#d97706" sx={{ mt: 0.5 }}>
@@ -125,7 +125,7 @@ export default function QuotationListPage() {
       </Grid>
 
       {/* Table Card */}
-      <Card sx={{ borderRadius: 2 }}>
+      <Card sx={{ borderRadius: 1 }}>
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, borderBottom: 1, borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
             <FormControl size="small" sx={{ minWidth: 150 }}>

@@ -185,7 +185,7 @@ export default function StorefrontCatalogPage({ onOpenEnquiry }) {
           
           {/* ── Left Sidebar Filters ── */}
           <Box sx={{ width: { xs: '100%', md: 280 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 20 } }}>
-            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                   <FilterList fontSize="small" /> Filters
@@ -391,7 +391,7 @@ export default function StorefrontCatalogPage({ onOpenEnquiry }) {
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Loading Gabriel products…</Typography>
               </Box>
             ) : products.length === 0 ? (
-              <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: '#fff', borderRadius: 2 }}>
+              <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: '#fff', borderRadius: 1 }}>
                 <Typography variant="h6" fontWeight={700} color="#0f172a" gutterBottom>
                   No products found
                 </Typography>

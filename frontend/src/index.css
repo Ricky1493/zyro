@@ -64,3 +64,85 @@ a {
 ::selection {
   background: rgba(25, 118, 210, 0.15);
 }
+
+/* UI Global Rectangular Box Styling (Crisp modern enterprise UI with subtle 6px radius) */
+.MuiCard-root,
+.MuiPaper-root,
+.MuiPaper-rounded,
+.MuiDialog-paper,
+.MuiMenu-paper {
+  border-radius: 6px !important;
+}
+
+.MuiButton-root {
+  border-radius: 6px !important;
+}
+
+.MuiChip-root {
+  border-radius: 4px !important;
+}
+
+.MuiOutlinedInput-root {
+  border-radius: 4px !important;
+}
+
+.MuiAvatar-root {
+  border-radius: 6px !important;
+}
+
+.rounded-full,
+.rounded-3xl,
+.rounded-2xl,
+.rounded-xl,
+[style*="border-radius: 50%"],
+[style*="border-radius:50%"],
+[style*="border-radius: 20px"],
+[style*="border-radius:20px"],
+[style*="border-radius: 10%"],
+[style*="border-radius:10%"] {
+  border-radius: 6px !important;
+}
+
+/* ── 20% Compact UI Spacing Reduction Across All Pages ── */
+.MuiCardContent-root {
+  padding: 13px 19px !important;
+}
+.MuiCardContent-root:last-child {
+  padding-bottom: 16px !important;
+}
+.MuiCardHeader-root {
+  padding: 13px 19px !important;
+}
+
+.MuiTableCell-root {
+  padding: 9.5px 13px !important;
+}
+.MuiTableCell-head {
+  padding: 8px 13px !important;
+}
+
+.MuiDialogTitle-root {
+  padding: 13px 19px 8px !important;
+}
+.MuiDialogContent-root {
+  padding: 16px 19px !important;
+}
+.MuiDialogActions-root {
+  padding: 10px 19px !important;
+}
+
+.MuiToolbar-root {
+  min-height: 52px !important;
+}
+
+.MuiMenuItem-root {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  min-height: 34px !important;
+}
+
+.MuiListItemButton-root {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+

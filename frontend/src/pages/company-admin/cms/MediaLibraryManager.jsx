@@ -97,7 +97,7 @@ export default function MediaLibraryManager() {
           {items.map((item) => (
             <Grid item xs={12} sm={6} md={4} lg={3} key={item.id}>
             <Card sx={{ 
-              height: 320, width: '100%', display: 'flex', flexDirection: 'column', borderRadius: 3, overflow: 'hidden',
+              height: 320, width: '100%', display: 'flex', flexDirection: 'column', borderRadius: 1, overflow: 'hidden',
               border: '1px solid', borderColor: 'divider', boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
               transition: 'all 0.2s ease-in-out',
               '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 12px 24px rgba(0,0,0,0.08)', borderColor: 'primary.main' }
@@ -120,7 +120,7 @@ export default function MediaLibraryManager() {
                 </Typography>
               </CardContent>
               <Box sx={{ p: 2, pt: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid', borderColor: 'divider', bgcolor: 'action.hover' }}>
-                <Button size="small" variant="outlined" sx={{ borderRadius: 2 }} startIcon={<ContentCopy fontSize="small" />} onClick={() => copyUrl(item.fileUrl)}>Copy URL</Button>
+                <Button size="small" variant="outlined" sx={{ borderRadius: 1 }} startIcon={<ContentCopy fontSize="small" />} onClick={() => copyUrl(item.fileUrl)}>Copy URL</Button>
                 <IconButton size="small" color="error" sx={{ bgcolor: 'background.paper' }} onClick={() => setDeleteTarget({ id: item.id, label: item.fileName })}>
                   <Delete fontSize="small" />
                 </IconButton>
@@ -131,7 +131,7 @@ export default function MediaLibraryManager() {
         </Grid>
       )}
 
-      <Dialog open={openUpload} onClose={() => setOpenUpload(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: 'hidden' } }}>
+      <Dialog open={openUpload} onClose={() => setOpenUpload(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1, overflow: 'hidden' } }}>
         <Box sx={{ px: 3, pt: 3, pb: 2, background: 'linear-gradient(135deg, #455a64 0%, #78909c 100%)', color: 'white' }}>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             ☁️ Upload Media
@@ -141,7 +141,7 @@ export default function MediaLibraryManager() {
           <Box sx={{ px: 3, pt: 3, pb: 2 }}>
           <Grid container spacing={3} sx={{ mt: 1 }}>
             <Grid item xs={12}>
-              <Button variant="outlined" component="label" fullWidth sx={{ py: 4, borderStyle: 'dashed', borderRadius: 3, borderWidth: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Button variant="outlined" component="label" fullWidth sx={{ py: 4, borderStyle: 'dashed', borderRadius: 1, borderWidth: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
                 <CloudUpload sx={{ fontSize: 40, color: 'text.secondary' }} />
                 <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary' }}>
                   {file ? file.name : "Click to Select File"}
@@ -157,17 +157,17 @@ export default function MediaLibraryManager() {
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Button onClick={() => setOpenUpload(false)} disabled={uploading} variant="outlined" sx={{ borderRadius: 2 }}>Cancel</Button>
-          <Button variant="contained" onClick={handleUpload} disabled={uploading || !file} startIcon={uploading ? <CircularProgress size={16} color="inherit" /> : <CloudUpload />} sx={{ borderRadius: 2 }}>
+          <Button onClick={() => setOpenUpload(false)} disabled={uploading} variant="outlined" sx={{ borderRadius: 1 }}>Cancel</Button>
+          <Button variant="contained" onClick={handleUpload} disabled={uploading || !file} startIcon={uploading ? <CircularProgress size={16} color="inherit" /> : <CloudUpload />} sx={{ borderRadius: 1 }}>
             {uploading ? 'Uploading...' : 'Upload'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Confirm Delete Dialog */}
-      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <Box sx={{ p: 3, textAlign: 'center' }}>
-          <Box sx={{ width: 56, height: 56, borderRadius: '50%', bgcolor: 'error.50', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
+          <Box sx={{ width: 56, height: 56, borderRadius: '4px', bgcolor: 'error.50', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
             <Delete sx={{ color: 'error.main', fontSize: 28 }} />
           </Box>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Confirm Delete</Typography>
@@ -175,13 +175,13 @@ export default function MediaLibraryManager() {
             Are you sure you want to delete the file <strong>"{deleteTarget?.label}"</strong>? This action cannot be undone.
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
-            <Button variant="outlined" onClick={() => setDeleteTarget(null)} sx={{ borderRadius: 2, minWidth: 100 }}>Cancel</Button>
+            <Button variant="outlined" onClick={() => setDeleteTarget(null)} sx={{ borderRadius: 1, minWidth: 100 }}>Cancel</Button>
             <Button
               variant="contained"
               color="error"
               disabled={isDeleting}
               startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : <Delete />}
-              sx={{ borderRadius: 2, minWidth: 100 }}
+              sx={{ borderRadius: 1, minWidth: 100 }}
               onClick={() => handleDelete(deleteTarget.id)}
             >
               {isDeleting ? 'Deleting...' : 'Delete'}

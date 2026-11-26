@@ -90,7 +90,7 @@ export default function EmailProvidersPage() {
         </Button>
       </Box>
 
-      <Card sx={{ borderRadius: 3 }}>
+      <Card sx={{ borderRadius: 1 }}>
         <TableContainer>
           <Table>
             <TableHead>

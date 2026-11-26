@@ -7,7 +7,7 @@ import api from '../../services/api';
 import { inventoryService } from '../../services/inventoryServices';
 
 const SectionCard = ({ title, icon, children, accent = '#3949ab' }) => (
-  <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden', boxShadow: 'none' }}>
+  <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden', boxShadow: 'none' }}>
     <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(accent, 0.04) }}>
       <Avatar sx={{ bgcolor: alpha(accent, 0.12), color: accent, width: 32, height: 32 }}>{icon}</Avatar>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>{title}</Typography>
@@ -88,7 +88,7 @@ export default function BatchTrackingPage() {
       </Box>
 
       {/* ── Form Section ── */}
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider', bgcolor: 'white', p: { xs: 2, md: 4 }, mb: 4 }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider', bgcolor: 'white', p: { xs: 2, md: 4 }, mb: 4 }}>
         <SectionCard title="Register New Batch" icon={<Layers fontSize="small" />} accent="#1a237e">
           <Grid container spacing={3} alignItems="center">
             <Grid item xs={12} md={3}>
@@ -114,7 +114,7 @@ export default function BatchTrackingPage() {
             </Grid>
             <Grid item xs={12} md={6}>
               <Box display="flex" justifyContent="flex-end">
-                <Button variant="contained" onClick={saveBatch} disabled={loading} startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Save />} sx={{ borderRadius: 2.5, px: 4, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
+                <Button variant="contained" onClick={saveBatch} disabled={loading} startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Save />} sx={{ borderRadius: 1.5, px: 4, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
                   {loading ? 'Saving...' : 'Register Batch'}
                 </Button>
               </Box>
@@ -127,7 +127,7 @@ export default function BatchTrackingPage() {
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
         <Typography variant="h6" sx={{ fontWeight: 800, color: '#1a1a2e' }}>Active Batches</Typography>
       </Box>
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
             <TableHead>

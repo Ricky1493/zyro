@@ -30,7 +30,7 @@ export default function CompanyAdminSettingsPage() {
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={8}>
-          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', mb: 3 }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', mb: 3 }}>
             <CardContent sx={{ p: 4 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>General Preferences</Typography>
               
@@ -76,7 +76,7 @@ export default function CompanyAdminSettingsPage() {
               </Grid>
 
               <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end' }}>
-                <Button variant="contained" size="large" sx={{ borderRadius: 2 }}>Save Settings</Button>
+                <Button variant="contained" size="large" sx={{ borderRadius: 1 }}>Save Settings</Button>
               </Box>
             </CardContent>
           </Card>

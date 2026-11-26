@@ -18,6 +18,7 @@ namespace CRMCommerce.DAL.Repositories
         public Phase2CrmRepositories(string connectionString)
         {
             _connectionString = connectionString;
+            Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
         }
 
         private IDbConnection CreateConnection()
@@ -127,7 +128,7 @@ namespace CRMCommerce.DAL.Repositories
                 if (lead.Status == "Interested") score += 10;
                 else if (lead.Status == "Follow-Up") score += 15;
                 else if (lead.Status == "Quotation Sent") score += 20;
-                else if (lead.Status == "Converted") score += 30;
+                else if (lead.Status == "Convert to Deal" || lead.Status == "Converted") score += 30;
                 else if (lead.Status == "Lost") score = 10;
 
                 lead.LeadScore = Math.Min(100, Math.Max(0, score));
@@ -148,7 +149,24 @@ namespace CRMCommerce.DAL.Repositories
             parameters.Add("p_error", dbType: DbType.String, size: 255, direction: ParameterDirection.Output);
 
             await connection.ExecuteAsync("sp_Crm_Lead_UpdateStatus", parameters, commandType: CommandType.StoredProcedure);
-            return parameters.Get<string>("p_error");
+            var err = parameters.Get<string>("p_error");
+
+            // Auto-sync associated deals when lead is marked Won or Converted
+            if (string.IsNullOrEmpty(err) && (status == "Won" || status == "Convert to Deal" || status == "Converted"))
+            {
+                try
+                {
+                    await connection.ExecuteAsync(@"
+                        UPDATE crm_deals d
+                        JOIN crm_pipeline_stages s ON s.company_id = d.company_id AND s.is_won = 1
+                        SET d.stage_id = s.id, d.status = 'Won', d.win_probability = 100
+                        WHERE d.company_id = @companyId AND d.lead_id = @leadId AND d.status != 'Won';
+                    ", new { companyId, leadId });
+                }
+                catch { }
+            }
+
+            return err;
         }
 
         public async Task<string> AssignLeadAsync(int companyId, int leadId, int employeeId, int userId)
@@ -211,7 +229,7 @@ namespace CRMCommerce.DAL.Repositories
                 SELECT 
                     CONCAT(cu.first_name, ' ', cu.last_name) AS EmployeeName, 
                     COUNT(l.id) AS AssignedLeads,
-                    SUM(CASE WHEN l.status = 'Converted' THEN 1 ELSE 0 END) AS ConvertedLeads
+                    SUM(CASE WHEN l.status IN ('Convert to Deal', 'Converted') THEN 1 ELSE 0 END) AS ConvertedLeads
                 FROM company_users cu
                 LEFT JOIN crm_leads l ON cu.id = l.assigned_employee_id AND l.company_id = @CompanyId
                 WHERE cu.company_id = @CompanyId
@@ -235,8 +253,8 @@ namespace CRMCommerce.DAL.Repositories
                 SELECT 
                     DATE_FORMAT(created_at, '%Y-%m') AS Month,
                     COUNT(*) AS TotalLeads,
-                    SUM(CASE WHEN status = 'Converted' THEN 1 ELSE 0 END) AS ConvertedLeads,
-                    (SUM(CASE WHEN status = 'Converted' THEN 1 ELSE 0 END) / COUNT(*)) * 100 AS ConversionRate
+                    SUM(CASE WHEN status IN ('Convert to Deal', 'Converted') THEN 1 ELSE 0 END) AS ConvertedLeads,
+                    (SUM(CASE WHEN status IN ('Convert to Deal', 'Converted') THEN 1 ELSE 0 END) / COUNT(*)) * 100 AS ConversionRate
                 FROM crm_leads 
                 WHERE company_id = @CompanyId
                 GROUP BY DATE_FORMAT(created_at, '%Y-%m')
@@ -402,11 +420,11 @@ namespace CRMCommerce.DAL.Repositories
             var sql = @"
                 SELECT
                     COUNT(l.id) AS TotalAssigned,
-                    SUM(CASE WHEN l.status = 'Converted' AND MONTH(l.updated_at) = MONTH(NOW()) AND YEAR(l.updated_at) = YEAR(NOW()) THEN 1 ELSE 0 END) AS ConvertedThisMonth,
-                    SUM(CASE WHEN MONTH(l.created_at) = MONTH(NOW()) AND YEAR(l.created_at) = YEAR(NOW()) THEN 1 ELSE 0 END) AS TotalThisMonth,
-                    SUM(CASE WHEN l.status NOT IN ('Converted', 'Closed', 'Lost') THEN 1 ELSE 0 END) AS OpenDeals,
+                    SUM(CASE WHEN l.status IN ('Convert to Deal', 'Converted') AND l.updated_at >= DATE_FORMAT(NOW(), '%Y-%m-01') AND l.updated_at < DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH) THEN 1 ELSE 0 END) AS ConvertedThisMonth,
+                    SUM(CASE WHEN l.created_at >= DATE_FORMAT(NOW(), '%Y-%m-01') AND l.created_at < DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH) THEN 1 ELSE 0 END) AS TotalThisMonth,
+                    SUM(CASE WHEN l.status NOT IN ('Convert to Deal', 'Converted', 'Closed', 'Lost') THEN 1 ELSE 0 END) AS OpenDeals,
                     COUNT(f.id) AS TotalFollowups,
-                    SUM(CASE WHEN f.next_followup_date < NOW() AND l.status NOT IN ('Converted','Closed','Lost') THEN 1 ELSE 0 END) AS MissedFollowups
+                    SUM(CASE WHEN f.next_followup_date < NOW() AND l.status NOT IN ('Convert to Deal', 'Converted','Closed','Lost') THEN 1 ELSE 0 END) AS MissedFollowups
                 FROM crm_leads l
                 LEFT JOIN crm_lead_followups f ON f.lead_id = l.id AND f.company_id = l.company_id
                 WHERE l.company_id = @CompanyId AND l.assigned_employee_id = @EmployeeId";
@@ -643,7 +661,7 @@ namespace CRMCommerce.DAL.Repositories
                     COALESCE(SUM(CASE WHEN status = 'Quotation Sent' AND DATEDIFF(NOW(), updated_at) >= 14 THEN 1 ELSE 0 END), 0) AS StalledQuotesCount,
                     COUNT(1) AS TotalOpenLeads
                 FROM crm_leads
-                WHERE company_id = @CompanyId AND status NOT IN ('Converted', 'Closed', 'Lost')";
+                WHERE company_id = @CompanyId AND status NOT IN ('Convert to Deal', 'Converted', 'Closed', 'Lost')";
 
             var summary = await connection.QueryFirstOrDefaultAsync<LeadAgingSummaryDto>(countsSql, new { CompanyId = companyId }) ?? new LeadAgingSummaryDto();
 
@@ -707,7 +725,8 @@ namespace CRMCommerce.DAL.Repositories
                         WHERE i.company_id = @CompanyId
                           AND i.created_by = t.employee_id
                           AND i.status = 'Posted'
-                          AND DATE_FORMAT(i.invoice_date, '%Y-%m') = @PeriodKey
+                          AND i.invoice_date >= CONCAT(@PeriodKey, '-01')
+                          AND i.invoice_date < DATE_ADD(CONCAT(@PeriodKey, '-01'), INTERVAL 1 MONTH)
                           AND NOT EXISTS (
                               SELECT 1 FROM crm_deals cd 
                               WHERE cd.company_id = @CompanyId 
@@ -720,7 +739,8 @@ namespace CRMCommerce.DAL.Repositories
                         FROM crm_leads 
                         WHERE company_id = @CompanyId 
                           AND assigned_employee_id = t.employee_id 
-                          AND DATE_FORMAT(created_at, '%Y-%m') = @PeriodKey
+                          AND created_at >= CONCAT(@PeriodKey, '-01')
+                          AND created_at < DATE_ADD(CONCAT(@PeriodKey, '-01'), INTERVAL 1 MONTH)
                     ), 0) AS ActualLeads,
                     COALESCE((
                         SELECT COUNT(1) 
@@ -728,7 +748,8 @@ namespace CRMCommerce.DAL.Repositories
                         WHERE d.company_id = @CompanyId 
                           AND d.deal_owner_id = t.employee_id 
                           AND d.status = 'Won'
-                          AND DATE_FORMAT(COALESCE(d.updated_at, d.created_at), '%Y-%m') = @PeriodKey
+                          AND d.updated_at >= CONCAT(@PeriodKey, '-01')
+                          AND d.updated_at < DATE_ADD(CONCAT(@PeriodKey, '-01'), INTERVAL 1 MONTH)
                     ), 0) AS ActualDeals
                 FROM crm_sales_targets t
                 INNER JOIN company_users u ON u.id = t.employee_id

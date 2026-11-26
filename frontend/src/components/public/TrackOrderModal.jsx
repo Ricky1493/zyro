@@ -100,7 +100,7 @@ export default function TrackOrderModal({ open, onClose, initialQuery = '' }) {
       fullWidth
       PaperProps={{
         sx: {
-          borderRadius: 3,
+          borderRadius: 1,
           boxShadow: '0 20px 60px rgba(0,0,0,0.25)',
           overflow: 'hidden'
         }
@@ -190,7 +190,7 @@ export default function TrackOrderModal({ open, onClose, initialQuery = '' }) {
 
         {/* Quick Recent Order Chip for Logged-in Customer */}
         {recentOrder && !orderData && (
-          <Box sx={{ mb: 2.5, p: 1.5, bgcolor: '#ffffff', border: '1px dashed #cbd5e1', borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+          <Box sx={{ mb: 2.5, p: 1.5, bgcolor: '#ffffff', border: '1px dashed #cbd5e1', borderRadius: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Schedule sx={{ color: '#64748b', fontSize: 18 }} />
               <Typography variant="body2" color="text.secondary">
@@ -213,7 +213,7 @@ export default function TrackOrderModal({ open, onClose, initialQuery = '' }) {
 
         {/* Error Alert */}
         {error && (
-          <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>
+          <Alert severity="error" sx={{ mb: 2.5, borderRadius: 1 }}>
             {error}
           </Alert>
         )}
@@ -222,7 +222,7 @@ export default function TrackOrderModal({ open, onClose, initialQuery = '' }) {
         {orderData && (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             {/* Top Order Summary Card */}
-            <Card sx={{ borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
+            <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
               <CardContent sx={{ p: 2.5 }}>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 2 }}>
                   <Box>
@@ -280,7 +280,7 @@ export default function TrackOrderModal({ open, onClose, initialQuery = '' }) {
 
                 {/* Dispatch / Courier Details if available */}
                 {orderData.dispatches && orderData.dispatches.length > 0 && (
-                  <Box sx={{ mt: 2, p: 2, bgcolor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 2 }}>
+                  <Box sx={{ mt: 2, p: 2, bgcolor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 1 }}>
                     <Typography variant="subtitle2" fontWeight={700} color="#166534" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <LocalShipping fontSize="small" /> Courier & Dispatch Info
                     </Typography>
@@ -313,7 +313,7 @@ export default function TrackOrderModal({ open, onClose, initialQuery = '' }) {
             </Card>
 
             {/* Ordered Items Preview */}
-            <Card sx={{ borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
+            <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
               <CardContent sx={{ p: 2.5 }}>
                 <Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Inventory fontSize="small" sx={{ color: '#64748b' }} /> Items in this Order ({orderData.items?.length || 0})
@@ -330,7 +330,7 @@ export default function TrackOrderModal({ open, onClose, initialQuery = '' }) {
                         p: 1.5,
                         bgcolor: '#ffffff',
                         border: '1px solid #f1f5f9',
-                        borderRadius: 2
+                        borderRadius: 1
                       }}
                     >
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>

@@ -49,7 +49,7 @@ export default function WebsiteSettingsPage() {
         </Typography>
       </Box>
 
-      <Paper elevation={0} sx={{ borderRadius: 3, border: `1px solid ${theme.palette.divider}`, overflow: 'hidden' }}>
+      <Paper elevation={0} sx={{ borderRadius: 1, border: `1px solid ${theme.palette.divider}`, overflow: 'hidden' }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper', px: 2, pt: 2 }}>
           <Tabs 
             value={tabValue} 

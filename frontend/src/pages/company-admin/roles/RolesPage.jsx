@@ -29,12 +29,12 @@ export default function RolesPage() {
           <Typography variant="h4" sx={{ fontWeight: 800 }}>Roles & Permissions</Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>Manage access control for your company.</Typography>
         </Box>
-        <Button variant="contained" startIcon={<Add />} sx={{ borderRadius: 2 }} onClick={() => { setEditData(null); setModalOpen(true); }}>
+        <Button variant="contained" startIcon={<Add />} sx={{ borderRadius: 1 }} onClick={() => { setEditData(null); setModalOpen(true); }}>
           Create Role
         </Button>
       </Box>
 
-      <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
+      <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
         <TableContainer>
           <Table>
             <TableHead sx={{ bgcolor: '#fafafa' }}>

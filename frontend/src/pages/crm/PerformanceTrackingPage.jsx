@@ -10,6 +10,7 @@ import {
   CheckCircle, ArrowUpward, ArrowDownward
 } from '@mui/icons-material';
 import PageHeader from '../../components/common/PageHeader';
+import CrmSubNav, { REPORTS_SUB_NAV_ITEMS } from '../../components/crm/CrmSubNav';
 import { crmService } from '../../services/crmServices';
 
 export default function PerformanceTrackingPage() {
@@ -71,9 +72,11 @@ export default function PerformanceTrackingPage() {
         }
       />
 
+      <CrmSubNav items={REPORTS_SUB_NAV_ITEMS} />
+
       {/* 4 Executive KPI Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2.5, bgcolor: alpha(theme.palette.primary.main, 0.05), border: '1px solid', borderColor: alpha(theme.palette.primary.main, 0.2) }}>
             <Typography variant="caption" color="primary.main" fontWeight={800}>
               REVENUE ACHIEVEMENT %
@@ -87,7 +90,7 @@ export default function PerformanceTrackingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#10b981', 0.05), border: '1px solid', borderColor: alpha('#10b981', 0.2) }}>
             <Typography variant="caption" color="#059669" fontWeight={800}>
               WON DEALS (CLOSED)
@@ -101,7 +104,7 @@ export default function PerformanceTrackingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#8b5cf6', 0.05), border: '1px solid', borderColor: alpha('#8b5cf6', 0.2) }}>
             <Typography variant="caption" color="#7c3aed" fontWeight={800}>
               WIN / LOSS RATIO
@@ -115,7 +118,7 @@ export default function PerformanceTrackingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#f59e0b', 0.05), border: '1px solid', borderColor: alpha('#f59e0b', 0.2) }}>
             <Typography variant="caption" color="#d97706" fontWeight={800}>
               TOTAL NEW PIPELINE LEADS
@@ -131,7 +134,7 @@ export default function PerformanceTrackingPage() {
       </Grid>
 
       {/* Sales Leaderboard */}
-      <Card sx={{ borderRadius: 2 }}>
+      <Card sx={{ borderRadius: 1 }}>
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <EmojiEvents sx={{ color: '#f59e0b', fontSize: 28 }} />

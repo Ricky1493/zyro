@@ -116,7 +116,7 @@ export default function DealerCreditScreen() {
       <Box sx={{ px: { xs: 2, md: 4 }, mt: -4 }}>
         
         {/* Dealer Selector */}
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 3, boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
             <Storefront sx={{ color: '#3949ab' }} />
             <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'text.primary', lineHeight: 1.2 }}>Select Dealer Account</Typography>
@@ -131,12 +131,12 @@ export default function DealerCreditScreen() {
             }}
             renderInput={params => <TextField {...params} size="small" placeholder="Search by dealer name or code..." />}
             loading={dealersLoading}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
           />
         </Paper>
 
         {selectedDealer && (
-          <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+          <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
             <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'rgba(255,255,255,0.9)' }}>
               <Tabs value={tabValue} onChange={(_, value) => setTabValue(value)} sx={{ px: 2, '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.95rem' } }}>
                 <Tab icon={<AccountBalanceWallet fontSize="small" sx={{ mr: 1, mb: 0 }} />} iconPosition="start" label="Credit Summary" />
@@ -152,7 +152,7 @@ export default function DealerCreditScreen() {
                 ) : (
                   <Grid container spacing={3}>
                     <Grid item xs={12} md={3}>
-                      <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: alpha('#1a237e', 0.02) }}>
+                      <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', bgcolor: alpha('#1a237e', 0.02) }}>
                         <CardContent>
                           <Typography variant="body2" sx={{ fontWeight: 700, color: '#1a237e', textTransform: 'uppercase', mb: 1 }}>Credit Limit</Typography>
                           <Typography variant="h5" sx={{ fontWeight: 800 }}>{money(summary?.creditLimit)}</Typography>
@@ -164,7 +164,7 @@ export default function DealerCreditScreen() {
                       </Card>
                     </Grid>
                     <Grid item xs={12} md={3}>
-                      <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                      <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
                         <CardContent>
                           <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', mb: 1 }}>Outstanding</Typography>
                           <Typography variant="h4" color="error.main" sx={{ fontWeight: 800 }}>{money(summary?.outstandingAmount)}</Typography>
@@ -172,7 +172,7 @@ export default function DealerCreditScreen() {
                       </Card>
                     </Grid>
                     <Grid item xs={12} md={3}>
-                      <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                      <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
                         <CardContent>
                           <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', mb: 1 }}>Overdue</Typography>
                           <Typography variant="h4" color="error.main" sx={{ fontWeight: 800 }}>{money(summary?.overdueAmount)}</Typography>
@@ -180,7 +180,7 @@ export default function DealerCreditScreen() {
                       </Card>
                     </Grid>
                     <Grid item xs={12} md={3}>
-                      <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: alpha('#2e7d32', 0.04) }}>
+                      <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', bgcolor: alpha('#2e7d32', 0.04) }}>
                         <CardContent>
                           <Typography variant="body2" sx={{ fontWeight: 700, color: '#2e7d32', textTransform: 'uppercase', mb: 1 }}>Available Credit</Typography>
                           <Typography variant="h4" color="success.main" sx={{ fontWeight: 800 }}>{money(summary?.availableCredit)}</Typography>
@@ -192,7 +192,7 @@ export default function DealerCreditScreen() {
               </TabPanel>
 
               <TabPanel value={tabValue} index={1}>
-                <Paper sx={{ p: 3, mb: 4, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: alpha('#1a237e', 0.02) }}>
+                <Paper sx={{ p: 3, mb: 4, borderRadius: 1, border: '1px solid', borderColor: 'divider', bgcolor: alpha('#1a237e', 0.02) }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: '#1a237e' }}>Add Manual Ledger Entry</Typography>
                   <Grid container spacing={2}>
                     <Grid item xs={12} md={2}><TextField fullWidth size="small" type="date" label="Date" InputLabelProps={{ shrink: true }} value={entry.transactionDate} onChange={e => setEntry({ ...entry, transactionDate: e.target.value })} /></Grid>
@@ -204,19 +204,19 @@ export default function DealerCreditScreen() {
                     <Grid item xs={12} md={2}><TextField fullWidth size="small" label="Reference No" value={entry.referenceNo} onChange={e => setEntry({ ...entry, referenceNo: e.target.value })} /></Grid>
                     <Grid item xs={12} md={2}><TextField fullWidth size="small" type="number" label="Debit (Receivable)" value={entry.debitAmount} onChange={e => setEntry({ ...entry, debitAmount: e.target.value, creditAmount: '' })} /></Grid>
                     <Grid item xs={12} md={2}><TextField fullWidth size="small" type="number" label="Credit (Payment)" value={entry.creditAmount} onChange={e => setEntry({ ...entry, creditAmount: e.target.value, debitAmount: '' })} /></Grid>
-                    <Grid item xs={12} md={2}><Button fullWidth sx={{ height: '100%', borderRadius: 2, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)' }} variant="contained" onClick={handleAddEntry}>Add Entry</Button></Grid>
+                    <Grid item xs={12} md={2}><Button fullWidth sx={{ height: '100%', borderRadius: 1, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)' }} variant="contained" onClick={handleAddEntry}>Add Entry</Button></Grid>
                     <Grid item xs={12}><TextField fullWidth size="small" label="Remarks" value={entry.remarks} onChange={e => setEntry({ ...entry, remarks: e.target.value })} /></Grid>
                   </Grid>
                 </Paper>
 
                 {ledgerSummary && (
-                  <Box sx={{ mb: 3, display: 'flex', gap: 4, flexWrap: 'wrap', p: 2, bgcolor: alpha('#2e7d32', 0.04), borderRadius: 2, border: '1px solid', borderColor: 'success.light' }}>
+                  <Box sx={{ mb: 3, display: 'flex', gap: 4, flexWrap: 'wrap', p: 2, bgcolor: alpha('#2e7d32', 0.04), borderRadius: 1, border: '1px solid', borderColor: 'success.light' }}>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>Total Debit: <span style={{ color: '#d32f2f', fontWeight: 800, fontSize: '1.1em' }}>{money(ledgerSummary.totalDebit)}</span></Typography>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>Total Credit: <span style={{ color: '#2e7d32', fontWeight: 800, fontSize: '1.1em' }}>{money(ledgerSummary.totalCredit)}</span></Typography>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>Current Balance: <span style={{ color: '#1a237e', fontWeight: 800, fontSize: '1.1em' }}>{money(ledgerSummary.currentBalance)}</span></Typography>
                   </Box>
                 )}
-                <Paper sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: 2 }}>
+                <Paper sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: 1 }}>
                   <Table size="small">
                     <TableHead sx={{ bgcolor: alpha('#1a237e', 0.04) }}>
                       <TableRow>
@@ -244,7 +244,7 @@ export default function DealerCreditScreen() {
               </TabPanel>
 
               <TabPanel value={tabValue} index={2}>
-                <Paper sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: 2 }}>
+                <Paper sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: 1 }}>
                   <Table size="small">
                     <TableHead sx={{ bgcolor: alpha('#1a237e', 0.04) }}>
                       <TableRow>

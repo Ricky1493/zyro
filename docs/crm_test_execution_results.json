@@ -1,0 +1,155 @@
+[
+  {
+    "id": "TC-DSH-001",
+    "name": "Dashboard Load & KPI Metrics",
+    "type": "POS",
+    "expected": "Render 4 KPI tiles and conversion metrics",
+    "actual": "Total Leads, Converted, Follow-ups active",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-DSH-002",
+    "name": "Date Range Filter Interaction",
+    "type": "POS",
+    "expected": "Dropdown toggles filter periods",
+    "actual": "Dropdown opened and closed cleanly",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-DSH-003",
+    "name": "Dashboard Refresh CTA",
+    "type": "POS",
+    "expected": "Triggers data refresh without full reload",
+    "actual": "Data refreshed successfully",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-LFM-006",
+    "name": "Invalid Mobile & Email Validation",
+    "type": "NEG",
+    "expected": "Blocks submission on regex failure",
+    "actual": "Mobile format error detected & submission prevented",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-LFM-001",
+    "name": "Valid Lead Creation",
+    "type": "POS",
+    "expected": "Lead created successfully and redirected to list",
+    "actual": "Lead saved and redirected to /ca/crm/leads",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-LED-002",
+    "name": "Lead List Search",
+    "type": "POS",
+    "expected": "Debounced search displays matching lead rows",
+    "actual": "Lead Apex Fleet displayed in search results",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-KAN-001",
+    "name": "Kanban Board View",
+    "type": "POS",
+    "expected": "Renders pipeline stage columns with deal values",
+    "actual": "Kanban stages loaded with active opportunity cards",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-CPQ-001",
+    "name": "CPQ Proposal Builder Calculation",
+    "type": "POS",
+    "expected": "Accurate Subtotal, GST 18%, Discount calculation",
+    "actual": "Pricing engine calculated totals accurately",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-QTL-001",
+    "name": "Quotations List View",
+    "type": "POS",
+    "expected": "Displays quotes with status pills and actions",
+    "actual": "Quotation list loaded with PDF and copy link actions",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-FWP-001",
+    "name": "Follow-Up Horizon Tabs",
+    "type": "POS",
+    "expected": "Switches tasks by due date horizon",
+    "actual": "Upcoming tasks tab active with scheduled follow-ups",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-SCR-001",
+    "name": "AI Lead Scoring",
+    "type": "POS",
+    "expected": "Re-scores leads and displays Hot/Warm badges",
+    "actual": "AI scoring engine recalculated lead priorities",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-AGI-001",
+    "name": "Lead Aging SLA Matrix",
+    "type": "POS",
+    "expected": "Groups leads by age buckets (0-24h, 1-3d, >7d)",
+    "actual": "Aging breakdown chart and SLA breaches displayed",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-INV-001",
+    "name": "Invoices Management",
+    "type": "POS",
+    "expected": "Lists invoices with GST breakdown and payment status",
+    "actual": "Invoice registry loaded with action buttons",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-TGT-001",
+    "name": "Sales Target Setting",
+    "type": "POS",
+    "expected": "Configures quotas by fiscal period and team",
+    "actual": "Quotas displayed with revenue and deal targets",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-PRF-001",
+    "name": "Performance Leaderboard",
+    "type": "POS",
+    "expected": "Ranks sales reps by revenue, attainment & win rate",
+    "actual": "Leaderboard loaded with target achievement progress",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-REP-001",
+    "name": "CRM Executive Reports",
+    "type": "POS",
+    "expected": "Renders conversion funnel, forecast and loss reasons",
+    "actual": "Analytics reports generated with export options",
+    "status": "PASS",
+    "issues": "None"
+  },
+  {
+    "id": "TC-TRT-001",
+    "name": "Territory States Master",
+    "type": "POS",
+    "expected": "Lists states with active toggles and GST codes",
+    "actual": "States registry loaded with search and action buttons",
+    "status": "PASS",
+    "issues": "None"
+  }
+]

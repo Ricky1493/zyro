@@ -27,7 +27,7 @@ const InfoRow = ({ label, value, color }) => (
 );
 
 const SectionCard = ({ title, icon, children, accent = '#3949ab' }) => (
-  <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
+  <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
     <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(accent, 0.04) }}>
       <Avatar sx={{ bgcolor: alpha(accent, 0.12), color: accent, width: 32, height: 32 }}>{icon}</Avatar>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>{title}</Typography>
@@ -136,8 +136,8 @@ export default function ReturnDetailPage() {
               <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5 }}>
                 {currentReturn.returnNumber}
               </Typography>
-              <Box sx={{ px: 1.5, py: 0.5, borderRadius: 20, bgcolor: STATUS_CFG.bg, color: STATUS_CFG.color, fontSize: '0.78rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.6 }}>
-                <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: STATUS_CFG.color }} />
+              <Box sx={{ px: 1.5, py: 0.5, borderRadius: 1, bgcolor: STATUS_CFG.bg, color: STATUS_CFG.color, fontSize: '0.78rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                <Box sx={{ width: 7, height: 7, borderRadius: '4px', bgcolor: STATUS_CFG.color }} />
                 {currentReturn.status}
               </Box>
             </Box>
@@ -150,18 +150,18 @@ export default function ReturnDetailPage() {
             {currentReturn.status === 'Pending' && (
               <>
                 <Button variant="contained" color="success" startIcon={<Check />} onClick={() => openStatusChangeDialog('Approved')}
-                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5, bgcolor: '#43a047', '&:hover': { bgcolor: '#388e3c' } }}>
+                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5, bgcolor: '#43a047', '&:hover': { bgcolor: '#388e3c' } }}>
                   Approve Return
                 </Button>
                 <Button variant="outlined" color="error" startIcon={<Cancel />} onClick={() => openStatusChangeDialog('Rejected')}
-                  sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2.5, color: '#ffcdd2', borderColor: 'rgba(255,205,210,0.4)', '&:hover': { bgcolor: 'rgba(239,154,154,0.15)', borderColor: '#ef9a9a' } }}>
+                  sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, color: '#ffcdd2', borderColor: 'rgba(255,205,210,0.4)', '&:hover': { bgcolor: 'rgba(239,154,154,0.15)', borderColor: '#ef9a9a' } }}>
                   Reject Return
                 </Button>
               </>
             )}
             {currentReturn.status === 'Approved' && (
               <Button variant="contained" color="success" startIcon={<Check />} onClick={() => openStatusChangeDialog('Completed')}
-                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5, bgcolor: '#43a047', '&:hover': { bgcolor: '#388e3c' } }}>
+                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5, bgcolor: '#43a047', '&:hover': { bgcolor: '#388e3c' } }}>
                 Mark Completed
               </Button>
             )}
@@ -197,14 +197,14 @@ export default function ReturnDetailPage() {
                 </Grid>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                   <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.4, fontSize: '0.67rem' }}>Remarks / History</Typography>
-                  <Box sx={{ bgcolor: alpha('#6a1b9a', 0.04), p: 1.5, borderRadius: 2, border: '1px solid', borderColor: alpha('#6a1b9a', 0.1) }}>
+                  <Box sx={{ bgcolor: alpha('#6a1b9a', 0.04), p: 1.5, borderRadius: 1, border: '1px solid', borderColor: alpha('#6a1b9a', 0.1) }}>
                     <Typography variant="body2" sx={{ whiteSpace: 'pre-line', color: 'text.secondary' }}>
                       {currentReturn.remarks || 'No remarks added.'}
                     </Typography>
                   </Box>
                 </Box>
                 <Button variant="outlined" onClick={() => navigate(`/ca/commerce/orders/${currentReturn.orderId}`)}
-                  sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600, py: 1, borderColor: '#6a1b9a', color: '#6a1b9a', mt: 1 }}>
+                  sx={{ textTransform: 'none', borderRadius: 1, fontWeight: 600, py: 1, borderColor: '#6a1b9a', color: '#6a1b9a', mt: 1 }}>
                   View Original Order
                 </Button>
               </Stack>
@@ -213,7 +213,7 @@ export default function ReturnDetailPage() {
 
           {/* Returned Items */}
           <Grid item xs={12} md={7}>
-            <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden', height: '100%' }}>
+            <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden', height: '100%' }}>
               <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha('#1a237e', 0.03) }}>
                 <Avatar sx={{ bgcolor: alpha('#1a237e', 0.1), color: '#1a237e', width: 32, height: 32 }}><Inventory2 fontSize="small" /></Avatar>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>Returned Items</Typography>
@@ -283,16 +283,16 @@ export default function ReturnDetailPage() {
             value={remarks} onChange={(e) => setRemarks(e.target.value)}
             disabled={isSubmitting}
             placeholder="Add notes about this status change…"
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3.5, pb: 3, gap: 1.5 }}>
-          <Button onClick={() => setStatusDialogOpen(false)} disabled={isSubmitting} variant="outlined" sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
+          <Button onClick={() => setStatusDialogOpen(false)} disabled={isSubmitting} variant="outlined" sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
             Cancel
           </Button>
           <Button variant="contained" color={isDangerous ? 'error' : 'primary'} onClick={handleStatusChangeSubmit} disabled={isSubmitting}
             startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : null}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3, background: dialogGradient, boxShadow: 'none' }}>
+            sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700, px: 3, background: dialogGradient, boxShadow: 'none' }}>
             {isSubmitting ? 'Updating…' : 'Confirm'}
           </Button>
         </DialogActions>

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Dialog, DialogContent, DialogActions, Box,
-  TextField, Button, Grid, CircularProgress, IconButton,
+  TextField, Button, CircularProgress, IconButton,
   Typography, alpha, useTheme, MenuItem, Select, FormControl, InputLabel
 } from '@mui/material';
 import {
@@ -18,7 +18,7 @@ const TYPES = [
   { value: 'Reminder', label: 'Reminder', Icon: NotificationsActive, color: '#7c3aed', bg: '#f5f3ff' },
 ];
 
-const STATUSES = ['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Lost', 'Closed'];
+const STATUSES = ['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Convert to Deal', 'Lost', 'Closed'];
 
 export default function FollowUpModal({ open, onClose, leadId, onSuccess, currentStatus }) {
   const theme = useTheme();
@@ -32,7 +32,7 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
     const localTomorrow = (new Date(tomorrow - tzoffset)).toISOString().slice(0, 16);
     return {
       followUpType: 'Call',
-      followUpDate: new Date().toISOString().slice(0, 16),
+      followUpDate: new Date(new Date() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
       nextFollowUpDate: localTomorrow,
       remarks: '',
       status: currentStatus || ''
@@ -42,7 +42,7 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
   const [loading, setLoading] = useState(false);
 
   // Reset form when modal opens
-  React.useEffect(() => {
+  useEffect(() => {
     if (open) {
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
@@ -56,7 +56,7 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
         status: currentStatus || ''
       });
     }
-  }, [open]);
+  }, [open, currentStatus]);
 
   const handleChange = (e) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -86,7 +86,8 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
         await crmService.updateLeadStatus(user.companyId, leadId, formData.status);
       }
 
-      onSuccess();
+      toast.success('Follow-up interaction logged successfully');
+      onSuccess?.();
       onClose();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to save follow-up');
@@ -98,9 +99,20 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
   const selectedType = TYPES.find(t => t.value === formData.followUpType);
 
   const fieldSx = {
+    width: '100%',
     '& .MuiOutlinedInput-root': {
-      borderRadius: 2,
+      borderRadius: '6px',
       transition: 'all 0.2s ease',
+      '&:hover .MuiOutlinedInput-notchedOutline': {
+        borderColor: selectedType?.color || theme.palette.primary.main,
+      },
+      '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+        borderColor: selectedType?.color || theme.palette.primary.main,
+        borderWidth: '2px',
+      }
+    },
+    '& .MuiInputLabel-root.Mui-focused': {
+      color: selectedType?.color || theme.palette.primary.main,
     }
   };
 
@@ -110,158 +122,143 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
       onClose={onClose}
       maxWidth="sm"
       fullWidth
-      PaperProps={{ sx: { borderRadius: '12px', overflow: 'hidden' } }}
+      PaperProps={{
+        sx: {
+          borderRadius: '8px',
+          overflow: 'hidden',
+          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+        }
+      }}
     >
       {/* ── Gradient Header ──────────────────────────────────────────────── */}
       <Box sx={{
-        background: `linear-gradient(135deg, ${selectedType?.color || theme.palette.primary.dark} 0%, ${alpha(selectedType?.color || theme.palette.primary.main, 0.75)} 100%)`,
-        px: 3, py: 2.5,
+        background: `linear-gradient(135deg, ${selectedType?.color || theme.palette.primary.dark} 0%, ${alpha(selectedType?.color || theme.palette.primary.main, 0.85)} 100%)`,
+        px: 3, py: 2,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        transition: 'background 0.4s ease',
+        transition: 'background 0.3s ease',
       }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
           <Box sx={{
-            width: 44, height: 44, borderRadius: 2.5,
+            width: 38, height: 38, borderRadius: '6px',
             bgcolor: 'rgba(255,255,255,0.18)', backdropFilter: 'blur(8px)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             border: '1px solid rgba(255,255,255,0.3)'
           }}>
-            {selectedType ? <selectedType.Icon sx={{ fontSize: 22, color: '#fff' }} /> : <EventNote sx={{ fontSize: 22, color: '#fff' }} />}
+            {selectedType ? <selectedType.Icon sx={{ fontSize: 20, color: '#fff' }} /> : <EventNote sx={{ fontSize: 20, color: '#fff' }} />}
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: '#fff', lineHeight: 1.2 }}>
-              Log Follow-Up
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#fff', lineHeight: 1.25, fontSize: '1rem' }}>
+              Log Follow-Up Interaction
             </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.75)' }}>
-              Record a new interaction
+            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.85)', display: 'block', mt: 0.25, fontSize: '0.78rem' }}>
+              Record client communication details & schedule next action
             </Typography>
           </Box>
         </Box>
         <IconButton
           onClick={onClose}
           size="small"
-          sx={{ color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.15)' } }}
+          sx={{ color: '#fff', '&:hover': { bgcolor: 'rgba(255,255,255,0.18)' } }}
         >
-          <Close />
+          <Close fontSize="small" />
         </IconButton>
       </Box>
 
       {/* ── Form ─────────────────────────────────────────────────────────── */}
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <DialogContent sx={{ p: 3 }}>
-          {/* ── Type Selector Cards ─────────────────────────────────────── */}
-          <Typography variant="caption" sx={{
-            display: 'block', mb: 1.5, fontWeight: 700,
-            textTransform: 'uppercase', letterSpacing: 0.8,
-            color: 'text.secondary', fontSize: '0.68rem'
-          }}>
-            Follow-Up Type
-          </Typography>
-          <Grid container spacing={1.5} sx={{ mb: 3 }}>
-            {TYPES.map(({ value, label, Icon, color, bg }) => {
-              const isSelected = formData.followUpType === value;
-              return (
-                <Grid item xs={6} sm={3} key={value}>
-                  <Box
-                    onClick={() => setFormData(prev => ({ ...prev, followUpType: value }))}
-                    sx={{
-                      p: 2, borderRadius: 2.5, cursor: 'pointer',
-                      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.75,
-                      border: `2px solid ${isSelected ? color : theme.palette.divider}`,
-                      bgcolor: isSelected ? bg : 'transparent',
-                      transition: 'all 0.2s ease',
-                      transform: isSelected ? 'translateY(-2px)' : 'none',
-                      boxShadow: isSelected ? `0 4px 16px ${alpha(color, 0.25)}` : 'none',
-                      '&:hover': {
-                        border: `2px solid ${color}`,
-                        bgcolor: bg,
-                        transform: 'translateY(-2px)',
-                        boxShadow: `0 4px 14px ${alpha(color, 0.2)}`
-                      }
-                    }}
-                  >
-                    <Box sx={{
-                      width: 36, height: 36, borderRadius: '50%',
-                      bgcolor: isSelected ? color : alpha(color, 0.12),
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      transition: 'all 0.2s ease',
-                    }}>
-                      <Icon sx={{ fontSize: 18, color: isSelected ? '#fff' : color }} />
-                    </Box>
-                    <Typography sx={{
-                      fontSize: '0.72rem', fontWeight: isSelected ? 700 : 500,
-                      color: isSelected ? color : 'text.secondary',
-                      transition: 'all 0.2s ease',
-                    }}>
-                      {label}
-                    </Typography>
-                  </Box>
-                </Grid>
-              );
-            })}
-          </Grid>
+      <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', width: '100%', m: 0 }}>
+        <DialogContent sx={{ p: 3, width: '100%', boxSizing: 'border-box' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, width: '100%' }}>
 
-          {/* ── Date Fields ─────────────────────────────────────────────── */}
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
+            {/* ── Type Selector Cards (4 Full Width Columns) ─────────────── */}
+            <Box sx={{ width: '100%' }}>
+              <Typography variant="caption" sx={{
+                display: 'block', mb: 1.25, fontWeight: 700,
+                textTransform: 'uppercase', letterSpacing: 0.8,
+                color: 'text.secondary', fontSize: '0.7rem'
+              }}>
+                Follow-Up Type
+              </Typography>
+              <Box sx={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(4, 1fr)',
+                gap: 1.5,
+                width: '100%'
+              }}>
+                {TYPES.map(({ value, label, Icon, color, bg }) => {
+                  const isSelected = formData.followUpType === value;
+                  return (
+                    <Box
+                      key={value}
+                      onClick={() => setFormData(prev => ({ ...prev, followUpType: value }))}
+                      sx={{
+                        p: 1.5,
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 0.75,
+                        border: `2px solid ${isSelected ? color : theme.palette.divider}`,
+                        bgcolor: isSelected ? bg : alpha(theme.palette.background.paper, 0.6),
+                        boxShadow: isSelected ? `0 2px 8px ${alpha(color, 0.2)}` : 'none',
+                        transition: 'all 0.2s ease',
+                        '&:hover': {
+                          borderColor: color,
+                          bgcolor: isSelected ? bg : alpha(color, 0.05),
+                        }
+                      }}
+                    >
+                      <Box sx={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: '6px',
+                        bgcolor: isSelected ? color : alpha(color, 0.12),
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'all 0.2s ease',
+                      }}>
+                        <Icon sx={{ fontSize: 17, color: isSelected ? '#fff' : color }} />
+                      </Box>
+                      <Typography sx={{
+                        fontSize: '0.75rem',
+                        fontWeight: isSelected ? 800 : 600,
+                        color: isSelected ? color : 'text.primary',
+                        textAlign: 'center',
+                      }}>
+                        {label}
+                      </Typography>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Box>
+
+            {/* ── Row 1: Follow-Up Date & Lead Status (Two Equal Columns) ─── */}
+            <Box sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+              gap: 2,
+              width: '100%',
+            }}>
               <TextField
                 label="Follow-Up Date & Time"
                 type="datetime-local"
                 name="followUpDate"
                 value={formData.followUpDate}
                 onChange={handleChange}
-                fullWidth required size="small"
+                fullWidth
+                required
+                size="small"
                 InputLabelProps={{ shrink: true }}
                 sx={fieldSx}
               />
-            </Grid>
 
-            <Grid item xs={12}>
-              <Typography variant="caption" sx={{
-                display: 'block', mb: 0.75, fontWeight: 700,
-                textTransform: 'uppercase', letterSpacing: 0.8,
-                color: 'text.secondary', fontSize: '0.68rem'
-              }}>
-                Next Follow-Up
-              </Typography>
-              <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
-                <TextField
-                  label="Date & Time"
-                  type="datetime-local"
-                  name="nextFollowUpDate"
-                  value={formData.nextFollowUpDate}
-                  onChange={handleChange}
-                  fullWidth size="small"
-                  InputLabelProps={{ shrink: true }}
-                  sx={{ ...fieldSx, flex: 1 }}
-                />
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={setTomorrow}
-                  sx={{
-                    borderRadius: 999,
-                    textTransform: 'none',
-                    whiteSpace: 'nowrap',
-                    px: 2,
-                    borderColor: selectedType?.color || 'primary.main',
-                    color: selectedType?.color || 'primary.main',
-                    fontWeight: 600, fontSize: '0.75rem',
-                    '&:hover': {
-                      bgcolor: selectedType ? alpha(selectedType.color, 0.08) : alpha(theme.palette.primary.main, 0.08),
-                      borderColor: selectedType?.color || 'primary.main',
-                    }
-                  }}
-                >
-                  Tomorrow
-                </Button>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12}>
               <FormControl fullWidth size="small" sx={fieldSx}>
-                <InputLabel shrink>Update Lead Status</InputLabel>
+                <InputLabel id="update-lead-status-label" shrink>Update Lead Status</InputLabel>
                 <Select
+                  labelId="update-lead-status-label"
                   name="status"
                   value={formData.status}
                   onChange={handleChange}
@@ -275,80 +272,133 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
                   ))}
                 </Select>
               </FormControl>
-            </Grid>
+            </Box>
 
-            <Grid item xs={12}>
+            {/* ── Row 2: Next Follow-Up Schedule (Full Width + Preset) ──── */}
+            <Box sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: '1fr auto' },
+              gap: 1.5,
+              alignItems: 'center',
+              width: '100%',
+            }}>
               <TextField
-                label="Remarks"
+                label="Next Follow-Up Date & Time"
+                type="datetime-local"
+                name="nextFollowUpDate"
+                value={formData.nextFollowUpDate}
+                onChange={handleChange}
+                fullWidth
+                size="small"
+                InputLabelProps={{ shrink: true }}
+                sx={fieldSx}
+              />
+              <Button
+                type="button"
+                variant="outlined"
+                size="small"
+                onClick={setTomorrow}
+                sx={{
+                  borderRadius: '6px',
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                  px: 2.25,
+                  height: 40,
+                  borderColor: selectedType?.color || 'primary.main',
+                  color: selectedType?.color || 'primary.main',
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                  '&:hover': {
+                    bgcolor: selectedType ? alpha(selectedType.color, 0.08) : alpha(theme.palette.primary.main, 0.08),
+                    borderColor: selectedType?.color || 'primary.main',
+                  }
+                }}
+              >
+                Tomorrow
+              </Button>
+            </Box>
+
+            {/* ── Row 3: Follow-Up Remarks & Notes (Full Width 100%) ─────── */}
+            <Box sx={{ width: '100%' }}>
+              <TextField
+                label="Follow-Up Remarks & Notes"
                 name="remarks"
                 value={formData.remarks}
                 onChange={handleChange}
-                fullWidth required multiline rows={4} size="small"
-                placeholder="Describe what was discussed, outcomes, or next steps…"
+                fullWidth
+                required
+                multiline
+                rows={4}
+                size="small"
+                placeholder="Enter discussion summary, client queries, agreed terms, or next action items…"
                 InputLabelProps={{ shrink: true }}
                 sx={{
                   ...fieldSx,
-                  '& textarea': { resize: 'none' }
+                  width: '100%',
+                  '& .MuiInputBase-root': {
+                    width: '100%',
+                  },
+                  '& textarea': {
+                    resize: 'none',
+                    boxSizing: 'border-box',
+                  }
                 }}
                 inputProps={{ maxLength: 1000 }}
                 helperText={`${formData.remarks.length}/1000`}
-                FormHelperTextProps={{ sx: { textAlign: 'right', mr: 0 } }}
+                FormHelperTextProps={{ sx: { textAlign: 'right', mr: 0, mt: 0.5, fontSize: '0.72rem' } }}
               />
-            </Grid>
-          </Grid>
+            </Box>
+
+          </Box>
         </DialogContent>
 
-        {/* ── Footer ───────────────────────────────────────────────────── */}
+        {/* ── Footer Actions ─────────────────────────────────────────────── */}
         <DialogActions sx={{
-          px: 3, py: 2.5, gap: 1.5,
+          px: 3, py: 2, gap: 1.5,
           borderTop: `1px solid ${theme.palette.divider}`,
           bgcolor: alpha(theme.palette.background.default, 0.8),
-          backdropFilter: 'blur(8px)',
-          flexDirection: 'column',
+          justifyContent: 'flex-end',
+          width: '100%',
+          boxSizing: 'border-box'
         }}>
+          <Button
+            onClick={onClose}
+            disabled={loading}
+            variant="outlined"
+            sx={{ borderRadius: '6px', textTransform: 'none', px: 2.5, fontWeight: 600 }}
+          >
+            Cancel
+          </Button>
           <Button
             type="submit"
             variant="contained"
-            fullWidth
-            disabled={loading}
+            disabled={loading || !formData.remarks.trim()}
             sx={{
-              borderRadius: 999, textTransform: 'none', py: 1.25,
-              fontSize: '0.95rem', fontWeight: 700,
+              borderRadius: '6px',
+              textTransform: 'none',
+              px: 3,
+              py: 1,
+              fontSize: '0.88rem',
+              fontWeight: 700,
+              color: '#fff',
               background: selectedType
-                ? `linear-gradient(135deg, ${selectedType.color}, ${alpha(selectedType.color, 0.75)})`
+                ? `linear-gradient(135deg, ${selectedType.color}, ${alpha(selectedType.color, 0.85)})`
                 : `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-              boxShadow: selectedType
-                ? `0 4px 20px ${alpha(selectedType.color, 0.4)}`
-                : `0 4px 20px ${alpha(theme.palette.primary.main, 0.4)}`,
-              transition: 'all 0.3s ease',
+              boxShadow: selectedType ? `0 2px 8px ${alpha(selectedType.color, 0.35)}` : 'none',
               '&:hover': {
-                boxShadow: selectedType
-                  ? `0 6px 28px ${alpha(selectedType.color, 0.55)}`
-                  : `0 6px 28px ${alpha(theme.palette.primary.main, 0.55)}`,
-                transform: 'translateY(-1px)',
+                background: selectedType
+                  ? `linear-gradient(135deg, ${selectedType.color}, ${selectedType.color})`
+                  : undefined,
               }
             }}
           >
             {loading
-              ? <CircularProgress size={22} sx={{ color: '#fff' }} />
+              ? <CircularProgress size={20} sx={{ color: '#fff' }} />
               : `Save ${formData.followUpType} Follow-Up`
             }
           </Button>
-
-          <Button
-            onClick={onClose}
-            disabled={loading}
-            fullWidth
-            sx={{
-              borderRadius: 999, textTransform: 'none', py: 0.75,
-              color: 'text.secondary',
-              '&:hover': { bgcolor: alpha(theme.palette.text.primary, 0.06) }
-            }}
-          >
-            Cancel
-          </Button>
         </DialogActions>
-      </form>
+      </Box>
     </Dialog>
   );
 }

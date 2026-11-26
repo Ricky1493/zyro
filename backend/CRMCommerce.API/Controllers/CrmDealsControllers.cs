@@ -25,6 +25,15 @@ namespace CRMCommerce.API.Controllers
             return int.TryParse(idClaim, out var id) ? id : 0;
         }
 
+        private bool IsManagerOrAdmin()
+        {
+            var role = User.FindFirst(ClaimTypes.Role)?.Value ?? User.FindFirst("role")?.Value ?? "";
+            return role.Equals("Company Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("Super Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("Sales Manager", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("Field Sales Manager", StringComparison.OrdinalIgnoreCase);
+        }
+
         #region Pipelines
 
         [HttpGet("pipelines")]
@@ -73,6 +82,11 @@ namespace CRMCommerce.API.Controllers
         [HttpGet("deals/kanban/{pipelineId:int}")]
         public async Task<IActionResult> GetKanbanBoard(int companyId, int pipelineId, [FromQuery] int? dealOwnerId = null, [FromQuery] string? search = null)
         {
+            if (!IsManagerOrAdmin())
+            {
+                int currentUserId = GetUserId();
+                if (currentUserId > 0) dealOwnerId = currentUserId;
+            }
             var board = await _dealsSvc.GetKanbanBoardAsync(companyId, pipelineId, dealOwnerId, search);
             return Ok(ApiResponse<DealKanbanBoardDto>.Ok(board));
         }
@@ -88,6 +102,11 @@ namespace CRMCommerce.API.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
+            if (!IsManagerOrAdmin())
+            {
+                int currentUserId = GetUserId();
+                if (currentUserId > 0) dealOwnerId = currentUserId;
+            }
             var result = await _dealsSvc.GetDealsListAsync(companyId, pipelineId, stageId, status, dealOwnerId, search, page, pageSize);
             return Ok(ApiResponse<object>.Ok(new { items = result.Items, totalCount = result.TotalCount }));
         }

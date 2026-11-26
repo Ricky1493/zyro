@@ -80,7 +80,7 @@ export default function CatalogSettingsTab() {
       </Typography>
 
       {/* Ordering & Enquiry Mode */}
-      <Card sx={{ mb: 3, borderRadius: 3, border: '1px solid #c7d2fe', bgcolor: '#f5f3ff', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.08)' }}>
+      <Card sx={{ mb: 3, borderRadius: 1, border: '1px solid #c7d2fe', bgcolor: '#f5f3ff', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.08)' }}>
         <CardContent sx={{ p: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
             <ShoppingCart sx={{ color: '#7c3aed' }} />
@@ -116,7 +116,7 @@ export default function CatalogSettingsTab() {
       </Card>
 
       {/* Trending / Popular Searches Card */}
-      <Card sx={{ mb: 3, borderRadius: 3, border: '1px solid #e2e8f0', boxShadow: '0 4px 14px rgba(0,0,0,0.03)' }}>
+      <Card sx={{ mb: 3, borderRadius: 1, border: '1px solid #e2e8f0', boxShadow: '0 4px 14px rgba(0,0,0,0.03)' }}>
         <CardContent sx={{ p: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
             <Search sx={{ color: 'primary.main' }} />
@@ -137,7 +137,7 @@ export default function CatalogSettingsTab() {
             sx={{ bgcolor: '#fff', mb: 2 }}
           />
 
-          <Box sx={{ bgcolor: '#f8fafc', p: 2, borderRadius: 2, border: '1px dashed #cbd5e1' }}>
+          <Box sx={{ bgcolor: '#f8fafc', p: 2, borderRadius: 1, border: '1px dashed #cbd5e1' }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
               <TrendingUp sx={{ fontSize: 16, color: 'primary.main' }} /> STOREFRONT CHIP PREVIEW
             </Typography>
@@ -168,7 +168,7 @@ export default function CatalogSettingsTab() {
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
-          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, textTransform: 'uppercase', color: 'text.secondary', letterSpacing: '0.05em' }}>
                 Visibility Settings
@@ -197,7 +197,7 @@ export default function CatalogSettingsTab() {
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, textTransform: 'uppercase', color: 'text.secondary', letterSpacing: '0.05em' }}>
                 Media & Resources
@@ -228,7 +228,7 @@ export default function CatalogSettingsTab() {
           onClick={handleSave} 
           disabled={saving}
           startIcon={saving ? <CircularProgress size={20} /> : <Save />}
-          sx={{ borderRadius: 2, px: 3, py: 1, textTransform: 'none', fontWeight: 600 }}
+          sx={{ borderRadius: 1, px: 3, py: 1, textTransform: 'none', fontWeight: 600 }}
         >
           {saving ? 'Saving...' : 'Save Catalog Settings'}
         </Button>

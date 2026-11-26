@@ -173,7 +173,7 @@ export default function DealerAddressesTab({ companyId, dealerId }) {
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h6" sx={{ fontWeight: 800, color: '#1a1a2e' }}>Saved Addresses</Typography>
-        <Button variant="contained" startIcon={<Add />} onClick={() => handleOpen()} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>Add New Address</Button>
+        <Button variant="contained" startIcon={<Add />} onClick={() => handleOpen()} sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>Add New Address</Button>
       </Box>
 
       <Table size="small" sx={{ mb: 2 }}>
@@ -236,7 +236,7 @@ export default function DealerAddressesTab({ companyId, dealerId }) {
         </TableBody>
       </Table>
 
-      <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,0.1)' } }}>
+      <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 1, overflow: 'hidden', boxShadow: '0 24px 80px rgba(0,0,0,0.1)' } }}>
         <Box sx={{ px: 3.5, pt: 3.5, pb: 2.5, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', color: 'white', display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <LocationOn />
           <Box>
@@ -308,8 +308,8 @@ export default function DealerAddressesTab({ companyId, dealerId }) {
           </Grid>
         </DialogContent>
         <DialogActions sx={{ px: 3.5, py: 2.5, bgcolor: '#f0f4ff', borderTop: '1px solid', borderColor: 'divider' }}>
-          <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, px: 3, borderColor: '#3949ab', color: '#3949ab' }}>Cancel</Button>
-          <Button variant="contained" onClick={handleSave} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, px: 4, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
+          <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 3, borderColor: '#3949ab', color: '#3949ab' }}>Cancel</Button>
+          <Button variant="contained" onClick={handleSave} sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700, px: 4, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
             {editId ? 'Update Address' : 'Save Address'}
           </Button>
         </DialogActions>

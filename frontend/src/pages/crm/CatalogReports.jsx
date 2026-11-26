@@ -50,7 +50,7 @@ export default function CatalogReports() {
       {loading ? <Box sx={{ p: 5, textAlign: 'center' }}><CircularProgress /></Box> : (
         <>
           {tab === 0 && (
-            <Card sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
+            <Card sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
               <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>Product Report</Typography>
                 <Typography variant="body2" color="textSecondary">All products with hierarchy and status.</Typography>
@@ -89,7 +89,7 @@ export default function CatalogReports() {
           )}
 
           {tab === 1 && (
-            <Card sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
+            <Card sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
               <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>Product Status Report</Typography>
               </Box>

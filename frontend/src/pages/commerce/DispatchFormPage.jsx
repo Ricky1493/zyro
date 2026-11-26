@@ -13,7 +13,7 @@ import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 
 const SectionCard = ({ title, icon, children, accent = '#00695c' }) => (
-  <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
+  <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
     <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(accent, 0.04) }}>
       <Avatar sx={{ bgcolor: alpha(accent, 0.12), color: accent, width: 32, height: 32 }}>{icon}</Avatar>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>{title}</Typography>
@@ -238,7 +238,7 @@ export default function DispatchFormPage() {
 
             {/* Items checklist */}
             <Grid item xs={12}>
-              <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
                 <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha('#00695c', 0.04) }}>
                   <Avatar sx={{ bgcolor: alpha('#00695c', 0.12), color: '#00695c', width: 32, height: 32 }}><Inventory fontSize="small" /></Avatar>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>Select Quantity to Fulfill</Typography>
@@ -297,12 +297,12 @@ export default function DispatchFormPage() {
             {/* Remarks and Submit */}
             <Grid item xs={12} md={8}>
               <SectionCard title="Dispatch Remarks / Instructions" icon={<Notes fontSize="small" />} accent="#f57c00">
-                <TextField multiline rows={5} fullWidth placeholder="Fragile, hand over to gatekeeper, next-day shipping requested..." value={remarks} onChange={(e) => setRemarks(e.target.value)} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }} />
+                <TextField multiline rows={5} fullWidth placeholder="Fragile, hand over to gatekeeper, next-day shipping requested..." value={remarks} onChange={(e) => setRemarks(e.target.value)} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }} />
               </SectionCard>
             </Grid>
 
             <Grid item xs={12} md={4}>
-              <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column', height: '100%' }}>
                 <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha('#00695c', 0.04) }}>
                   <Avatar sx={{ bgcolor: alpha('#00695c', 0.12), color: '#00695c', width: 32, height: 32 }}><FactCheck fontSize="small" /></Avatar>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>Fulfillment Summary</Typography>
@@ -314,10 +314,10 @@ export default function DispatchFormPage() {
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 2 }}>
-                    <Button fullWidth variant="outlined" onClick={() => navigate(`/ca/commerce/orders/${orderId}`)} sx={{ textTransform: 'none', borderRadius: 2.5, fontWeight: 600, borderWidth: 2, color: '#00695c', borderColor: '#00695c', '&:hover': { borderWidth: 2, borderColor: '#004d40', bgcolor: alpha('#00695c', 0.04) } }}>
+                    <Button fullWidth variant="outlined" onClick={() => navigate(`/ca/commerce/orders/${orderId}`)} sx={{ textTransform: 'none', borderRadius: 1.5, fontWeight: 600, borderWidth: 2, color: '#00695c', borderColor: '#00695c', '&:hover': { borderWidth: 2, borderColor: '#004d40', bgcolor: alpha('#00695c', 0.04) } }}>
                       Cancel
                     </Button>
-                    <Button fullWidth type="submit" variant="contained" size="large" startIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : <Save />} disabled={isSubmitting} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #004d40 0%, #00695c 100%)', boxShadow: 'none' }}>
+                    <Button fullWidth type="submit" variant="contained" size="large" startIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : <Save />} disabled={isSubmitting} sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #004d40 0%, #00695c 100%)', boxShadow: 'none' }}>
                       {isSubmitting ? 'Saving...' : 'Confirm Dispatch'}
                     </Button>
                   </Box>

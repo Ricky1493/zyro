@@ -6,7 +6,7 @@ import { inventoryService } from '../../services/inventoryServices';
 import { Assessment, WarningAmber, SwapHoriz, AccountBalanceWallet, MapsHomeWork, ConfirmationNumber, Layers } from '@mui/icons-material';
 
 const ReportTable = ({ title, icon, rows, columns, accent = '#3949ab', loading = false }) => (
-  <Paper sx={{ height: '100%', borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column' }}>
+  <Paper sx={{ height: '100%', borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column' }}>
     <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(accent, 0.04) }}>
       {icon && <Box sx={{ display: 'flex', color: accent }}>{icon}</Box>}
       <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1a1a2e' }}>{title}</Typography>

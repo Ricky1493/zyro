@@ -45,7 +45,7 @@ export default function LeadFilters({
           sx={{ borderRadius: '999px', bgcolor: '#fff', minWidth: 140, '& fieldset': { borderColor: theme.palette.divider } }}
         >
           <MenuItem value="">All Statuses</MenuItem>
-          {['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Won', 'Closed', 'Lost'].map(s => (
+          {['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Convert to Deal', 'Won', 'Closed', 'Lost'].map(s => (
             <MenuItem key={s} value={s}>{s}</MenuItem>
           ))}
         </Select>

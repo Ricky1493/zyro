@@ -6,13 +6,14 @@ import {
   ListItemIcon, ListItemText, Typography, IconButton, Avatar,
   Tooltip, Divider, useTheme, alpha, Badge, Menu, Button,
   MenuItem, Breadcrumbs, Link as MuiLink, useMediaQuery, Collapse,
+  TextField, InputAdornment
 } from '@mui/material';
 import {
   Dashboard, People, Security, Settings, History, Logout, Menu as MenuIcon,
   DarkMode, LightMode, Notifications, ChevronLeft, ChevronRight,
   Person, KeyboardArrowDown, Circle, Business, Contacts, Assessment,
   Inventory2, Category as CategoryIcon, ExpandLess, ExpandMore, Tune,
-  Receipt, LocalShipping, LocationOn, Map, Web, Search,
+  Receipt, LocalShipping, LocationOn, Map, Web, Search, Close,
   Description, FormatListNumbered, AltRoute, Storefront,
   AccountBalance, PointOfSale, Calculate, PhoneCallback, Speed, TrackChanges, TrendingUp, ViewKanban
 } from '@mui/icons-material';
@@ -33,24 +34,35 @@ const workspaceNavItems = [
 
 const crmNavItems = [
   { label: 'CRM Dashboard', icon: <Assessment fontSize="small" />, path: '/ca/crm/dashboard' },
-  { label: 'Deals Pipeline', icon: <ViewKanban fontSize="small" />, path: '/ca/crm/deals/kanban' },
-  { label: 'Quotations & CPQ', icon: <Receipt fontSize="small" />, path: '/ca/crm/quotes' },
-  { label: 'Lead Management', icon: <Contacts fontSize="small" />, path: '/ca/crm/leads' },
-  { label: 'Follow Up', icon: <PhoneCallback fontSize="small" />, path: '/ca/crm/follow-ups' },
-  { label: 'Lead scoring', icon: <Speed fontSize="small" />, path: '/ca/crm/scoring' },
-  { label: 'Tax & Proforma Invoice', icon: <Receipt fontSize="small" />, path: '/ca/crm/invoices' },
-  { label: 'Lead Aging & Updates', icon: <History fontSize="small" />, path: '/ca/crm/aging' },
-  { label: 'Target Setting', icon: <TrackChanges fontSize="small" />, path: '/ca/crm/targets' },
-  { label: 'Performance Tracking', icon: <TrendingUp fontSize="small" />, path: '/ca/crm/performance' },
-  { label: 'CRM Reports', icon: <Assessment fontSize="small" />, path: '/ca/crm/reports' },
+  {
+    label: 'Leads',
+    icon: <Contacts fontSize="small" />,
+    path: '/ca/crm/leads',
+    matchPaths: ['/ca/crm/follow-ups', '/ca/crm/scoring', '/ca/crm/aging'],
+  },
+  {
+    label: 'Deals',
+    icon: <ViewKanban fontSize="small" />,
+    path: '/ca/crm/deals/kanban',
+    matchPaths: ['/ca/crm/deals'],
+  },
+  { label: 'Quotations', icon: <Receipt fontSize="small" />, path: '/ca/crm/quotes' },
+  { label: 'Deal Invoices', icon: <Receipt fontSize="small" />, path: '/ca/crm/deal-invoices' },
+  {
+    label: 'Reports & Activity',
+    icon: <TrendingUp fontSize="small" />,
+    path: '/ca/crm/reports',
+    matchPaths: ['/ca/crm/targets', '/ca/crm/performance'],
+  },
 ];
 
 const fieldSalesNavItems = [
   { label: 'Visit Dashboard', icon: <Assessment fontSize="small" />, path: '/ca/field-sales/dashboard' },
+  { label: 'Live Operations Map', icon: <Map fontSize="small" />, path: '/ca/field-sales/map-view' },
   { label: 'Visit Management', icon: <LocationOn fontSize="small" />, path: '/ca/field-sales/visits' },
   { label: 'Route Master', icon: <AltRoute fontSize="small" />, path: '/ca/field-sales/routes' },
   { label: 'Visit Customers', icon: <Storefront fontSize="small" />, path: '/ca/field-sales/customers' },
-  { label: 'Beat Plans', icon: <Map fontSize="small" />, path: '/ca/field-sales/beat-plans' },
+  { label: 'Beat Plans', icon: <AltRoute fontSize="small" />, path: '/ca/field-sales/beat-plans' },
 ];
 
 const employeeNavItems = [
@@ -143,11 +155,13 @@ const ROUTE_LABELS = {
   '/ca/crm/follow-ups': 'Follow Up',
   '/ca/crm/scoring': 'Lead scoring',
   '/ca/crm/invoices': 'Tax & Proforma Invoice',
+  '/ca/crm/deal-invoices': 'CRM Deal Invoices',
   '/ca/crm/aging': 'Lead Aging & Updates',
   '/ca/crm/targets': 'Target Setting',
   '/ca/crm/performance': 'Performance Tracking',
   '/ca/crm/reports': 'CRM Reports',
   '/ca/field-sales/dashboard': 'Visit Dashboard',
+  '/ca/field-sales/map-view': 'Live Operations Map',
   '/ca/field-sales/visits': 'Visit Management',
   '/ca/field-sales/routes': 'Route Master',
   '/ca/field-sales/customers': 'Visit Customers',
@@ -224,6 +238,7 @@ export default function CompanyAdminLayout() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('ca_sidebar_collapsed') === 'true');
   const [anchorEl, setAnchorEl] = useState(null);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [navFilter, setNavFilter] = useState('');
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -321,7 +336,10 @@ export default function CompanyAdminLayout() {
     navigate('/ca/login');
   };
 
-  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
+  const isActive = (path, matchPaths = []) =>
+    location.pathname === path ||
+    location.pathname.startsWith(path + '/') ||
+    matchPaths.some(mp => location.pathname === mp || location.pathname.startsWith(mp + '/'));
 
   const hasAccess = (path) => {
     if (!user) return false;
@@ -380,7 +398,7 @@ export default function CompanyAdminLayout() {
   }, [user, location.pathname, navigate]);
 
   const navItemStyle = (active) => ({
-    borderRadius: 2, mx: 1, mb: 0.5, minHeight: 40,
+    borderRadius: 1, mx: 1, mb: 0.35, minHeight: 34,
     position: 'relative',
     overflow: 'hidden',
     color: active ? themeColor : 'text.secondary',
@@ -406,17 +424,24 @@ export default function CompanyAdminLayout() {
   });
 
   const renderNavSection = (title, items, key, sectionIcon) => {
-    const accessibleItems = items.filter(item => hasAccess(item.path));
+    let accessibleItems = items.filter(item => hasAccess(item.path));
+    if (navFilter.trim()) {
+      const q = navFilter.trim().toLowerCase();
+      accessibleItems = accessibleItems.filter(item =>
+        item.label.toLowerCase().includes(q) ||
+        (title && title.toLowerCase().includes(q))
+      );
+    }
     if (accessibleItems.length === 0) return null;
 
-    const isOpen = openSections[key] !== false;
+    const isOpen = Boolean(navFilter.trim()) || (openSections[key] !== false);
 
     if (collapsed) {
       return (
         <Box key={key || title} sx={{ mb: 0.5 }}>
           {title && <Divider sx={{ my: 0.75, mx: 1.5 }} />}
           {accessibleItems.map((item) => {
-            const active = isActive(item.path);
+            const active = isActive(item.path, item.matchPaths);
             return (
               <Tooltip key={item.path} title={item.label} placement="right" arrow>
                 <ListItem disablePadding>
@@ -455,7 +480,7 @@ export default function CompanyAdminLayout() {
               px: 2,
               py: 0.8,
               cursor: 'pointer',
-              borderRadius: 2,
+              borderRadius: 1,
               mx: 1,
               mb: 0.3,
               transition: 'all 0.15s ease',
@@ -490,7 +515,7 @@ export default function CompanyAdminLayout() {
 
         <Collapse in={!title || isOpen} timeout="auto" unmountOnExit={false}>
           {accessibleItems.map((item) => {
-            const active = isActive(item.path);
+            const active = isActive(item.path, item.matchPaths);
             return (
               <ListItem key={item.path} disablePadding>
                 <ListItemButton
@@ -513,12 +538,12 @@ export default function CompanyAdminLayout() {
                   {item.badge && (
                     <Box sx={{
                       bgcolor: 'error.main', color: 'white', px: 1, py: 0.25,
-                      borderRadius: 10, fontSize: '0.7rem', fontWeight: 700, mr: active ? 1 : 0
+                      borderRadius: '4px', fontSize: '0.7rem', fontWeight: 700, mr: active ? 1 : 0
                     }}>
                       {item.badge}
                     </Box>
                   )}
-                  {active && <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: themeColor, flexShrink: 0 }} />}
+                  {active && <Box sx={{ width: 5, height: 5, borderRadius: '1px', bgcolor: themeColor, flexShrink: 0 }} />}
                 </ListItemButton>
               </ListItem>
             );
@@ -531,12 +556,12 @@ export default function CompanyAdminLayout() {
   const DrawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Box sx={{
-        px: collapsed ? 1 : 2.5, py: 2, display: 'flex', alignItems: 'center',
+        px: collapsed ? 1 : 2.5, py: 1.5, display: 'flex', alignItems: 'center',
         gap: collapsed ? 0 : 1.5, justifyContent: collapsed ? 'center' : 'flex-start',
-        minHeight: 64, flexShrink: 0,
+        minHeight: 52, flexShrink: 0,
       }}>
         <Box sx={{
-          width: 36, height: 36, borderRadius: '10px', flexShrink: 0,
+          width: 36, height: 36, borderRadius: '6px', flexShrink: 0,
           background: `linear-gradient(135deg, ${themeColor}, ${alpha(themeColor, 0.8)})`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           boxShadow: `0 4px 12px ${alpha(themeColor, 0.25)}`,
@@ -561,6 +586,50 @@ export default function CompanyAdminLayout() {
       </Box>
 
       <Divider />
+
+      {/* Side Nav Bar Search Filter */}
+      {!collapsed ? (
+        <Box sx={{ px: 1.5, py: 1, borderBottom: `1px solid ${theme.palette.divider}` }}>
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="Search navigation..."
+            value={navFilter}
+            onChange={(e) => setNavFilter(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search sx={{ fontSize: 17, color: 'text.secondary' }} />
+                </InputAdornment>
+              ),
+              endAdornment: navFilter ? (
+                <InputAdornment position="end">
+                  <IconButton size="small" onClick={() => setNavFilter('')} sx={{ p: 0.25 }}>
+                    <Close sx={{ fontSize: 13 }} />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
+              sx: {
+                fontSize: '0.78rem',
+                height: 32,
+                borderRadius: 1,
+                bgcolor: isLight ? alpha(theme.palette.text.primary, 0.03) : alpha('#fff', 0.04),
+                '& fieldset': { borderColor: alpha(theme.palette.divider, 0.8) },
+                '&:hover fieldset': { borderColor: themeColor },
+                '&.Mui-focused fieldset': { borderColor: themeColor, borderWidth: '1px' }
+              }
+            }}
+          />
+        </Box>
+      ) : (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 0.8, borderBottom: `1px solid ${theme.palette.divider}` }}>
+          <Tooltip title="Search sidebar (click to expand)" placement="right">
+            <IconButton size="small" onClick={() => setCollapsed(false)} sx={{ color: 'text.secondary' }}>
+              <Search sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Tooltip>
+        </Box>
+      )}
 
       <List sx={{ flex: 1, pt: 1, px: 0, overflowY: 'auto', overflowX: 'hidden' }}>
         {isVisitOnly ? (
@@ -599,6 +668,24 @@ export default function CompanyAdminLayout() {
 
             {/* Website Section */}
             {modulesConfig?.staticWebsiteEnabled && hasAccess('/ca/website') && renderNavSection('Website', websiteNavItems, 'website', <Web sx={{ fontSize: 16 }} />)}
+
+            {/* No matches fallback */}
+            {navFilter.trim() && (
+              <Box sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
+                <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 600 }}>
+                  Can't find in menu?
+                </Typography>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  startIcon={<Search fontSize="small" />}
+                  onClick={() => setGlobalSearchOpen(true)}
+                  sx={{ fontSize: '0.72rem', textTransform: 'none', py: 0.3 }}
+                >
+                  Global Search (Ctrl+K)
+                </Button>
+              </Box>
+            )}
           </>
         )}
       </List>
@@ -608,7 +695,7 @@ export default function CompanyAdminLayout() {
       <Box sx={{ p: collapsed ? 1 : 1.5, flexShrink: 0 }}>
         {!collapsed && (
           <Box sx={{
-            display: 'flex', alignItems: 'center', gap: 1.5, p: 1, borderRadius: 2,
+            display: 'flex', alignItems: 'center', gap: 1.5, p: 1, borderRadius: 1,
             '&:hover': { bgcolor: alpha(themeColor, 0.04) }, cursor: 'pointer', mb: 1,
           }}>
             <Avatar sx={{ width: 34, height: 34, bgcolor: themeColor, fontSize: '0.875rem', fontWeight: 700 }}>
@@ -635,7 +722,7 @@ export default function CompanyAdminLayout() {
         {!isMobile && (
           <Tooltip title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} placement="right">
             <ListItemButton onClick={handleCollapse} sx={{
-              borderRadius: 2, justifyContent: 'center', py: 0.75, color: 'text.secondary',
+              borderRadius: 1, justifyContent: 'center', py: 0.75, color: 'text.secondary',
               '&:hover': { bgcolor: alpha(themeColor, 0.05), color: themeColor },
             }}>
               {collapsed ? <ChevronRight fontSize="small" /> : (
@@ -668,7 +755,7 @@ export default function CompanyAdminLayout() {
 
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
         <AppBar position="sticky" elevation={0} sx={{ bgcolor: 'background.paper', borderBottom: `1px solid ${theme.palette.divider}` }}>
-          <Toolbar sx={{ minHeight: 64, gap: 1 }}>
+          <Toolbar sx={{ minHeight: 52, gap: 1 }}>
             <IconButton edge="start" sx={{ display: { md: 'none' } }} onClick={() => setMobileOpen(true)}>
               <MenuIcon />
             </IconButton>
@@ -707,7 +794,7 @@ export default function CompanyAdminLayout() {
                 onClick={() => window.open('http://localhost:5176', '_blank')}
                 sx={{
                   display: { xs: 'none', sm: 'inline-flex' },
-                  borderRadius: 2,
+                  borderRadius: 1,
                   textTransform: 'none',
                   fontWeight: 700,
                   fontSize: '0.8rem',
@@ -723,8 +810,67 @@ export default function CompanyAdminLayout() {
               </Button>
             </Tooltip>
 
-            <Tooltip title="Global Search (Ctrl+K)">
-              <IconButton size="small" onClick={() => setGlobalSearchOpen(true)} sx={{ color: 'text.secondary', mr: 0.5 }}>
+            {/* Quick Search Bar in Top Nav Bar */}
+            <Box
+              onClick={() => setGlobalSearchOpen(true)}
+              sx={{
+                display: { xs: 'none', sm: 'flex' },
+                alignItems: 'center',
+                gap: 0.75,
+                px: 1.25,
+                py: 0.4,
+                borderRadius: 1,
+                bgcolor: isLight ? alpha(theme.palette.text.primary, 0.035) : alpha('#fff', 0.06),
+                border: `1px solid ${theme.palette.divider}`,
+                cursor: 'pointer',
+                color: 'text.secondary',
+                width: { sm: 130, md: 160 },
+                mr: 1,
+                transition: 'all 0.15s ease',
+                '&:hover': {
+                  bgcolor: isLight ? alpha(theme.palette.text.primary, 0.07) : alpha('#fff', 0.1),
+                  borderColor: themeColor,
+                  color: 'text.primary',
+                }
+              }}
+            >
+              <Search sx={{ fontSize: 16, color: 'text.secondary', flexShrink: 0 }} />
+              <Typography
+                variant="body2"
+                noWrap
+                sx={{
+                  fontSize: '0.74rem',
+                  fontWeight: 500,
+                  flex: 1,
+                  color: 'text.secondary',
+                  userSelect: 'none',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                Search...
+              </Typography>
+              <Box sx={{
+                px: 0.6,
+                py: 0.1,
+                borderRadius: '4px',
+                fontSize: '0.62rem',
+                fontWeight: 700,
+                bgcolor: isLight ? '#f1f5f9' : '#1e293b',
+                border: `1px solid ${theme.palette.divider}`,
+                color: 'text.secondary',
+                flexShrink: 0
+              }}>
+                Ctrl+K
+              </Box>
+            </Box>
+
+            {/* Mobile Search Icon Button */}
+            <Tooltip title="Search (Ctrl+K)">
+              <IconButton
+                size="small"
+                onClick={() => setGlobalSearchOpen(true)}
+                sx={{ display: { xs: 'flex', sm: 'none' }, color: 'text.secondary', mr: 0.5 }}
+              >
                 <Search fontSize="small" />
               </IconButton>
             </Tooltip>
@@ -751,7 +897,7 @@ export default function CompanyAdminLayout() {
             <Tooltip title="Account">
               <Box onClick={(e) => setAnchorEl(e.currentTarget)} sx={{
                 display: 'flex', alignItems: 'center', gap: 1, ml: 0.5, cursor: 'pointer',
-                p: '4px 10px 4px 4px', borderRadius: 2,
+                p: '4px 10px 4px 4px', borderRadius: 1,
                 border: `1px solid ${isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)'}`,
                 '&:hover': { bgcolor: alpha(themeColor, 0.05) }, transition: 'background 0.15s',
               }}>
@@ -769,7 +915,7 @@ export default function CompanyAdminLayout() {
               anchorEl={anchorEl} open={!!anchorEl} onClose={() => setAnchorEl(null)}
               transformOrigin={{ horizontal: 'right', vertical: 'top' }}
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-              PaperProps={{ sx: { mt: 1, minWidth: 180, borderRadius: 2, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' } }}
+              PaperProps={{ sx: { mt: 1, minWidth: 180, borderRadius: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' } }}
             >
               <Box sx={{ px: 2, py: 1.5, borderBottom: `1px solid ${theme.palette.divider}` }}>
                 <Typography variant="body2" sx={{ fontWeight: 700 }}>{user?.fullName}</Typography>

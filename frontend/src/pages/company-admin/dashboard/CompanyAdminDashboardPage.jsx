@@ -163,7 +163,7 @@ export default function CompanyAdminDashboardPage() {
 
   const totalPeriodLeads = periodLeads.length;
   const convertedPeriodLeads = useMemo(() => {
-    return periodLeads.filter(l => l.status === 'Converted').length;
+    return periodLeads.filter(l => l.status === 'Convert to Deal' || l.status === 'Converted').length;
   }, [periodLeads]);
 
   const conversionRate = totalPeriodLeads > 0
@@ -275,8 +275,8 @@ export default function CompanyAdminDashboardPage() {
         name: lead.leadName || 'Key Account Follow-up',
         subtitle: lead.companyName || 'Sales Lead',
         status: lead.status || 'Active',
-        statusColor: lead.status === 'Converted' ? successColor : (lead.status === 'Lost' ? '#ef4444' : warningColor),
-        progress: lead.status === 'Converted' ? 100 : (lead.status === 'Negotiation' ? 75 : 45),
+        statusColor: (lead.status === 'Convert to Deal' || lead.status === 'Converted') ? successColor : (lead.status === 'Lost' ? '#ef4444' : warningColor),
+        progress: (lead.status === 'Convert to Deal' || lead.status === 'Converted') ? 100 : (lead.status === 'Negotiation' ? 75 : 45),
         progressColor: primaryColor,
         assigned: lead.assignedEmployeeName || 'Assigned',
       }));
@@ -483,7 +483,7 @@ export default function CompanyAdminDashboardPage() {
                 <Stack spacing={1}>
                   {distributionData.map((d, i) => (
                     <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: d.color, flexShrink: 0 }} />
+                      <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: d.color, flexShrink: 0 }} />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography variant="caption" noWrap sx={{ fontWeight: 600, fontSize: '0.72rem', color: '#475569', display: 'block' }}>
                           {d.name}
@@ -576,25 +576,25 @@ export default function CompanyAdminDashboardPage() {
                 label="CRM Leads"
                 size="small"
                 onClick={() => navigate('/ca/crm/leads')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
               />
               <Chip
                 label="Field Sales"
                 size="small"
                 onClick={() => navigate('/ca/field-sales/dashboard')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha('#ec4899', 0.08), color: '#ec4899' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha('#ec4899', 0.08), color: '#ec4899' }}
               />
               <Chip
                 label="Orders"
                 size="small"
                 onClick={() => navigate('/ca/commerce/order-dashboard')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
               />
               <Chip
                 label="Employees"
                 size="small"
                 onClick={() => navigate('/ca/employees')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
               />
             </Stack>
           </DashboardCard>

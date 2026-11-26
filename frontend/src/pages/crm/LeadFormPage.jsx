@@ -50,7 +50,7 @@ const SOURCES = [
 
 const STATUSES = [
   'New', 'Contacted', 'Interested', 'Follow-Up',
-  'Quotation Sent', 'Converted', 'Won', 'Closed', 'Lost'
+  'Quotation Sent', 'Convert to Deal', 'Won', 'Closed', 'Lost'
 ];
 
 const PRIORITIES = [
@@ -358,7 +358,7 @@ export default function LeadFormPage() {
       {/* ── CARD 1: PRIMARY CONTACT & COMPANY DETAILS (FULL WIDTH) ────── */}
       <Card sx={cardStyle}>
         <Box sx={sectionHeaderSx}>
-          <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main', display: 'flex' }}>
+          <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main', display: 'flex' }}>
             <Person />
           </Box>
           <Box>
@@ -463,7 +463,7 @@ export default function LeadFormPage() {
       {/* ── CARD 2: CLASSIFICATION, ASSIGNMENT & COMMERCIALS (FULL WIDTH) ── */}
       <Card sx={cardStyle}>
         <Box sx={sectionHeaderSx}>
-          <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.secondary?.main || '#0ea5e9', 0.1), color: theme.palette.secondary?.main || '#0ea5e9', display: 'flex' }}>
+          <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.secondary?.main || '#0ea5e9', 0.1), color: theme.palette.secondary?.main || '#0ea5e9', display: 'flex' }}>
             <Business />
           </Box>
           <Box>
@@ -571,7 +571,7 @@ export default function LeadFormPage() {
       {/* ── CARD 3: REQUIREMENTS & PRODUCT INTEREST (FULL WIDTH) ────── */}
       <Card sx={cardStyle}>
         <Box sx={sectionHeaderSx}>
-          <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.info.main, 0.1), color: 'info.main', display: 'flex' }}>
+          <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.info.main, 0.1), color: 'info.main', display: 'flex' }}>
             <Description />
           </Box>
           <Box>
@@ -676,7 +676,7 @@ export default function LeadFormPage() {
       {/* ── CARD 4: ADDRESS & GEOGRAPHICAL LOCATION (FULL WIDTH) ────── */}
       <Card sx={cardStyle}>
         <Box sx={sectionHeaderSx}>
-          <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.success.main, 0.1), color: 'success.main', display: 'flex' }}>
+          <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.success.main, 0.1), color: 'success.main', display: 'flex' }}>
             <LocationOn />
           </Box>
           <Box>
@@ -757,7 +757,7 @@ export default function LeadFormPage() {
         <Card sx={{ ...cardStyle, border: `1px solid ${alpha(theme.palette.warning.main, 0.4)}`, bgcolor: alpha(theme.palette.warning.main, 0.015) }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.warning.main, 0.15), color: 'warning.main', display: 'flex' }}>
+              <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.warning.main, 0.15), color: 'warning.main', display: 'flex' }}>
                 <Event />
               </Box>
               <Box>

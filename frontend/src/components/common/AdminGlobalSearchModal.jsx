@@ -8,23 +8,67 @@ import {
 import {
   Search, Close, Web, Store, People, Business, Inventory2,
   Receipt, Settings, Palette, ViewCarousel, Description,
-  LocalShipping, ArrowForward, KeyboardReturn
+  LocalShipping, ArrowForward, KeyboardReturn, Contacts,
+  ViewKanban, Speed, TrackChanges, TrendingUp, History,
+  PhoneCallback, Assessment, AltRoute, Map, LocationOn,
+  Storefront, PointOfSale, Calculate, AccountBalance
 } from '@mui/icons-material';
 import api from '../../services/api';
 
 const ADMIN_NAVIGATION_SHORTCUTS = [
+  // CRM Modules
+  { label: 'Deals Pipeline & Opportunities', path: '/ca/crm/deals/kanban', category: 'CRM', icon: ViewKanban, keywords: 'deals pipeline opportunities stages win won lost kanban' },
+  { label: 'Quotations & CPQ Proposals', path: '/ca/crm/quotes', category: 'CRM', icon: Receipt, keywords: 'quotes quotations cpq commercial proposal pricing estimates print pdf rev' },
+  { label: 'Lead Management', path: '/ca/crm/leads', category: 'CRM', icon: Contacts, keywords: 'leads prospects inquiries contacts convert company customer capital rajiv' },
+  { label: 'Follow-Up Interactions', path: '/ca/crm/follow-ups', category: 'CRM', icon: PhoneCallback, keywords: 'followups calls meetings reminders upcoming scheduled client' },
+  { label: 'Lead Scoring & Priority', path: '/ca/crm/scoring', category: 'CRM', icon: Speed, keywords: 'lead scoring qualification hot warm cold priority grade' },
+  { label: 'Lead Aging & Updates', path: '/ca/crm/aging', category: 'CRM', icon: History, keywords: 'lead aging timeline updates stale overdue' },
+  { label: 'Sales Target Setting', path: '/ca/crm/targets', category: 'CRM', icon: TrackChanges, keywords: 'targets sales quotas kpi rep goals monthly revenue' },
+  { label: 'Sales Performance Tracking', path: '/ca/crm/performance', category: 'CRM', icon: TrendingUp, keywords: 'performance leaderboard velocity sales representative' },
+  { label: 'CRM Reports & Funnel', path: '/ca/crm/reports', category: 'CRM', icon: Assessment, keywords: 'crm reports conversion win rate funnel analytics' },
+
+  // Field Sales Modules
+  { label: 'Field Visit Dashboard', path: '/ca/field-sales/dashboard', category: 'Field Sales', icon: Assessment, keywords: 'field sales visit dashboard metrics store reps' },
+  { label: 'Live Operations Map', path: '/ca/field-sales/map-view', category: 'Field Sales', icon: Map, keywords: 'map live tracking gps telemetry locations field' },
+  { label: 'Visit Management', path: '/ca/field-sales/visits', category: 'Field Sales', icon: LocationOn, keywords: 'visits checkin checkout store customer visit logs' },
+  { label: 'Route Master', path: '/ca/field-sales/routes', category: 'Field Sales', icon: AltRoute, keywords: 'routes paths territory beat geo travel' },
+  { label: 'Beat Plans', path: '/ca/field-sales/beat-plans', category: 'Field Sales', icon: AltRoute, keywords: 'beat plans weekly schedule planner itinerary' },
+  { label: 'Visit Customers & Outlets', path: '/ca/field-sales/customers', category: 'Field Sales', icon: Storefront, keywords: 'visit customers outlets retailers stores shops outlets' },
+
+  // Commerce & Network
+  { label: 'Orders & Fulfillment', path: '/ca/commerce/orders', category: 'Commerce', icon: Receipt, keywords: 'sales orders dispatches shipments pending confirmed' },
+  { label: 'Dispatches & Logistics', path: '/ca/commerce/dispatch', category: 'Commerce', icon: LocalShipping, keywords: 'dispatches shipments courier tracking shiprocket vamaship' },
+  { label: 'Returns & RMA', path: '/ca/commerce/returns', category: 'Commerce', icon: Receipt, keywords: 'returns rma replacement refund credit' },
+  { label: 'Customers Management', path: '/ca/commerce/customers', category: 'Commerce', icon: People, keywords: 'b2c users clients retail accounts' },
+  { label: 'Dealers & B2B Network', path: '/ca/commerce/dealers', category: 'Commerce', icon: Business, keywords: 'dealers credit limits pricing wholesale distributors' },
+  { label: 'Order Analytics Dashboard', path: '/ca/commerce/order-dashboard', category: 'Commerce', icon: Assessment, keywords: 'order dashboard fulfillment revenue' },
+
+  // Billing & Accounting
+  { label: 'Retail POS Counter', path: '/ca/billing/pos', category: 'Billing', icon: PointOfSale, keywords: 'pos retail cash counter barcode scanner checkout' },
+  { label: 'Sales & Tax Invoices', path: '/ca/billing/sales', category: 'Billing', icon: Receipt, keywords: 'invoices tax gst pos accounting sales billing' },
+  { label: 'Purchases & Vendor Bills', path: '/ca/billing/purchases', category: 'Billing', icon: Calculate, keywords: 'purchases bills vendor invoice expense' },
+  { label: 'Parties (Customers & Vendors)', path: '/ca/billing/parties', category: 'Billing', icon: Contacts, keywords: 'parties suppliers vendors ledger accounts' },
+  { label: 'Accounting & Vouchers', path: '/ca/billing/accounting', category: 'Billing', icon: AccountBalance, keywords: 'accounting vouchers journals ledger balance sheet' },
+  { label: 'GST Tax Reports', path: '/ca/billing/gst', category: 'Billing', icon: Assessment, keywords: 'gst gstr1 gstr3b tax filing summary' },
+
+  // Catalog & Inventory
+  { label: 'Products & Catalog', path: '/ca/catalog/products', category: 'Catalog', icon: Inventory2, keywords: 'items sku pricing stock parts catalog printer' },
+  { label: 'Product Hierarchy Nodes', path: '/ca/catalog/nodes', category: 'Catalog', icon: Inventory2, keywords: 'categories taxonomy nodes brands families' },
+  { label: 'Warehouse & Inventory', path: '/ca/inventory/warehouses', category: 'Inventory', icon: LocalShipping, keywords: 'stock transfer opening adjustments godowns' },
+  { label: 'Stock Movement Ledger', path: '/ca/inventory/ledger', category: 'Inventory', icon: History, keywords: 'stock ledger transactions in out audit' },
+
+  // Organization & Settings
+  { label: 'Employees & Staff', path: '/ca/employees', category: 'Organization', icon: People, keywords: 'staff permissions access hr reps employees' },
+  { label: 'Roles & Permissions', path: '/ca/roles', category: 'Organization', icon: People, keywords: 'security roles permissions access control' },
+  { label: 'Company Settings', path: '/ca/settings', category: 'Settings', icon: Settings, keywords: 'configurations profile company gstin logo' },
+  { label: 'State Master', path: '/ca/crm/states', category: 'Settings', icon: LocationOn, keywords: 'states territory regions state master' },
+  { label: 'City Master', path: '/ca/crm/cities', category: 'Settings', icon: LocationOn, keywords: 'cities territory district city master' },
+
+  // CMS & Website
   { label: 'Website Settings & Branding', path: '/ca/website', category: 'CMS & Storefront', icon: Palette, keywords: 'branding logo color domain theme' },
   { label: 'Homepage Sections & Hero Banners', path: '/ca/website/homepage', category: 'CMS & Storefront', icon: ViewCarousel, keywords: 'banner slider promo blocks products' },
   { label: 'Banner Manager', path: '/ca/website/banners', category: 'CMS & Storefront', icon: ViewCarousel, keywords: 'hero slides promotional images' },
   { label: 'Website Pages Manager', path: '/ca/website/pages', category: 'CMS & Storefront', icon: Description, keywords: 'about contact terms privacy pages' },
-  { label: 'Orders & Fulfillment', path: '/ca/commerce/orders', category: 'Commerce', icon: Receipt, keywords: 'sales orders dispatches shipments' },
-  { label: 'Customers Management', path: '/ca/commerce/customers', category: 'Commerce', icon: People, keywords: 'b2c users clients retail' },
-  { label: 'Dealers & B2B Network', path: '/ca/commerce/dealers', category: 'Commerce', icon: Business, keywords: 'dealers credit limits pricing wholesale' },
-  { label: 'Products & Catalog', path: '/ca/catalog/products', category: 'Catalog', icon: Inventory2, keywords: 'items sku pricing stock parts' },
-  { label: 'Warehouse & Inventory', path: '/ca/inventory/warehouses', category: 'Inventory', icon: LocalShipping, keywords: 'stock transfer opening adjustments' },
-  { label: 'Billing & POS Counters', path: '/ca/billing/sales', category: 'Billing', icon: Receipt, keywords: 'invoices tax gst pos accounting' },
-  { label: 'Employees & Roles', path: '/ca/employees', category: 'Organization', icon: People, keywords: 'staff permissions access hr' },
-  { label: 'Company Settings', path: '/ca/settings', category: 'Settings', icon: Settings, keywords: 'configurations profile company' }
 ];
 
 export default function AdminGlobalSearchModal({ open, onClose }) {
@@ -120,7 +164,7 @@ export default function AdminGlobalSearchModal({ open, onClose }) {
       fullWidth
       PaperProps={{
         sx: {
-          borderRadius: 3,
+          borderRadius: 1,
           overflow: 'hidden',
           boxShadow: '0 24px 60px -12px rgba(15, 23, 42, 0.35)',
           border: `1px solid ${theme.palette.divider}`,
@@ -179,7 +223,7 @@ export default function AdminGlobalSearchModal({ open, onClose }) {
                     onClick={() => handleSelect({ type: 'NAV', ...item })}
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     sx={{
-                      borderRadius: 2,
+                      borderRadius: 1,
                       py: 1,
                       px: 1.5,
                       bgcolor: isSelected ? alpha(theme.palette.primary.main, 0.1) : 'transparent',
@@ -228,7 +272,7 @@ export default function AdminGlobalSearchModal({ open, onClose }) {
                     onClick={() => handleSelect({ type: 'PROD', ...prod })}
                     onMouseEnter={() => setHighlightedIndex(actualIndex)}
                     sx={{
-                      borderRadius: 2,
+                      borderRadius: 1,
                       py: 1,
                       px: 1.5,
                       bgcolor: isSelected ? alpha(theme.palette.primary.main, 0.1) : 'transparent',

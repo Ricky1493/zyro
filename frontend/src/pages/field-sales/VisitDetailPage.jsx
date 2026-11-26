@@ -202,7 +202,7 @@ export default function VisitDetailPage() {
         return (
           <Box>
             {/* Upload Control */}
-            <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, mb: 3 }}>
+            <Paper variant="outlined" sx={{ p: 3, borderRadius: 1, mb: 3 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
                 <PhotoCamera sx={{ verticalAlign: 'middle', mr: 1, color: '#6366f1' }} />
                 Upload Visit Photo
@@ -211,7 +211,7 @@ export default function VisitDetailPage() {
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <FormControl fullWidth size="small" sx={{ minWidth: 160 }}>
                     <InputLabel id="photo-type-label">Photo Type</InputLabel>
-                    <Select labelId="photo-type-label" value={photoType} onChange={e => setPhotoType(e.target.value)} label="Photo Type" sx={{ borderRadius: 2 }}>
+                    <Select labelId="photo-type-label" value={photoType} onChange={e => setPhotoType(e.target.value)} label="Photo Type" sx={{ borderRadius: 1 }}>
                       {['Store Photo', 'Product Display', 'Delivery Photo', 'Meeting Photo', 'Other'].map(t => (
                         <MenuItem key={t} value={t}>{t}</MenuItem>
                       ))}
@@ -226,7 +226,7 @@ export default function VisitDetailPage() {
                   <Button
                     fullWidth variant="outlined" startIcon={<CloudUpload />}
                     onClick={() => fileInputRef.current?.click()}
-                    sx={{ borderRadius: 2, borderStyle: 'dashed', borderWidth: 2, py: 1.5,
+                    sx={{ borderRadius: 1, borderStyle: 'dashed', borderWidth: 2, py: 1.5,
                       bgcolor: photoPreview ? alpha('#6366f1', 0.04) : 'transparent' }}
                   >
                     {photoFile ? photoFile.name : 'Choose Photo (max 5MB)'}
@@ -237,7 +237,7 @@ export default function VisitDetailPage() {
                     fullWidth variant="contained" onClick={handleUploadPhoto}
                     disabled={!photoFile || photoUploading}
                     startIcon={photoUploading ? <CircularProgress size={16} /> : <CloudUpload />}
-                    sx={{ borderRadius: 2, py: 1.5 }}
+                    sx={{ borderRadius: 1, py: 1.5 }}
                   >
                     {photoUploading ? 'Uploading...' : 'Upload'}
                   </Button>
@@ -266,7 +266,7 @@ export default function VisitDetailPage() {
               <Grid container spacing={2}>
                 {currentVisit.photos.map((photo, idx) => (
                   <Grid size={{ xs: 12, sm: 6, md: 4 }} key={idx}>
-                    <Card sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+                    <Card sx={{ borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
                       <CardMedia
                         component="img"
                         height={160}
@@ -284,7 +284,7 @@ export default function VisitDetailPage() {
                 ))}
               </Grid>
             ) : (
-              <Box sx={{ textAlign: 'center', py: 4, border: '2px dashed', borderColor: 'divider', borderRadius: 3 }}>
+              <Box sx={{ textAlign: 'center', py: 4, border: '2px dashed', borderColor: 'divider', borderRadius: 1 }}>
                 <PhotoCamera sx={{ fontSize: 40, color: 'text.disabled', mb: 1 }} />
                 <Typography variant="body2" color="text.secondary">No photos uploaded yet. Use the upload control above to add photos.</Typography>
               </Box>
@@ -342,7 +342,7 @@ export default function VisitDetailPage() {
         </Box>
       </Box>
 
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden' }}>
         <Tabs value={tabIndex} onChange={(e, v) => setTabIndex(v)} sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'rgba(0,0,0,0.02)' }}>
           <Tab label="General Info" />
           <Tab label="Check-In/Out" />

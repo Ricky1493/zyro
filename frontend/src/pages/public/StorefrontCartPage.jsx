@@ -25,7 +25,7 @@ function CartItemImage({ src, alt, size = 110 }) {
           height: size,
           minWidth: size,
           bgcolor: '#f8fafc',
-          borderRadius: 2,
+          borderRadius: 1,
           border: '1px dashed #cbd5e1',
           display: 'flex',
           flexDirection: 'column',
@@ -57,7 +57,7 @@ function CartItemImage({ src, alt, size = 110 }) {
         objectFit: 'contain',
         bgcolor: '#f8fafc',
         p: 1,
-        borderRadius: 2,
+        borderRadius: 1,
         border: '1px solid #e2e8f0',
         transition: 'transform 0.15s ease',
         '&:hover': { transform: 'scale(1.03)' }
@@ -78,7 +78,7 @@ export default function StorefrontCartPage() {
     return (
       <Box sx={{ bgcolor: '#eaeded', minHeight: '80vh', py: 8 }}>
         <Container maxWidth="md">
-          <Paper elevation={0} sx={{ p: 6, textAlign: 'center', borderRadius: 2, bgcolor: '#ffffff', border: '1px solid #e2e8f0' }}>
+          <Paper elevation={0} sx={{ p: 6, textAlign: 'center', borderRadius: 1, bgcolor: '#ffffff', border: '1px solid #e2e8f0' }}>
             <ShoppingCartOutlined sx={{ fontSize: 72, color: '#94a3b8', mb: 2 }} />
             <Typography variant="h5" fontWeight={800} color="#0f172a" gutterBottom>
               Your Gabriel Cart is empty
@@ -123,7 +123,7 @@ export default function StorefrontCartPage() {
         }}>
           
           {/* ── Left Cart Items List ── */}
-          <Paper elevation={0} sx={{ p: { xs: 2.5, md: 3.5 }, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+          <Paper elevation={0} sx={{ p: { xs: 2.5, md: 3.5 }, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px solid #e2e8f0', pb: 2, mb: 2 }}>
               <Box>
                 <Typography variant="h5" fontWeight={800} color="#0f172a">
@@ -200,7 +200,7 @@ export default function StorefrontCartPage() {
 
                       {/* Quantity Selector & Action Links */}
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #cbd5e1', borderRadius: 2, bgcolor: '#f8fafc' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #cbd5e1', borderRadius: 1, bgcolor: '#f8fafc' }}>
                           <IconButton size="small" onClick={() => updateQuantity(item.id, item.quantity - 1)} sx={{ p: 0.6 }}>
                             <Remove fontSize="small" />
                           </IconButton>
@@ -240,7 +240,7 @@ export default function StorefrontCartPage() {
           </Paper>
 
           {/* ── Right Checkout Summary Card ── */}
-          <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0', position: { lg: 'sticky' }, top: 20 }}>
+          <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0', position: { lg: 'sticky' }, top: 20 }}>
             
             {/* Free Delivery Bar */}
             <Box sx={{ mb: 2.5 }}>

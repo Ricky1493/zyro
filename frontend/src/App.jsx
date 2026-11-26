@@ -24,7 +24,7 @@ class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 3, bgcolor: '#f8fafc' }}>
-          <Paper sx={{ p: 4, maxWidth: 480, textAlign: 'center', borderRadius: 3, boxShadow: '0 12px 32px rgba(0,0,0,0.08)' }}>
+          <Paper sx={{ p: 4, maxWidth: 480, textAlign: 'center', borderRadius: 1, boxShadow: '0 12px 32px rgba(0,0,0,0.08)' }}>
             <Typography variant="h5" sx={{ fontWeight: 700, mb: 1, color: '#1e293b' }}>
               Something went wrong
             </Typography>
@@ -32,7 +32,7 @@ class ErrorBoundary extends Component {
               An unexpected error occurred while loading this page.
             </Typography>
             {this.state.error && (
-              <Box sx={{ p: 2, mb: 3, bgcolor: '#fee2e2', borderRadius: 2, textAlign: 'left', overflow: 'auto', maxHeight: 200 }}>
+              <Box sx={{ p: 2, mb: 3, bgcolor: '#fee2e2', borderRadius: 1, textAlign: 'left', overflow: 'auto', maxHeight: 200 }}>
                 <Typography variant="caption" sx={{ fontFamily: 'monospace', color: '#991b1b', fontWeight: 700, display: 'block' }}>
                   {this.state.error.toString()}
                 </Typography>

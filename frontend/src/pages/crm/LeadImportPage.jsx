@@ -22,7 +22,7 @@ const VALID_SOURCES = [
 ];
 const VALID_STATUSES = [
   'New', 'Contacted', 'Interested', 'Follow-Up',
-  'Quotation Sent', 'Converted', 'Lost', 'Closed'
+  'Quotation Sent', 'Convert to Deal', 'Lost', 'Closed'
 ];
 const VALID_PRIORITIES = ['High', 'Medium', 'Low'];
 
@@ -60,7 +60,7 @@ function KpiCard({ label, value, color }) {
   const theme = useTheme();
   return (
     <Card sx={{
-      p: 2.5, borderRadius: 3, flex: 1,
+      p: 2.5, borderRadius: 1, flex: 1,
       border: `1px solid ${alpha(color, 0.3)}`,
       background: alpha(color, 0.05), boxShadow: 'none'
     }}>

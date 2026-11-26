@@ -14,6 +14,7 @@ import {
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
+import CrmSubNav, { LEAD_SUB_NAV_ITEMS } from '../../components/crm/CrmSubNav';
 import { crmService } from '../../services/crmServices';
 
 export default function LeadAgingPage() {
@@ -134,9 +135,11 @@ export default function LeadAgingPage() {
         }
       />
 
+      <CrmSubNav items={LEAD_SUB_NAV_ITEMS} />
+
       {/* 4 Velocity Aging Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#10b981', 0.05), border: '1px solid', borderColor: alpha('#10b981', 0.2) }}>
             <Typography variant="caption" sx={{ color: '#059669', fontWeight: 800 }}>
               🟢 FRESH LEADS (0 - 7 DAYS)
@@ -150,7 +153,7 @@ export default function LeadAgingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#3b82f6', 0.05), border: '1px solid', borderColor: alpha('#3b82f6', 0.2) }}>
             <Typography variant="caption" sx={{ color: '#2563eb', fontWeight: 800 }}>
               🟡 ACTIVE LEADS (8 - 15 DAYS)
@@ -164,7 +167,7 @@ export default function LeadAgingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#d97706', 0.05), border: '1px solid', borderColor: alpha('#d97706', 0.2) }}>
             <Typography variant="caption" sx={{ color: '#d97706', fontWeight: 800 }}>
               🟠 STAGNANT LEADS (16 - 30 DAYS) ⚠️
@@ -178,7 +181,7 @@ export default function LeadAgingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#ef4444', 0.05), border: '1px solid', borderColor: alpha('#ef4444', 0.2) }}>
             <Typography variant="caption" sx={{ color: '#dc2626', fontWeight: 800 }}>
               🔴 ROTTEN LEADS (30+ DAYS) ❄️
@@ -221,7 +224,7 @@ export default function LeadAgingPage() {
       )}
 
       {/* Live Activity Audit Feed */}
-      <Card sx={{ borderRadius: 2 }}>
+      <Card sx={{ borderRadius: 1 }}>
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}>
           <Typography variant="h6" fontWeight={800}>
             Live Lead Activity & Audit Updates
@@ -332,7 +335,7 @@ export default function LeadAgingPage() {
         <DialogTitle sx={{ fontWeight: 800 }}>Record Lead Audit Update / Note</DialogTitle>
         <DialogContent dividers>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <FormControl fullWidth size="small">
                 <InputLabel>Select Target Lead</InputLabel>
                 <Select
@@ -349,7 +352,7 @@ export default function LeadAgingPage() {
               </FormControl>
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <TextField
                 fullWidth
                 size="small"

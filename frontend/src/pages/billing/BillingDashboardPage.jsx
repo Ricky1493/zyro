@@ -227,7 +227,7 @@ export default function BillingDashboardPage() {
               startIcon={<Storefront />}
               onClick={() => navigate('/ca/billing/pos')}
               sx={{
-                borderRadius: 20,
+                borderRadius: 1,
                 textTransform: 'none',
                 fontWeight: 700,
                 px: 2,
@@ -243,7 +243,7 @@ export default function BillingDashboardPage() {
               startIcon={<Add />}
               onClick={() => navigate('/ca/billing/sales')}
               sx={{
-                borderRadius: 20,
+                borderRadius: 1,
                 textTransform: 'none',
                 fontWeight: 700,
                 px: 2.2,
@@ -433,7 +433,7 @@ export default function BillingDashboardPage() {
                 <Stack spacing={1}>
                   {paymentModeData.map((d, i) => (
                     <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: d.color, flexShrink: 0 }} />
+                      <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: d.color, flexShrink: 0 }} />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography variant="caption" noWrap sx={{ fontWeight: 600, fontSize: '0.72rem', color: '#475569', display: 'block' }}>
                           {d.name}
@@ -520,43 +520,43 @@ export default function BillingDashboardPage() {
                 label="POS Counter"
                 size="small"
                 onClick={() => navigate('/ca/billing/pos')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor, cursor: 'pointer' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor, cursor: 'pointer' }}
               />
               <Chip
                 label="Sales Invoices"
                 size="small"
                 onClick={() => navigate('/ca/billing/sales')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor, cursor: 'pointer' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor, cursor: 'pointer' }}
               />
               <Chip
                 label="Purchase Bills"
                 size="small"
                 onClick={() => navigate('/ca/billing/purchases')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor, cursor: 'pointer' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor, cursor: 'pointer' }}
               />
               <Chip
                 label="Parties"
                 size="small"
                 onClick={() => navigate('/ca/billing/parties')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(infoColor, 0.08), color: infoColor, cursor: 'pointer' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(infoColor, 0.08), color: infoColor, cursor: 'pointer' }}
               />
               <Chip
                 label="Stock Balances"
                 size="small"
                 onClick={() => navigate('/ca/billing/stock')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor, cursor: 'pointer' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor, cursor: 'pointer' }}
               />
               <Chip
                 label="Accounting & Books"
                 size="small"
                 onClick={() => navigate('/ca/billing/accounting')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor, cursor: 'pointer' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor, cursor: 'pointer' }}
               />
               <Chip
                 label="GST Reports"
                 size="small"
                 onClick={() => navigate('/ca/billing/gst')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(infoColor, 0.08), color: infoColor, cursor: 'pointer' }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(infoColor, 0.08), color: infoColor, cursor: 'pointer' }}
               />
             </Stack>
           </DashboardCard>

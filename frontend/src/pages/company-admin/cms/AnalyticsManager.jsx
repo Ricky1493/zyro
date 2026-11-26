@@ -3,8 +3,8 @@ import { Box, Typography, Grid, Paper } from '@mui/material';
 import { TrendingUp, Visibility, People, AccessTime, Assessment } from '@mui/icons-material';
 
 const StatCard = ({ title, value, icon, trend, color }) => (
-  <Paper sx={{ p: 3, borderRadius: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
-    <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: `${color}.light`, color: `${color}.dark` }}>
+  <Paper sx={{ p: 3, borderRadius: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
+    <Box sx={{ p: 1.5, borderRadius: 1, bgcolor: `${color}.light`, color: `${color}.dark` }}>
       {icon}
     </Box>
     <Box>
@@ -37,7 +37,7 @@ export default function AnalyticsManager() {
         </Grid>
       </Grid>
 
-      <Paper sx={{ p: 4, borderRadius: 3, minHeight: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed', borderColor: 'divider' }} elevation={0}>
+      <Paper sx={{ p: 4, borderRadius: 1, minHeight: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed', borderColor: 'divider' }} elevation={0}>
         <Box sx={{ textAlign: 'center', color: 'text.secondary' }}>
           <Assessment sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
           <Typography variant="h6" sx={{ mb: 1 }}>Google Analytics Integration Coming Soon</Typography>

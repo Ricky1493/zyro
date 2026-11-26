@@ -81,7 +81,7 @@ function TabPanel({ children, value, index }) {
 function AdminUserCard({ user, onSetup, onEdit, theme }) {
   return (
     <Box sx={{
-      p: 3, borderRadius: 2, border: `1px solid ${alpha(theme.palette.success.main, 0.25)}`,
+      p: 3, borderRadius: 1, border: `1px solid ${alpha(theme.palette.success.main, 0.25)}`,
       background: `linear-gradient(135deg, ${alpha(theme.palette.success.main, 0.04)}, ${alpha(theme.palette.primary.main, 0.04)})`,
     }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2.5 }}>
@@ -184,7 +184,7 @@ function CreateAdminForm({ companyId, onSuccess }) {
     <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
       {/* Header Banner */}
       <Box sx={{
-        p: 2.5, mb: 3, borderRadius: 2,
+        p: 2.5, mb: 3, borderRadius: 1,
         background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.08)}, ${alpha(theme.palette.info.main, 0.06)})`,
         border: `1px solid ${alpha(theme.palette.primary.main, 0.15)}`,
         display: 'flex', alignItems: 'center', gap: 2,
@@ -200,7 +200,7 @@ function CreateAdminForm({ companyId, onSuccess }) {
         </Box>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2.5, borderRadius: 1 }}>{error}</Alert>}
 
       <Stack spacing={3}>
         {/* ── Personal Information ── */}
@@ -330,7 +330,7 @@ function CreateAdminForm({ companyId, onSuccess }) {
 
         <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'flex-end' }}>
           <Box sx={{
-            p: 2, borderRadius: 2, bgcolor: alpha(theme.palette.warning.main, 0.07),
+            p: 2, borderRadius: 1, bgcolor: alpha(theme.palette.warning.main, 0.07),
             border: `1px solid ${alpha(theme.palette.warning.main, 0.2)}`, width: '100%',
           }}>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>
@@ -359,7 +359,7 @@ function CreateAdminForm({ companyId, onSuccess }) {
               disabled={loading}
               startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <PersonAdd />}
               sx={{
-                px: 5, py: 1.25, borderRadius: 2, fontWeight: 700, fontSize: '0.95rem',
+                px: 5, py: 1.25, borderRadius: 1, fontWeight: 700, fontSize: '0.95rem',
                 boxShadow: `0 8px 20px ${alpha(theme.palette.primary.main, 0.3)}`,
               }}
             >
@@ -410,7 +410,7 @@ function EditAdminForm({ companyId, user, onSuccess, onCancel }) {
     <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
       {/* Header Banner */}
       <Box sx={{
-        p: 2.5, mb: 3, borderRadius: 2,
+        p: 2.5, mb: 3, borderRadius: 1,
         background: `linear-gradient(135deg, ${alpha(theme.palette.warning.main, 0.08)}, ${alpha(theme.palette.warning.main, 0.04)})`,
         border: `1px solid ${alpha(theme.palette.warning.main, 0.15)}`,
         display: 'flex', alignItems: 'center', gap: 2,
@@ -426,7 +426,7 @@ function EditAdminForm({ companyId, user, onSuccess, onCancel }) {
         </Box>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: 2.5, borderRadius: 2 }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2.5, borderRadius: 1 }}>{error}</Alert>}
 
       <Stack spacing={3}>
         {/* ── Personal Information ── */}
@@ -564,7 +564,7 @@ function EditAdminForm({ companyId, user, onSuccess, onCancel }) {
 
         <Grid item xs={12} sm={6} sx={{ display: 'flex', alignItems: 'flex-end' }}>
           <Box sx={{
-            p: 2, borderRadius: 2, bgcolor: alpha(theme.palette.warning.main, 0.07),
+            p: 2, borderRadius: 1, bgcolor: alpha(theme.palette.warning.main, 0.07),
             border: `1px solid ${alpha(theme.palette.warning.main, 0.2)}`, width: '100%',
           }}>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>
@@ -590,7 +590,7 @@ function EditAdminForm({ companyId, user, onSuccess, onCancel }) {
               color="inherit"
               onClick={onCancel}
               disabled={loading}
-              sx={{ px: 4, py: 1.25, borderRadius: 2, fontWeight: 700 }}
+              sx={{ px: 4, py: 1.25, borderRadius: 1, fontWeight: 700 }}
             >
               Cancel
             </Button>
@@ -603,7 +603,7 @@ function EditAdminForm({ companyId, user, onSuccess, onCancel }) {
               disabled={loading}
               startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <Save />}
               sx={{
-                px: 5, py: 1.25, borderRadius: 2, fontWeight: 700, fontSize: '0.95rem',
+                px: 5, py: 1.25, borderRadius: 1, fontWeight: 700, fontSize: '0.95rem',
                 boxShadow: `0 8px 20px ${alpha(theme.palette.warning.main, 0.3)}`,
               }}
             >
@@ -701,7 +701,7 @@ export default function CompanyDetailPage() {
           variant="outlined"
           startIcon={<Edit />}
           onClick={() => navigate(`/companies/${id}/edit`)}
-          sx={{ borderRadius: 2, fontWeight: 700 }}
+          sx={{ borderRadius: 1, fontWeight: 700 }}
         >
           Edit Company
         </Button>

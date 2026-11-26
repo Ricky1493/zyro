@@ -91,7 +91,7 @@ export default function FooterManager() {
             variant="outlined" 
             startIcon={<Article />} 
             onClick={() => navigate('/ca/website/pages')}
-            sx={{ borderRadius: 2 }}
+            sx={{ borderRadius: 1 }}
           >
             Manage Static Pages
           </Button>
@@ -100,7 +100,7 @@ export default function FooterManager() {
             startIcon={<Save />} 
             onClick={handleSave} 
             disabled={isSaving}
-            sx={{ borderRadius: 2, px: 3 }}
+            sx={{ borderRadius: 1, px: 3 }}
           >
             {isSaving ? 'Saving...' : 'Save Changes'}
           </Button>
@@ -110,7 +110,7 @@ export default function FooterManager() {
       <Grid container spacing={3}>
         {/* ── 1. Footer Column Titles ── */}
         <Grid item xs={12}>
-          <Paper sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider', boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Paper sx={{ p: 3, borderRadius: 1, border: '1px solid', borderColor: 'divider', boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
                 <ViewColumn color="primary" /> Storefront Footer Column Titles
@@ -164,7 +164,7 @@ export default function FooterManager() {
 
         {/* General Information */}
         <Grid item xs={12} md={7}>
-          <Paper sx={{ p: 3, borderRadius: 3, height: '100%' }}>
+          <Paper sx={{ p: 3, borderRadius: 1, height: '100%' }}>
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
               <Language color="primary" /> General Information
             </Typography>
@@ -255,7 +255,7 @@ export default function FooterManager() {
 
         {/* Social Media Links */}
         <Grid item xs={12} md={5}>
-          <Paper sx={{ p: 3, borderRadius: 3, height: '100%' }}>
+          <Paper sx={{ p: 3, borderRadius: 1, height: '100%' }}>
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
               <Language color="primary" /> Social Media Links
             </Typography>
@@ -304,7 +304,7 @@ export default function FooterManager() {
               }}
             />
 
-            <Box sx={{ mt: 2, p: 2, bgcolor: 'primary.50', borderRadius: 2, border: '1px dashed', borderColor: 'primary.main' }}>
+            <Box sx={{ mt: 2, p: 2, bgcolor: 'primary.50', borderRadius: 1, border: '1px dashed', borderColor: 'primary.main' }}>
               <Typography variant="body2" color="primary.dark">
                 <strong>Tip:</strong> Leave a social media URL blank to hide its icon from your website's footer automatically.
               </Typography>

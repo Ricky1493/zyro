@@ -196,5 +196,56 @@ namespace CRMCommerce.BAL.Services
             var allowedUserIds = await ResolveAllowedUserIdsAsync(companyId, currentUserId, isAdmin);
             return await _repo.GetVisitDashboardV2Async(companyId, allowedUserIds, filterEmployeeId, routeId, fromDate, toDate);
         }
+
+        // ========================================================================
+        // FSO SHIFT ATTENDANCE
+        // ========================================================================
+
+        public Task<(int Id, string Error)> PunchInAsync(int companyId, int employeeId, FsoPunchInRequest req)
+            => _repo.PunchInAsync(companyId, employeeId, req);
+
+        public Task<(decimal TotalKm, string Error)> PunchOutAsync(int companyId, int employeeId, FsoPunchOutRequest req)
+            => _repo.PunchOutAsync(companyId, employeeId, req);
+
+        public Task<FsoAttendanceDto> GetTodayAttendanceAsync(int companyId, int employeeId)
+            => _repo.GetTodayAttendanceAsync(companyId, employeeId);
+
+        public Task<IEnumerable<FsoAttendanceDto>> GetAttendanceHistoryAsync(int companyId, int employeeId, DateTime? fromDate, DateTime? toDate)
+            => _repo.GetAttendanceHistoryAsync(companyId, employeeId, fromDate, toDate);
+
+        // ========================================================================
+        // FSO PAYMENTS & AUDIT
+        // ========================================================================
+
+        public Task<(int Id, string Error)> SaveFieldPaymentAsync(int companyId, int employeeId, SaveFieldPaymentCollectionDto dto)
+            => _repo.SaveFieldPaymentAsync(companyId, employeeId, dto);
+
+        public Task<IEnumerable<FieldPaymentCollectionDto>> GetFieldPaymentsAsync(int companyId, int? employeeId, int? visitId, DateTime? fromDate, DateTime? toDate)
+            => _repo.GetFieldPaymentsAsync(companyId, employeeId, visitId, fromDate, toDate);
+
+        public Task<(int Id, string Error)> SaveVisitAuditAsync(int companyId, int visitId, SaveVisitInStoreAuditDto dto)
+            => _repo.SaveVisitAuditAsync(companyId, visitId, dto);
+
+        public Task<VisitInStoreAuditDto> GetVisitAuditAsync(int companyId, int visitId)
+            => _repo.GetVisitAuditAsync(companyId, visitId);
+
+        // ========================================================================
+        // FSO EOD & MANAGER TELEMETRY
+        // ========================================================================
+
+        public Task<FsoEodSummaryDto> GetEODSummaryAsync(int companyId, int employeeId, DateTime? date)
+            => _repo.GetEODSummaryAsync(companyId, employeeId, date);
+
+        public Task<IEnumerable<FsoManagerTelemetryDto>> GetManagerTelemetryAsync(int companyId, DateTime? date)
+            => _repo.GetManagerTelemetryAsync(companyId, date);
+
+        public Task<(int OrderId, string OrderNumber, string Error)> SaveFieldOrderAsync(int companyId, int employeeId, SaveFieldOrderDto dto)
+            => _repo.SaveFieldOrderAsync(companyId, employeeId, dto);
+
+        public Task<string> ApproveFieldOrderAsync(int companyId, int orderId, int managerId, string notes)
+            => _repo.ApproveFieldOrderAsync(companyId, orderId, managerId, notes);
+
+        public Task<(int CreatedCount, string Error)> BulkSaveVisitsAsync(int companyId, BulkSaveVisitDto dto, int userId)
+            => _repo.BulkSaveVisitsAsync(companyId, dto, userId);
     }
 }

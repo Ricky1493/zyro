@@ -95,7 +95,7 @@ export default function QuickEnquiryModal({ open, onClose, product, companyId = 
             <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 420, mx: 'auto', mb: 3 }}>
               Thank you for inquiring about <strong>{product?.productName}</strong>. Our commercial B2B sales team at Gabriel India has received your request and will contact you within 24 business hours.
             </Typography>
-            <Button variant="contained" onClick={handleClose} sx={{ bgcolor: '#0f172a', px: 4, borderRadius: 2 }}>
+            <Button variant="contained" onClick={handleClose} sx={{ bgcolor: '#0f172a', px: 4, borderRadius: 1 }}>
               Close
             </Button>
           </Box>
@@ -104,7 +104,7 @@ export default function QuickEnquiryModal({ open, onClose, product, companyId = 
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
             {product && (
-              <Paper variant="outlined" sx={{ p: 2, mb: 3, display: 'flex', alignItems: 'center', gap: 2, bgcolor: '#f8fafc', borderRadius: 2 }}>
+              <Paper variant="outlined" sx={{ p: 2, mb: 3, display: 'flex', alignItems: 'center', gap: 2, bgcolor: '#f8fafc', borderRadius: 1 }}>
                 <Box
                   component="img"
                   src={product.primaryImageUrl || product.image || '/placeholder-part.png'}
@@ -190,7 +190,7 @@ export default function QuickEnquiryModal({ open, onClose, product, companyId = 
             </Stack>
 
             <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
-              <Button onClick={handleClose} disabled={loading} variant="outlined" sx={{ borderRadius: 2 }}>
+              <Button onClick={handleClose} disabled={loading} variant="outlined" sx={{ borderRadius: 1 }}>
                 Cancel
               </Button>
               <Button
@@ -202,7 +202,7 @@ export default function QuickEnquiryModal({ open, onClose, product, companyId = 
                   bgcolor: '#0284c7',
                   '&:hover': { bgcolor: '#0369a1' },
                   fontWeight: 700,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   px: 3
                 }}
               >

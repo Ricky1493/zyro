@@ -887,7 +887,7 @@ export default function HomepageManager() {
                 Manage high-impact hero slides, marketing banners, and CTA links displayed at the top of the homepage.
               </Typography>
             </Box>
-            <Button variant="contained" startIcon={<Add />} onClick={openAddBanner} sx={{ borderRadius: 2 }}>
+            <Button variant="contained" startIcon={<Add />} onClick={openAddBanner} sx={{ borderRadius: 1 }}>
               Add Banner
             </Button>
           </Box>
@@ -895,9 +895,9 @@ export default function HomepageManager() {
           <Grid container spacing={3}>
             {banners.length === 0 && (
               <Grid item xs={12}>
-                <Box sx={{ p: 5, textAlign: 'center', opacity: 0.7, border: '2px dashed #cbd5e1', borderRadius: 3, bgcolor: '#f8fafc' }}>
+                <Box sx={{ p: 5, textAlign: 'center', opacity: 0.7, border: '2px dashed #cbd5e1', borderRadius: 1, bgcolor: '#f8fafc' }}>
                   <Typography variant="body1" fontWeight={600} color="text.secondary">No hero banners created yet.</Typography>
-                  <Button variant="outlined" startIcon={<Add />} onClick={openAddBanner} sx={{ mt: 2, borderRadius: 2 }}>
+                  <Button variant="outlined" startIcon={<Add />} onClick={openAddBanner} sx={{ mt: 2, borderRadius: 1 }}>
                     Create First Banner
                   </Button>
                 </Box>
@@ -905,7 +905,7 @@ export default function HomepageManager() {
             )}
             {banners.map((row) => (
               <Grid item xs={12} md={6} lg={4} key={row.id}>
-                <Card sx={{ borderRadius: 3, overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid', borderColor: 'divider' }}>
+                <Card sx={{ borderRadius: 1, overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column', border: '1px solid', borderColor: 'divider' }}>
                   <Box sx={{ height: 160, position: 'relative', bgcolor: '#0f172a' }}>
                     <img
                       src={row.imageUrl ? (row.imageUrl.startsWith('http') ? row.imageUrl : getFullAssetUrl(row.imageUrl)) : ''}
@@ -980,7 +980,7 @@ export default function HomepageManager() {
                 color="secondary"
                 onClick={() => persistPromoBlocks(DEFAULT_PROMO_BLOCKS)}
                 disabled={isSaving}
-                sx={{ borderRadius: 2 }}
+                sx={{ borderRadius: 1 }}
               >
                 Reset to Gabriel Defaults
               </Button>
@@ -988,7 +988,7 @@ export default function HomepageManager() {
                 variant="contained"
                 startIcon={<Add />}
                 onClick={openAddPromoBlock}
-                sx={{ borderRadius: 2 }}
+                sx={{ borderRadius: 1 }}
               >
                 Add Promo Card
               </Button>
@@ -1002,7 +1002,7 @@ export default function HomepageManager() {
                   elevation={0}
                   sx={{
                     p: 2.5,
-                    borderRadius: 2.5,
+                    borderRadius: 1.5,
                     border: '1px solid #e2e8f0',
                     bgcolor: block.isActive ? '#ffffff' : '#f8fafc',
                     opacity: block.isActive ? 1 : 0.65,
@@ -1132,7 +1132,7 @@ export default function HomepageManager() {
                 color="secondary"
                 onClick={() => persistTrustPillars(DEFAULT_TRUST_PILLARS)}
                 disabled={isSaving}
-                sx={{ borderRadius: 2 }}
+                sx={{ borderRadius: 1 }}
               >
                 Reset to Gabriel Defaults
               </Button>
@@ -1140,7 +1140,7 @@ export default function HomepageManager() {
                 variant="contained"
                 startIcon={<Add />}
                 onClick={openAddTrustPillar}
-                sx={{ borderRadius: 2 }}
+                sx={{ borderRadius: 1 }}
               >
                 Add Feature Pillar
               </Button>
@@ -1154,7 +1154,7 @@ export default function HomepageManager() {
                   elevation={0}
                   sx={{
                     p: 2.5,
-                    borderRadius: 2.5,
+                    borderRadius: 1.5,
                     border: '1px solid #e2e8f0',
                     bgcolor: pillar.isActive ? '#ffffff' : '#f8fafc',
                     opacity: pillar.isActive ? 1 : 0.65,
@@ -1232,7 +1232,7 @@ export default function HomepageManager() {
       {tabValue === 3 && (
         <Grid container spacing={3} sx={{ alignItems: 'stretch', minHeight: 'calc(100vh - 220px)' }}>
           <Grid item xs={12} md={3} sx={{ display: 'flex', flexDirection: 'column' }}>
-            <Card sx={{ flex: 1, borderRadius: 3, display: 'flex', flexDirection: 'column' }}>
+            <Card sx={{ flex: 1, borderRadius: 1, display: 'flex', flexDirection: 'column' }}>
               <CardContent sx={{ pb: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                   <Typography variant="h6" sx={{ fontWeight: 700 }}>Collections</Typography>
@@ -1257,7 +1257,7 @@ export default function HomepageManager() {
                       key={c.id}
                       selected={selectedCollectionId === c.id}
                       onClick={() => handleSelectCollection(c.id)}
-                      sx={{ borderRadius: 2, mb: 1, '&.Mui-selected': { bgcolor: 'primary.light', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.light' } } }}
+                      sx={{ borderRadius: 1, mb: 1, '&.Mui-selected': { bgcolor: 'primary.light', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.light' } } }}
                     >
                       <Box sx={{ display: 'flex', flexDirection: 'column', mr: 1 }}>
                         <IconButton
@@ -1322,7 +1322,7 @@ export default function HomepageManager() {
 
           <Grid item xs={12} md={9} sx={{ display: 'flex', flexDirection: 'column' }}>
             {selectedCollectionId ? (
-              <Card sx={{ flex: 1, borderRadius: 3, display: 'flex', flexDirection: 'column' }}>
+              <Card sx={{ flex: 1, borderRadius: 1, display: 'flex', flexDirection: 'column' }}>
                 <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
                     Manage Products: {collections.find(c => c.id === selectedCollectionId)?.title}
@@ -1390,7 +1390,7 @@ export default function HomepageManager() {
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
                     Assigned Products ({collectionProducts.length}):
                   </Typography>
-                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, flex: 1, maxHeight: 420 }}>
+                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, flex: 1, maxHeight: 420 }}>
                     <Table size="small" stickyHeader>
                       <TableHead>
                         <TableRow>
@@ -1439,7 +1439,7 @@ export default function HomepageManager() {
                 </CardContent>
               </Card>
             ) : (
-              <Box sx={{ p: 5, textAlign: 'center', opacity: 0.5, border: '2px dashed', borderColor: 'divider', borderRadius: 3, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ p: 5, textAlign: 'center', opacity: 0.5, border: '2px dashed', borderColor: 'divider', borderRadius: 1, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Typography variant="body1">Select or create a collection on the left to manage its products.</Typography>
               </Box>
             )}
@@ -1451,7 +1451,7 @@ export default function HomepageManager() {
       {tabValue === 4 && (
         <Grid container spacing={3}>
           <Grid item xs={12} md={5}>
-            <Card sx={{ borderRadius: 3 }}>
+            <Card sx={{ borderRadius: 1 }}>
               <CardContent>
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Categories Hierarchy</Typography>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
@@ -1503,10 +1503,10 @@ export default function HomepageManager() {
             </Card>
           </Grid>
           <Grid item xs={12} md={7}>
-            <Card sx={{ borderRadius: 3 }}>
+            <Card sx={{ borderRadius: 1 }}>
               <CardContent>
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>Featured Categories on Homepage</Typography>
-                <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
                   <Table size="small">
                     <TableHead>
                       <TableRow>
@@ -1550,11 +1550,11 @@ export default function HomepageManager() {
       {/* ── TAB 5: SECTIONS & LAYOUT ── */}
       {tabValue === 5 && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Alert severity="info" sx={{ mb: 1, borderRadius: 2 }}>
+          <Alert severity="info" sx={{ mb: 1, borderRadius: 1 }}>
             Manage the sequence of all sections on your storefront homepage. Use <strong>Move Up (▲)</strong> and <strong>Move Down (▼)</strong> to effortlessly switch the order of any section, or toggle visibility on/off.
           </Alert>
           {sections.map((section, idx) => (
-            <Card key={section.sectionType} sx={{ borderLeft: `5px solid ${section.isEnabled ? '#10b981' : '#cbd5e1'}`, borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+            <Card key={section.sectionType} sx={{ borderLeft: `5px solid ${section.isEnabled ? '#10b981' : '#cbd5e1'}`, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
               <CardContent sx={{ py: 2, '&:last-child': { pb: 2 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
                   {/* Move Up / Move Down buttons */}
@@ -1614,7 +1614,7 @@ export default function HomepageManager() {
       )}
 
       {/* ── DIALOG: ADD/EDIT HERO BANNER ── */}
-      <Dialog open={openBannerDialog} onClose={() => setOpenBannerDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={openBannerDialog} onClose={() => setOpenBannerDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <Box sx={{ px: 3, pt: 3, pb: 2, background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)', color: 'white' }}>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             {bannerFormData.id ? '✏️ Edit Hero Banner' : '➕ Add Hero Banner'}
@@ -1738,7 +1738,7 @@ export default function HomepageManager() {
       </Dialog>
 
       {/* ── DIALOG: ADD/EDIT TRUST PILLAR ── */}
-      <Dialog open={openTrustDialog} onClose={() => setOpenTrustDialog(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={openTrustDialog} onClose={() => setOpenTrustDialog(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <Box sx={{ px: 3, pt: 3, pb: 2, background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)', color: 'white' }}>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             {trustFormData.id ? '✏️ Edit Trust Pillar' : '➕ Add Trust Pillar'}
@@ -1815,7 +1815,7 @@ export default function HomepageManager() {
       </Dialog>
 
       {/* ── DIALOG: EDIT SECTION ── */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <DialogTitle sx={{ fontWeight: 700 }}>Edit {editSection?.sectionType}</DialogTitle>
         <DialogContent dividers>
           <Grid container spacing={2} sx={{ mt: 0.5 }}>
@@ -1873,7 +1873,7 @@ export default function HomepageManager() {
       </Dialog>
 
       {/* ── DIALOG: ADD/EDIT COLLECTION ── */}
-      <Dialog open={openCollectionDialog} onClose={() => setOpenCollectionDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={openCollectionDialog} onClose={() => setOpenCollectionDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <DialogTitle sx={{ fontWeight: 700 }}>{collectionFormData.id ? 'Edit Collection' : 'Create Collection'}</DialogTitle>
         <DialogContent dividers>
           <Grid container spacing={2} sx={{ mt: 0.5 }}>
@@ -1919,7 +1919,7 @@ export default function HomepageManager() {
       </Dialog>
 
       {/* ── DIALOG: ADD/EDIT PROMO BLOCK CARD ── */}
-      <Dialog open={openPromoDialog} onClose={() => setOpenPromoDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={openPromoDialog} onClose={() => setOpenPromoDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <Box sx={{ px: 3, pt: 3, pb: 2, background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)', color: 'white' }}>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             {promoFormData.id && promoBlocks.some(b => b.id === promoFormData.id) ? '✏️ Edit Promo Block Card' : '➕ Add Promo Block Card'}
@@ -1990,7 +1990,7 @@ export default function HomepageManager() {
                     component="label"
                     startIcon={uploadingPromoImg ? <CircularProgress size={18} /> : <CloudUpload />}
                     disabled={uploadingPromoImg}
-                    sx={{ textTransform: 'none', borderRadius: 2 }}
+                    sx={{ textTransform: 'none', borderRadius: 1 }}
                   >
                     {uploadingPromoImg ? 'Uploading...' : 'Upload Image'}
                     <input type="file" hidden accept="image/*" onChange={(e) => handlePromoImageUpload(e)} />
@@ -2019,7 +2019,7 @@ export default function HomepageManager() {
                 </Grid>
                 {/* Sub-item 1 */}
                 <Grid item xs={12} sm={6}>
-                  <Paper sx={{ p: 1.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+                  <Paper sx={{ p: 1.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 1 }}>
                     <Typography variant="caption" fontWeight={800} color="#0f172a">Thumbnail 1</Typography>
                     <TextField
                       fullWidth
@@ -2063,7 +2063,7 @@ export default function HomepageManager() {
 
                 {/* Sub-item 2 */}
                 <Grid item xs={12} sm={6}>
-                  <Paper sx={{ p: 1.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+                  <Paper sx={{ p: 1.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 1 }}>
                     <Typography variant="caption" fontWeight={800} color="#0f172a">Thumbnail 2</Typography>
                     <TextField
                       fullWidth
@@ -2166,9 +2166,9 @@ export default function HomepageManager() {
       </Dialog>
 
       {/* ── DIALOG: CONFIRM DELETE ── */}
-      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <Box sx={{ p: 3, textAlign: 'center' }}>
-          <Box sx={{ width: 56, height: 56, borderRadius: '50%', bgcolor: 'error.50', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
+          <Box sx={{ width: 56, height: 56, borderRadius: '4px', bgcolor: 'error.50', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
             <Delete sx={{ color: 'error.main', fontSize: 28 }} />
           </Box>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Confirm Delete</Typography>
@@ -2176,13 +2176,13 @@ export default function HomepageManager() {
             Are you sure you want to delete <strong>{deleteTarget?.label}</strong>? This action cannot be undone.
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
-            <Button variant="outlined" onClick={() => setDeleteTarget(null)} sx={{ borderRadius: 2, minWidth: 100 }}>Cancel</Button>
+            <Button variant="outlined" onClick={() => setDeleteTarget(null)} sx={{ borderRadius: 1, minWidth: 100 }}>Cancel</Button>
             <Button
               variant="contained"
               color="error"
               disabled={isSaving}
               startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : <Delete />}
-              sx={{ borderRadius: 2, minWidth: 100 }}
+              sx={{ borderRadius: 1, minWidth: 100 }}
               onClick={() => {
                 if (deleteTarget?.type === 'collection') handleDeleteCollection(deleteTarget.id);
                 else if (deleteTarget?.type === 'featuredCat') removeFeaturedCategory(deleteTarget.id);

@@ -28,6 +28,15 @@ namespace CRMCommerce.API.Controllers
 
         private int GetUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
 
+        private bool IsManagerOrAdmin()
+        {
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? User.FindFirstValue("role") ?? "";
+            return role.Equals("Company Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("Super Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("Sales Manager", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("Field Sales Manager", StringComparison.OrdinalIgnoreCase);
+        }
+
         // ── DASHBOARD ────────────────────────────────────────────────────────
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboardMetrics(int companyId, [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null)
@@ -66,7 +75,73 @@ namespace CRMCommerce.API.Controllers
             dto.InvoiceType ??= "Tax Invoice";
             var (newId, invNo, err) = await _svc.SaveSalesInvoiceAsync(companyId, dto, GetUserId());
             if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
-            return Ok(ApiResponse<dynamic>.Ok(new { id = newId, invoiceNo = invNo }, "Tax invoice created successfully."));
+            var created = await _svc.GetSalesInvoiceByIdAsync(companyId, newId);
+            return Ok(ApiResponse<dynamic>.Ok(new { id = newId, invoiceNo = invNo, publicToken = created?.PublicToken, status = created?.Status }, "Tax invoice saved successfully."));
+        }
+
+        [HttpPut("sales/{id:int}")]
+        public async Task<IActionResult> UpdateSalesInvoice(int companyId, int id, [FromBody] SaveSalesInvoiceDto dto)
+        {
+            dto.Id = id;
+            dto.InvoiceType ??= "Tax Invoice";
+            var (savedId, invNo, err) = await _svc.SaveSalesInvoiceAsync(companyId, dto, GetUserId());
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            var updated = await _svc.GetSalesInvoiceByIdAsync(companyId, savedId);
+            return Ok(ApiResponse<dynamic>.Ok(new { id = savedId, invoiceNo = invNo, publicToken = updated?.PublicToken, status = updated?.Status }, "Tax invoice updated successfully."));
+        }
+
+        [HttpPost("sales/{id:int}/send")]
+        public async Task<IActionResult> SendInvoice(int companyId, int id, [FromBody] SendInvoiceDto dto)
+        {
+            var (ok, err) = await _svc.SendInvoiceAsync(companyId, id, dto ?? new SendInvoiceDto(), GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Invoice marked as sent."));
+        }
+
+        [HttpPost("sales/{id:int}/cancel")]
+        public async Task<IActionResult> CancelInvoice(int companyId, int id, [FromBody] CancelInvoiceDto dto)
+        {
+            var (ok, err) = await _svc.CancelInvoiceAsync(companyId, id, dto?.Reason, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Invoice cancelled successfully."));
+        }
+
+        [HttpGet("sales/{id:int}/logs")]
+        public async Task<IActionResult> GetInvoiceLogs(int companyId, int id)
+        {
+            var logs = await _svc.GetInvoiceLogsAsync(companyId, id);
+            return Ok(ApiResponse<dynamic>.Ok(logs));
+        }
+
+        [HttpGet("crm-invoices")]
+        public async Task<IActionResult> GetCrmDealInvoices(
+            int companyId,
+            [FromQuery] int? dealId = null,
+            [FromQuery] string search = "",
+            [FromQuery] string paymentStatus = "",
+            [FromQuery] string validationStatus = "",
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            int? assignedTo = IsManagerOrAdmin() ? null : GetUserId();
+            var (items, totalCount) = await _svc.GetCrmDealInvoicesAsync(companyId, dealId, assignedTo, search, paymentStatus, validationStatus, page, pageSize);
+            return Ok(ApiResponse<dynamic>.Ok(new { items, totalCount, page, pageSize }));
+        }
+
+        [HttpPost("sales/{id:int}/settle")]
+        public async Task<IActionResult> SettleInvoicePayment(int companyId, int id, [FromBody] SettleInvoicePaymentDto dto)
+        {
+            var (ok, err) = await _svc.SettleInvoicePaymentAsync(companyId, id, dto, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Payment recorded and queued for accounts verification."));
+        }
+
+        [HttpPatch("sales/{id:int}/validate")]
+        public async Task<IActionResult> ValidateInvoice(int companyId, int id, [FromBody] ValidateInvoiceDto dto)
+        {
+            var (ok, err) = await _svc.ValidateInvoiceAsync(companyId, id, dto, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok($"Invoice validation updated to {dto.ValidationStatus}."));
         }
 
         [HttpPost("pos/sale")]
@@ -223,6 +298,31 @@ namespace CRMCommerce.API.Controllers
         {
             var items = await _svc.GetStockMovementsAsync(companyId, productId, warehouseId, fromDate, toDate);
             return Ok(ApiResponse<IEnumerable<BillingStockMovementDto>>.Ok(items));
+        }
+    }
+
+    [ApiController]
+    [Route("api/public/invoices")]
+    [AllowAnonymous]
+    public class PublicInvoicesController : ControllerBase
+    {
+        private readonly IBillingService _svc;
+        public PublicInvoicesController(IBillingService svc) => _svc = svc;
+
+        [HttpGet("{publicToken}")]
+        public async Task<IActionResult> GetPublicInvoice(string publicToken)
+        {
+            var inv = await _svc.GetPublicInvoiceByTokenAsync(publicToken);
+            if (inv == null) return NotFound(ApiResponse<string>.Fail("Invoice link not found."));
+            return Ok(ApiResponse<SalesInvoiceDto>.Ok(inv));
+        }
+
+        [HttpPost("{publicToken}/pay")]
+        public async Task<IActionResult> SubmitPublicPayment(string publicToken, [FromBody] SettleInvoicePaymentDto dto)
+        {
+            var (ok, err) = await _svc.SubmitPublicInvoicePaymentAsync(publicToken, dto);
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Payment submitted successfully. Pending Billing/Accounts verification."));
         }
     }
 }

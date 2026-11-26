@@ -233,8 +233,8 @@ export default function CrmDashboard() {
         name: lead.leadName,
         subtitle: lead.companyName || 'Sales Deal',
         status: lead.status || 'Active',
-        statusColor: lead.status === 'Converted' ? successColor : (lead.status === 'Lost' ? '#ef4444' : warningColor),
-        progress: lead.status === 'Converted' ? 100 : (lead.status === 'Negotiation' ? 80 : (lead.status === 'Qualified' ? 50 : 25)),
+        statusColor: (lead.status === 'Convert to Deal' || lead.status === 'Converted') ? successColor : (lead.status === 'Lost' ? '#ef4444' : warningColor),
+        progress: (lead.status === 'Convert to Deal' || lead.status === 'Converted') ? 100 : (lead.status === 'Negotiation' ? 80 : (lead.status === 'Qualified' ? 50 : 25)),
         progressColor: primaryColor,
         assigned: lead.assignedEmployeeName || 'Assigned',
       }));
@@ -258,7 +258,7 @@ export default function CrmDashboard() {
             startIcon={<Add />}
             onClick={() => navigate('/ca/crm/leads/new')}
             sx={{
-              borderRadius: 20,
+              borderRadius: 1,
               textTransform: 'none',
               fontWeight: 700,
               px: 2.2,
@@ -389,7 +389,7 @@ export default function CrmDashboard() {
             </Grid>
             <Grid size={{ xs: 6, sm: 6, md: 6, lg: 6 }}>
               <DashboardKpiCard
-                title="Converted"
+                title="Convert to Deal"
                 value={convertedLeads}
                 icon={<AssignmentTurnedIn />}
                 trend={conversionRate}
@@ -448,7 +448,7 @@ export default function CrmDashboard() {
                 <Stack spacing={1}>
                   {sourceData.map((d, i) => (
                     <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: d.color, flexShrink: 0 }} />
+                      <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: d.color, flexShrink: 0 }} />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography variant="caption" noWrap sx={{ fontWeight: 600, fontSize: '0.72rem', color: '#475569', display: 'block' }}>
                           {d.name}
@@ -541,25 +541,25 @@ export default function CrmDashboard() {
                 label="All Leads"
                 size="small"
                 onClick={() => navigate('/ca/crm/leads')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
               />
               <Chip
                 label="Follow-ups"
                 size="small"
                 onClick={() => navigate('/ca/crm/leads')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
               />
               <Chip
                 label="Reports"
                 size="small"
                 onClick={() => navigate('/ca/crm/reports')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
               />
               <Chip
                 label="Add Lead"
                 size="small"
                 onClick={() => setModalOpen(true)}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(successColor, 0.08), color: successColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(successColor, 0.08), color: successColor }}
               />
             </Stack>
           </DashboardCard>
@@ -620,6 +620,60 @@ export default function CrmDashboard() {
                 emptyText="No deals recorded for the selected period."
               />
             </Box>
+          </DashboardCard>
+        </Grid>
+      </Grid>
+
+      {/* ── ROW 4: BASALT-INSPIRED CONVERSION FUNNEL & DROP-OFF ANALYSIS ── */}
+      <Grid container spacing={2.5} sx={{ mt: 0.5, width: '100%' }}>
+        <Grid size={{ xs: 12 }}>
+          <DashboardCard
+            title="CRM Conversion Funnel"
+            subtitle={`Step-by-step velocity from Lead Capture to Won (${dateFilter.toUpperCase()})`}
+            action={
+              <Button size="small" variant="outlined" onClick={() => navigate('/ca/crm/reports')} sx={{ textTransform: 'none', fontWeight: 700 }}>
+                Full Analytics
+              </Button>
+            }
+          >
+            {(() => {
+              const total = Math.max(totalLeads, 1);
+              const contactedCount = periodLeads.filter(l => ['Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Convert to Deal', 'Converted', 'Won'].includes(l.status)).length;
+              const qualifiedCount = periodLeads.filter(l => ['Interested', 'Follow-Up', 'Quotation Sent', 'Convert to Deal', 'Converted', 'Won'].includes(l.status)).length;
+              const quotedCount = periodLeads.filter(l => ['Quotation Sent', 'Convert to Deal', 'Converted', 'Won'].includes(l.status)).length;
+              const wonCount = convertedLeads;
+
+              const funnelSteps = [
+                { label: '1. Leads Captured', count: totalLeads, pct: 100, color: primaryColor },
+                { label: '2. Contacted', count: contactedCount, pct: Math.round((contactedCount / total) * 100), color: secondaryColor },
+                { label: '3. Qualified / Follow-Up', count: qualifiedCount, pct: Math.round((qualifiedCount / total) * 100), color: infoColor },
+                { label: '4. Quotation Sent', count: quotedCount, pct: Math.round((quotedCount / total) * 100), color: warningColor },
+                { label: '5. Convert to Deal / Won', count: wonCount, pct: Math.round((wonCount / total) * 100), color: successColor }
+              ];
+
+              return (
+                <Grid container spacing={2} alignItems="center">
+                  {funnelSteps.map((step, i) => (
+                    <Grid size={{ xs: 12, sm: 6, md: 2.4 }} key={step.label}>
+                      <Box sx={{ p: 1.75, borderRadius: 1.5, border: '1px solid', borderColor: alpha(step.color, 0.25), bgcolor: alpha(step.color, 0.04) }}>
+                        <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                          {step.label}
+                        </Typography>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
+                          <Typography variant="h5" fontWeight={800} sx={{ color: step.color }}>
+                            {step.count}
+                          </Typography>
+                          <Chip size="small" label={`${step.pct}%`} sx={{ height: 20, fontSize: '0.7rem', fontWeight: 800, bgcolor: alpha(step.color, 0.14), color: step.color }} />
+                        </Box>
+                        <Box sx={{ width: '100%', height: 6, borderRadius: 3, bgcolor: alpha(step.color, 0.15), overflow: 'hidden' }}>
+                          <Box sx={{ width: `${Math.min(100, step.pct)}%`, height: '100%', bgcolor: step.color, borderRadius: 3 }} />
+                        </Box>
+                      </Box>
+                    </Grid>
+                  ))}
+                </Grid>
+              );
+            })()}
           </DashboardCard>
         </Grid>
       </Grid>

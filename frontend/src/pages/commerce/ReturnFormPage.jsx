@@ -128,7 +128,7 @@ export default function ReturnFormPage() {
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={4}>
-          <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+          <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%' }}>
             <Box sx={{ p: 2, px: 3, background: 'rgba(0,0,0,0.02)', borderBottom: '1px solid', borderColor: 'divider' }}>
               <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.secondary' }}>Order Information</Typography>
             </Box>
@@ -162,7 +162,7 @@ export default function ReturnFormPage() {
         </Grid>
 
         <Grid item xs={12} md={8}>
-          <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+          <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
             <Box sx={{ p: 2, px: 3, background: 'linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%)', borderBottom: '1px solid', borderColor: 'divider' }}>
               <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.secondary' }}>Return Items</Typography>
             </Box>
@@ -217,14 +217,14 @@ export default function ReturnFormPage() {
             </TableContainer>
 
             <Box sx={{ p: 3, display: 'flex', justifyContent: 'flex-end', gap: 2, borderTop: '1px solid', borderColor: 'divider', background: 'rgba(0,0,0,0.02)' }}>
-              <Button onClick={() => navigate(-1)} color="inherit" variant="outlined" sx={{ borderRadius: 2 }}>Cancel</Button>
+              <Button onClick={() => navigate(-1)} color="inherit" variant="outlined" sx={{ borderRadius: 1 }}>Cancel</Button>
               <Button
                 variant="contained"
                 color="primary"
                 onClick={handleSubmit}
                 disabled={returnSaving}
                 startIcon={returnSaving ? <CircularProgress size={20} color="inherit" /> : <Save />}
-                sx={{ px: 4, borderRadius: 2 }}
+                sx={{ px: 4, borderRadius: 1 }}
               >
                 {returnSaving ? 'Saving...' : 'Submit Return'}
               </Button>

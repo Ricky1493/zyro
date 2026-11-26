@@ -192,7 +192,7 @@ export default function NavigationMenuManager() {
             ml: 2 + (depth * 4), 
             mr: 2,
             mt: depth === 0 && index === 0 ? 2 : 0,
-            borderRadius: 2, 
+            borderRadius: 1, 
             border: '1px solid', 
             borderColor: 'divider',
             '&:hover': { borderColor: 'primary.main', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' },
@@ -266,16 +266,16 @@ export default function NavigationMenuManager() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h5" sx={{ fontWeight: 800 }}>Navigation Menu Builder</Typography>
         <Box sx={{ display: 'flex', gap: 2 }}>
-          <Button variant="outlined" onClick={handleAddAllPages} sx={{ borderRadius: 2 }}>
+          <Button variant="outlined" onClick={handleAddAllPages} sx={{ borderRadius: 1 }}>
             Add All Pages
           </Button>
-          <Button variant="contained" startIcon={<Add />} onClick={openAdd} sx={{ borderRadius: 2 }}>
+          <Button variant="contained" startIcon={<Add />} onClick={openAdd} sx={{ borderRadius: 1 }}>
             Add Link
           </Button>
         </Box>
       </Box>
 
-      <Paper sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }} elevation={0}>
+      <Paper sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }} elevation={0}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Tabs value={tabValue} onChange={handleTabChange}>
             <Tab label="Header Menu" sx={{ fontWeight: 600 }} />
@@ -294,7 +294,7 @@ export default function NavigationMenuManager() {
       </Paper>
 
       {/* Add / Edit Dialog */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <DialogTitle sx={{ fontWeight: 700, pb: 1 }}>
           {formData.id ? 'Edit Menu Item' : 'Add Menu Item'}
         </DialogTitle>
@@ -361,8 +361,8 @@ export default function NavigationMenuManager() {
         </DialogContent>
         <Divider />
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenDialog(false)} variant="outlined" sx={{ borderRadius: 2 }}>Cancel</Button>
-          <Button variant="contained" onClick={handleSave} sx={{ borderRadius: 2 }}>Save Menu Item</Button>
+          <Button onClick={() => setOpenDialog(false)} variant="outlined" sx={{ borderRadius: 1 }}>Cancel</Button>
+          <Button variant="contained" onClick={handleSave} sx={{ borderRadius: 1 }}>Save Menu Item</Button>
         </DialogActions>
       </Dialog>
     </Box>

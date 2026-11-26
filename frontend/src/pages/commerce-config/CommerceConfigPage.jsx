@@ -258,7 +258,7 @@ export default function CommerceConfigPage({ companyId: propCompanyId }) {
                   <Box
                     onClick={() => { if (modules?.saEnquiryEnabled !== false) setCfg(prev => ({ ...prev, websiteOrderingMode: 1 })) }}
                     sx={{
-                      p: 2, borderRadius: 2, border: '2px solid', 
+                      p: 2, borderRadius: 1, border: '2px solid', 
                       cursor: modules?.saEnquiryEnabled === false ? 'not-allowed' : 'pointer',
                       opacity: modules?.saEnquiryEnabled === false ? 0.5 : 1,
                       borderColor: cfg.websiteOrderingMode === 1 ? 'secondary.main' : 'divider',
@@ -271,7 +271,7 @@ export default function CommerceConfigPage({ companyId: propCompanyId }) {
                   <Box
                     onClick={() => setCfg(prev => ({ ...prev, websiteOrderingMode: 2 }))}
                     sx={{
-                      p: 2, borderRadius: 2, border: '2px solid', cursor: 'pointer',
+                      p: 2, borderRadius: 1, border: '2px solid', cursor: 'pointer',
                       borderColor: cfg.websiteOrderingMode === 2 ? 'secondary.main' : 'divider',
                       bgcolor: cfg.websiteOrderingMode === 2 ? alpha('#9c27b0', 0.05) : 'transparent',
                     }}
@@ -282,7 +282,7 @@ export default function CommerceConfigPage({ companyId: propCompanyId }) {
                   <Box
                     onClick={() => { if (modules?.saEnquiryEnabled !== false) setCfg(prev => ({ ...prev, websiteOrderingMode: 3 })) }}
                     sx={{
-                      p: 2, borderRadius: 2, border: '2px solid', 
+                      p: 2, borderRadius: 1, border: '2px solid', 
                       cursor: modules?.saEnquiryEnabled === false ? 'not-allowed' : 'pointer',
                       opacity: modules?.saEnquiryEnabled === false ? 0.5 : 1,
                       borderColor: cfg.websiteOrderingMode === 3 ? 'secondary.main' : 'divider',

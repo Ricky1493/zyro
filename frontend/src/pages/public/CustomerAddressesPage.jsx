@@ -197,7 +197,7 @@ export default function CustomerAddressesPage() {
     return (
       <Box sx={{ py: 12, bgcolor: '#eaeded', minHeight: '80vh' }}>
         <Container maxWidth="sm">
-          <Paper elevation={0} sx={{ p: 5, textAlign: 'center', borderRadius: 2, border: '1px solid #d5d9d9' }}>
+          <Paper elevation={0} sx={{ p: 5, textAlign: 'center', borderRadius: 1, border: '1px solid #d5d9d9' }}>
             <LocationOn sx={{ fontSize: 60, color: '#f59e0b', mb: 2 }} />
             <Typography variant="h5" fontWeight={800} color="#0f172a" gutterBottom>
               Your Address Book
@@ -214,7 +214,7 @@ export default function CustomerAddressesPage() {
                 fontWeight: 800,
                 px: 5,
                 py: 1.2,
-                borderRadius: 2,
+                borderRadius: 1,
                 boxShadow: 'none',
                 '&:hover': { bgcolor: '#f7ca00', boxShadow: 'none' }
               }}
@@ -268,7 +268,7 @@ export default function CustomerAddressesPage() {
                 color: '#0f172a',
                 textTransform: 'none',
                 fontWeight: 700,
-                borderRadius: 2,
+                borderRadius: 1,
                 '&:hover': { bgcolor: '#ffffff', borderColor: '#94a3b8' }
               }}
             >
@@ -283,7 +283,7 @@ export default function CustomerAddressesPage() {
                 color: '#0f172a',
                 textTransform: 'none',
                 fontWeight: 800,
-                borderRadius: 2,
+                borderRadius: 1,
                 boxShadow: 'none',
                 '&:hover': { bgcolor: '#f7ca00', boxShadow: 'none' }
               }}
@@ -316,7 +316,7 @@ export default function CustomerAddressesPage() {
               sx={{
                 minHeight: 260,
                 border: '2px dashed #94a3b8',
-                borderRadius: 2,
+                borderRadius: 1,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -335,7 +335,7 @@ export default function CustomerAddressesPage() {
                 sx={{
                   width: 56,
                   height: 56,
-                  borderRadius: '50%',
+                  borderRadius: '4px',
                   bgcolor: '#e0f2fe',
                   display: 'flex',
                   alignItems: 'center',
@@ -365,7 +365,7 @@ export default function CustomerAddressesPage() {
                   elevation={0}
                   sx={{
                     minHeight: 260,
-                    borderRadius: 2,
+                    borderRadius: 1,
                     border: isDefault ? '2px solid #0284c7' : '1px solid #d5d9d9',
                     bgcolor: '#ffffff',
                     p: 2.5,
@@ -499,7 +499,7 @@ export default function CustomerAddressesPage() {
           onClose={handleCloseModal}
           maxWidth="sm"
           fullWidth
-          PaperProps={{ sx: { borderRadius: 2 } }}
+          PaperProps={{ sx: { borderRadius: 1 } }}
         >
           <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
             <Box>
@@ -691,7 +691,7 @@ export default function CustomerAddressesPage() {
                   fontWeight: 800,
                   textTransform: 'none',
                   px: 4,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   boxShadow: 'none',
                   '&:hover': { bgcolor: '#f7ca00', boxShadow: 'none' }
                 }}

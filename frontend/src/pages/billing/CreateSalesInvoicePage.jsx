@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import {
@@ -7,14 +7,16 @@ import {
   TableHead, TableRow, Paper, Stack, Chip, TextField, InputAdornment,
   IconButton, Grid, Autocomplete, MenuItem, Select, FormControl,
   InputLabel, Divider, CircularProgress, Tooltip, Switch, FormControlLabel,
-  Dialog, DialogTitle, DialogContent, DialogActions
+  Dialog, DialogTitle, DialogContent, DialogActions, Alert, Checkbox
 } from '@mui/material';
 import {
   ArrowBack, Save, Print, Add, Delete, Search, CheckCircle,
-  AccountCircle, PersonAdd, Business, Close, QrCodeScanner
+  AccountCircle, PersonAdd, Business, Close, QrCodeScanner, ContentCopy,
+  Email, WhatsApp, Edit, Send, Drafts
 } from '@mui/icons-material';
 import { DashboardHeader } from '../../components/dashboard';
 import { billingService } from '../../services/billingServices';
+import { crmService } from '../../services/crmServices';
 import { useActiveCompany } from '../../hooks/useActiveCompany';
 
 const INDIAN_STATES = [
@@ -34,9 +36,28 @@ const COMMON_UNITS = ['PCS', 'KG', 'LTR', 'GMS', 'MTR', 'BOX', 'PACKET', 'SET'];
 
 export default function CreateSalesInvoicePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialDealId = searchParams.get('dealId') ? parseInt(searchParams.get('dealId'), 10) : null;
+  const initialQuoteId = searchParams.get('quoteId') ? parseInt(searchParams.get('quoteId'), 10) : null;
+  const initialCustomerId = searchParams.get('customerId') ? parseInt(searchParams.get('customerId'), 10) : null;
+  const initialEditId = searchParams.get('editId') ? parseInt(searchParams.get('editId'), 10) : null;
+
   const { user } = useSelector(s => s.caAuth || {});
   const activeCompany = useActiveCompany();
   const companyId = user?.companyId || parseInt(localStorage.getItem('companyId') || '3');
+
+  const [editingInvoiceId, setEditingInvoiceId] = useState(initialEditId);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [savedInvoiceMeta, setSavedInvoiceMeta] = useState(null);
+
+  // CRM Deal / Quote Auto-Fill Context
+  const [dealContext, setDealContext] = useState(null);
+  const [resolvedQuoteId, setResolvedQuoteId] = useState(initialQuoteId);
+  const [resolvedLeadId, setResolvedLeadId] = useState(null);
+  const [resolvedAssignedTo, setResolvedAssignedTo] = useState(null);
+  const [transactionNumber, setTransactionNumber] = useState('');
+  const [useCreditLimit, setUseCreditLimit] = useState(false);
+  const [clientApprovedCredit, setClientApprovedCredit] = useState(false);
 
   // Customer mode: registered vs ad-hoc (not in system)
   const [isAdHocCustomer, setIsAdHocCustomer] = useState(false);
@@ -79,28 +100,214 @@ export default function CreateSalesInvoicePage() {
   ]);
 
   // Submission & Print
+  const [initialLoading, setInitialLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [createdInvoice, setCreatedInvoice] = useState(null);
   const [printModalOpen, setPrintModalOpen] = useState(false);
 
   useEffect(() => {
     loadLookups();
-  }, [companyId]);
+  }, [companyId, initialEditId, initialDealId, initialQuoteId]);
 
   const loadLookups = async () => {
     try {
+      setInitialLoading(true);
       setProductsLoading(true);
       const [custRes, prodRes] = await Promise.all([
-        billingService.getCustomers(companyId, { page: 1, pageSize: 100 }),
+        billingService.getCustomers(companyId, { page: 1, pageSize: 200 }),
         billingService.getProducts(companyId, { page: 1, pageSize: 200 })
       ]);
-      setCustomers(custRes.data?.data?.items || []);
-      setProducts(prodRes.data?.data?.items || prodRes.data?.data || []);
+      const custList = custRes.data?.data?.items || [];
+      const prodList = prodRes.data?.data?.items || prodRes.data?.data || [];
+      setCustomers(custList);
+      setProducts(prodList);
+
+      // If editing an existing Draft / Invoice
+      if (initialEditId) {
+        try {
+          const invRes = await billingService.getSalesInvoiceById(companyId, initialEditId);
+          const inv = invRes.data?.data;
+          if (inv) {
+            setEditingInvoiceId(inv.id);
+            if (inv.customerId > 0) {
+              const foundCust = custList.find(c => c.id === inv.customerId);
+              if (foundCust) {
+                setSelectedCustomer(foundCust);
+                setIsAdHocCustomer(false);
+              } else {
+                setIsAdHocCustomer(true);
+                setAdHocName(inv.customerName || '');
+                setAdHocMobile(inv.customerMobile || '');
+                setAdHocGstin(inv.customerGstin || '');
+              }
+            } else {
+              setIsAdHocCustomer(true);
+              setAdHocName(inv.customerName || '');
+              setAdHocMobile(inv.customerMobile || '');
+              setAdHocGstin(inv.customerGstin || '');
+            }
+            if (inv.invoiceDate) setInvoiceDate(inv.invoiceDate.split('T')[0]);
+            if (inv.dueDate) setDueDate(inv.dueDate.split('T')[0]);
+            if (inv.placeOfSupply) {
+              const matchedState = INDIAN_STATES.find(
+                s => s.code === String(inv.placeOfSupply) || s.name.toLowerCase() === String(inv.placeOfSupply).toLowerCase()
+              );
+              setPlaceOfSupply(matchedState ? matchedState.code : '27');
+            }
+            if (inv.paymentMethod) setPaymentMethod(inv.paymentMethod);
+            if (inv.paidAmount > 0) setPaidAmount(String(inv.paidAmount));
+            if (inv.remarks) setRemarks(inv.remarks);
+            if (inv.transactionNumber) setTransactionNumber(inv.transactionNumber);
+            if (inv.quoteId) setResolvedQuoteId(inv.quoteId);
+            if (inv.leadId) setResolvedLeadId(inv.leadId);
+            if (inv.assignedTo) setResolvedAssignedTo(inv.assignedTo);
+            if (inv.items?.length > 0) {
+              setLineItems(inv.items.map(it => ({
+                productId: it.productId || 0,
+                itemName: it.itemName || '',
+                sku: it.sku || '',
+                barcode: it.barcode || '',
+                hsnCode: it.hsnCode || '',
+                quantity: it.quantity ?? 1,
+                unit: it.unit || 'PCS',
+                unitPrice: it.unitPrice ?? 0,
+                discountPercent: it.discountPercent ?? 0,
+                gstRate: it.gstRate ?? 18
+              })));
+            }
+            return;
+          }
+        } catch (err) {
+          console.error('Failed to load invoice for editing', err);
+          toast.error('Failed to load invoice for editing');
+        }
+      }
+
+      // Auto-fill from Deal / Approved Quotation / Customer query params
+      let targetCustomerId = initialCustomerId;
+      let loadedDeal = null;
+      let loadedQuote = null;
+
+      if (initialDealId) {
+        try {
+          const dealRes = await crmService.getDealById(companyId, initialDealId);
+          loadedDeal = dealRes.data?.data || null;
+          if (loadedDeal) {
+            if (!targetCustomerId && loadedDeal.customerId) targetCustomerId = loadedDeal.customerId;
+            setResolvedLeadId(loadedDeal.leadId || null);
+            setResolvedAssignedTo(loadedDeal.dealOwnerId || user?.id || null);
+          }
+
+          const quotesRes = await crmService.getQuotations(companyId, { dealId: initialDealId, page: 1, pageSize: 50 });
+          const dealQuotes = quotesRes.data?.data?.items || quotesRes.data?.items || [];
+          const preferred = (initialQuoteId && dealQuotes.find(q => q.id === initialQuoteId))
+            || dealQuotes.find(q => q.status === 'Accepted' || q.status === 'Approved')
+            || dealQuotes[0];
+
+          if (preferred?.id) {
+            const qRes = await crmService.getQuotationById(companyId, preferred.id);
+            loadedQuote = qRes.data?.data || qRes.data || null;
+          }
+        } catch (err) {
+          console.warn('Failed loading deal context for invoice', err);
+        }
+      } else if (initialQuoteId) {
+        try {
+          const qRes = await crmService.getQuotationById(companyId, initialQuoteId);
+          loadedQuote = qRes.data?.data || qRes.data || null;
+          if (loadedQuote?.customerId && !targetCustomerId) targetCustomerId = loadedQuote.customerId;
+        } catch (err) {
+          console.warn('Failed loading quote context for invoice', err);
+        }
+      }
+
+      if (loadedDeal || loadedQuote) {
+        const dealCustName = (loadedDeal?.customerName || loadedQuote?.customerName || '').trim();
+        const dealCustMobile = (loadedDeal?.customerMobile || loadedDeal?.contactMobile || '').trim();
+        let matchedCust = custList.find(c =>
+          (dealCustName && c.customerName?.trim().toLowerCase() === dealCustName.toLowerCase()) ||
+          (dealCustMobile && c.mobile?.trim() === dealCustMobile)
+        );
+        if (!matchedCust && dealCustName) {
+          try {
+            const saveCustRes = await billingService.saveCustomer(companyId, {
+              id: 0,
+              customerName: dealCustName,
+              mobile: dealCustMobile || '9999999999',
+              gstin: loadedQuote?.customerGstin || '',
+              billingAddress: loadedDeal?.address || '',
+              stateCode: '27'
+            });
+            const newCustId = saveCustRes.data?.data?.id || saveCustRes.data?.id || 0;
+            matchedCust = {
+              id: newCustId,
+              customerName: dealCustName,
+              mobile: dealCustMobile,
+              gstin: loadedQuote?.customerGstin || '',
+              stateCode: '27'
+            };
+            setCustomers(prev => [matchedCust, ...prev]);
+          } catch (saveCustErr) {
+            console.warn('Could not auto-create billing customer', saveCustErr);
+            matchedCust = {
+              id: 0,
+              customerName: dealCustName,
+              mobile: dealCustMobile,
+              gstin: loadedQuote?.customerGstin || ''
+            };
+            setCustomers(prev => [matchedCust, ...prev]);
+          }
+        }
+        if (matchedCust) {
+          handleCustomerSelect(matchedCust);
+        }
+      } else if (targetCustomerId) {
+        const matchedCust = custList.find(c => c.id === targetCustomerId);
+        if (matchedCust) handleCustomerSelect(matchedCust);
+      }
+
+      if (loadedQuote && Array.isArray(loadedQuote.items) && loadedQuote.items.length > 0) {
+        setResolvedQuoteId(loadedQuote.id);
+        setLineItems(loadedQuote.items.map(it => {
+          const matchedProd = prodList.find(p => p.id === it.productId || (it.sku && p.sku === it.sku));
+          const rawGst = it.taxPercent ?? it.gstRate ?? matchedProd?.gstRate ?? 18;
+          const validGst = [0, 5, 12, 18, 28].includes(Number(rawGst)) ? Number(rawGst) : 18;
+          return {
+            productId: it.productId || matchedProd?.id || 0,
+            itemName: it.productName || it.itemName || matchedProd?.productName || 'Item',
+            sku: it.sku || matchedProd?.sku || '',
+            barcode: matchedProd?.barcode || '',
+            hsnCode: matchedProd?.hsnCode || '',
+            quantity: Number(it.quantity || 1),
+            unit: matchedProd?.unit || 'PCS',
+            unitPrice: Number(it.unitPrice || 0),
+            discountPercent: Number(it.discountPercent || 0),
+            gstRate: validGst
+          };
+        }));
+      }
+
+      if (loadedDeal || loadedQuote) {
+        setDealContext({
+          dealId: loadedDeal?.id || initialDealId,
+          dealName: loadedDeal?.dealName || `Deal #${initialDealId}`,
+          dealCode: loadedDeal?.dealCode || '',
+          ownerName: loadedDeal?.dealOwnerName || user?.fullName || '',
+          quoteNumber: loadedQuote?.quoteNumber || '',
+          quoteStatus: loadedQuote?.status || '',
+          revisionNumber: loadedQuote?.revisionNumber || 1
+        });
+        // Default to Pending / 0 paid when billing a deal unless settled immediately
+        setPaymentMethod('Credit');
+        setPaidAmount('0');
+        toast.success(`Auto-filled invoice from ${loadedDeal?.dealName || 'Deal'}${loadedQuote ? ` & ${loadedQuote.quoteNumber}` : ''}`);
+      }
     } catch (err) {
       console.error(err);
       toast.error('Failed to load customers or products');
     } finally {
       setProductsLoading(false);
+      setInitialLoading(false);
     }
   };
 
@@ -232,7 +439,7 @@ export default function CreateSalesInvoicePage() {
   const roundOff = Math.round((grandTotal - rawTotal) * 100) / 100;
 
   // Save handler
-  const handleSave = async (shouldPrint = false) => {
+  const handleSave = async (shouldPrint = false, isDraft = false) => {
     // Validate customer
     let custId = 0;
     let custName = '';
@@ -267,12 +474,22 @@ export default function CreateSalesInvoicePage() {
     }
 
     const hasGst = !!(custGstin && custGstin.trim() !== '');
-    const effectivePaid = paidAmount === '' ? grandTotal : (parseFloat(paidAmount) || 0);
+    const effectivePaid = (useCreditLimit || paymentMethod === 'Credit Limit')
+      ? (paidAmount === '' || parseFloat(paidAmount) === 0 ? grandTotal : parseFloat(paidAmount))
+      : (paidAmount === '' ? grandTotal : (parseFloat(paidAmount) || 0));
+
+    if ((useCreditLimit || paymentMethod === 'Credit Limit') && !clientApprovedCredit) {
+      toast.error('Please confirm Client Approval to deduct payment from Customer Credit Limit');
+      return;
+    }
 
     const payload = {
       warehouseId: 0,
       customerId: custId,
       customerName: custName,
+      id: editingInvoiceId || 0,
+      status: isDraft ? 'Draft' : 'Posted',
+      isDraft,
       customerMobile: custMobile,
       customerGstin: custGstin,
       invoiceType: hasGst ? 'Tax Invoice' : 'Bill of Supply',
@@ -288,8 +505,15 @@ export default function CreateSalesInvoicePage() {
       roundOff,
       grandTotal,
       paidAmount: effectivePaid,
-      paymentMethod,
+      paymentMethod: useCreditLimit ? 'Credit Limit' : paymentMethod,
       remarks,
+      dealId: initialDealId || null,
+      quoteId: resolvedQuoteId || null,
+      leadId: resolvedLeadId || null,
+      assignedTo: resolvedAssignedTo || null,
+      transactionNumber: transactionNumber.trim() || null,
+      useCreditLimit: useCreditLimit || paymentMethod === 'Credit Limit',
+      clientApprovedCredit,
       items: validItems.map(i => ({
         productId: i.productId ? parseInt(i.productId) : null,
         itemName: i.itemName?.trim() || products.find(p => p.id === i.productId)?.productName || 'Item',
@@ -316,23 +540,34 @@ export default function CreateSalesInvoicePage() {
 
     try {
       setSubmitting(true);
-      const res = await billingService.createSalesInvoice(companyId, payload);
-      const newInvId = res.data?.data?.id;
+      const res = editingInvoiceId
+        ? await billingService.updateSalesInvoice(companyId, editingInvoiceId, payload)
+        : await billingService.createSalesInvoice(companyId, payload);
+      const newInvId = res.data?.data?.id || editingInvoiceId;
       const newInvNo = res.data?.data?.invoiceNo;
+      const newPublicToken = res.data?.data?.publicToken;
+      const savedStatus = res.data?.data?.status || (isDraft ? 'Draft' : 'Posted');
 
-      toast.success(`Tax Invoice created successfully! #${newInvNo}`);
+      setEditingInvoiceId(newInvId);
+      toast.success(isDraft ? `Draft Invoice saved! #${newInvNo}` : `Tax Invoice issued! #${newInvNo}`);
+
+      const meta = {
+        ...payload,
+        id: newInvId,
+        invoiceNo: newInvNo,
+        publicToken: newPublicToken,
+        status: savedStatus,
+        isDraft,
+        customerEmail: isAdHocCustomer ? '' : (selectedCustomer?.email || ''),
+        customerAddress: isAdHocCustomer ? adHocAddress : (selectedCustomer?.billingAddress || '')
+      };
+      setSavedInvoiceMeta(meta);
 
       if (shouldPrint) {
-        // Fetch or compose view for print
-        setCreatedInvoice({
-          ...payload,
-          id: newInvId,
-          invoiceNo: newInvNo,
-          customerAddress: isAdHocCustomer ? adHocAddress : (selectedCustomer?.billingAddress || '')
-        });
+        setCreatedInvoice(meta);
         setPrintModalOpen(true);
       } else {
-        navigate('/ca/billing/sales');
+        setShareModalOpen(true);
       }
     } catch (err) {
       console.error(err);
@@ -349,7 +584,7 @@ export default function CreateSalesInvoicePage() {
   return (
     <Box sx={{ width: '100%', boxSizing: 'border-box', pb: 8 }}>
       <DashboardHeader
-        title="Create GST Tax Invoice"
+        title={editingInvoiceId ? 'Edit GST Tax Invoice / Draft' : 'Create GST Tax Invoice'}
         subtitle="Issue multi-industry GST invoices for registered B2B clients, B2C consumers (Without GST), and walk-in counter sales"
         extraActions={
           <Stack direction="row" spacing={1.5}>
@@ -361,31 +596,62 @@ export default function CreateSalesInvoicePage() {
               Back to Sales Invoices
             </Button>
             <Button
-              variant="contained"
-              color="primary"
-              startIcon={<Save />}
-              onClick={() => handleSave(false)}
+              variant="outlined"
+              color="warning"
+              startIcon={<Drafts />}
+              onClick={() => handleSave(false, true)}
               disabled={submitting}
               sx={{ fontWeight: 700 }}
             >
-              {submitting ? <CircularProgress size={20} color="inherit" /> : 'Save Invoice'}
+              Save as Draft
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              startIcon={<Save />}
+              onClick={() => handleSave(false, false)}
+              disabled={submitting}
+              sx={{ fontWeight: 700 }}
+            >
+              {submitting ? <CircularProgress size={20} color="inherit" /> : 'Save & Issue'}
             </Button>
             <Button
               variant="contained"
               color="success"
               startIcon={<Print />}
-              onClick={() => handleSave(true)}
+              onClick={() => handleSave(true, false)}
               disabled={submitting}
               sx={{ fontWeight: 700 }}
             >
-              Save & Print Invoice
+              Save & Print
             </Button>
           </Stack>
         }
       />
 
+      {dealContext && (
+        <Alert severity="info" sx={{ mb: 2.5, borderRadius: 1.5, fontWeight: 600 }}>
+          <strong>CRM Deal Billing Active:</strong> {dealContext.dealName} ({dealContext.dealCode})
+          {dealContext.quoteNumber ? ` • Auto-filled from Quotation ${dealContext.quoteNumber} (Rev ${dealContext.revisionNumber} • ${dealContext.quoteStatus})` : ''}
+          {dealContext.ownerName ? ` • Assigned Rep: ${dealContext.ownerName}` : ''}
+        </Alert>
+      )}
+
+      {initialLoading ? (
+        <Card sx={{ p: 6, textAlign: 'center', borderRadius: 1.5, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <CircularProgress size={36} sx={{ mb: 2 }} />
+          <Typography variant="subtitle1" fontWeight={700} color="text.primary">
+            {initialEditId ? 'Loading invoice details...' : initialDealId ? 'Loading deal & quotation items...' : 'Loading customer & product catalog...'}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+            Please wait while we prepare the invoice builder.
+          </Typography>
+        </Card>
+      ) : (
+        <>
+
       {/* ── SECTION 1: CUSTOMER & INVOICE DETAILS ────────────────────────── */}
-      <Card sx={{ p: 3, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 3, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5, flexWrap: 'wrap', gap: 1.5 }}>
           <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
             <AccountCircle color="primary" />
@@ -538,7 +804,7 @@ export default function CreateSalesInvoicePage() {
       </Card>
 
       {/* ── SECTION 2: MULTI-INDUSTRY LINE ITEMS ──────────────────────────── */}
-      <Card sx={{ p: 3, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 3, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Typography variant="h6" fontWeight={700}>
             Invoice Items (Kirana, Apparel, Electronics & Hardware)
@@ -551,7 +817,7 @@ export default function CreateSalesInvoicePage() {
           />
         </Box>
 
-        <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2 }}>
+        <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 1 }}>
           <Table size="small">
             <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
               <TableRow>
@@ -690,7 +956,7 @@ export default function CreateSalesInvoicePage() {
       {/* ── SECTION 3: PAYMENT SETTLEMENT & SUMMARY ───────────────────────── */}
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 7 }}>
-          <Card sx={{ p: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ p: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="h6" fontWeight={700} gutterBottom>
               Payment & Settlement
             </Typography>
@@ -702,14 +968,19 @@ export default function CreateSalesInvoicePage() {
                   <Select
                     value={paymentMethod}
                     label="Payment Method"
-                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setPaymentMethod(val);
+                      setUseCreditLimit(val === 'Credit Limit');
+                    }}
                   >
                     <MenuItem value="Cash">Cash</MenuItem>
                     <MenuItem value="UPI">UPI / QR Code</MenuItem>
                     <MenuItem value="Card">Debit / Credit Card</MenuItem>
                     <MenuItem value="Bank Transfer">Bank Transfer (NEFT/RTGS)</MenuItem>
                     <MenuItem value="Cheque">Cheque</MenuItem>
-                    <MenuItem value="Credit">Credit / Unpaid</MenuItem>
+                    <MenuItem value="Credit Limit">Customer Credit Limit (Client Approved)</MenuItem>
+                    <MenuItem value="Credit">Pending / Due</MenuItem>
                   </Select>
                 </FormControl>
               </Grid>
@@ -731,6 +1002,36 @@ export default function CreateSalesInvoicePage() {
                 />
               </Grid>
 
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Transaction / UTR / Cheque Number"
+                  placeholder="e.g. UTR-98234190 or CHQ-001"
+                  value={transactionNumber}
+                  onChange={(e) => setTransactionNumber(e.target.value)}
+                />
+              </Grid>
+
+              {(useCreditLimit || paymentMethod === 'Credit Limit') && (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={clientApprovedCredit}
+                        onChange={(e) => setClientApprovedCredit(e.target.checked)}
+                        color="primary"
+                      />
+                    }
+                    label={
+                      <Typography variant="body2" fontWeight={700}>
+                        Client Approved Credit Limit Deduction
+                      </Typography>
+                    }
+                  />
+                </Grid>
+              )}
+
               <Grid size={{ xs: 12 }}>
                 <TextField
                   fullWidth
@@ -748,7 +1049,7 @@ export default function CreateSalesInvoicePage() {
         </Grid>
 
         <Grid size={{ xs: 12, md: 5 }}>
-          <Card sx={{ p: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ p: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="h6" fontWeight={700} gutterBottom>
               Tax & Invoice Summary
             </Typography>
@@ -801,17 +1102,29 @@ export default function CreateSalesInvoicePage() {
               </Box>
             </Stack>
 
-            <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+            <Stack direction="row" spacing={1.5} sx={{ mt: 3 }}>
+              <Button
+                fullWidth
+                variant="outlined"
+                color="warning"
+                size="large"
+                startIcon={<Drafts />}
+                onClick={() => handleSave(false, true)}
+                disabled={submitting}
+                sx={{ py: 1.5, fontWeight: 700 }}
+              >
+                Save Draft
+              </Button>
               <Button
                 fullWidth
                 variant="outlined"
                 color="primary"
                 size="large"
-                onClick={() => handleSave(false)}
+                onClick={() => handleSave(false, false)}
                 disabled={submitting}
                 sx={{ py: 1.5, fontWeight: 700 }}
               >
-                Save Invoice
+                Save & Issue
               </Button>
               <Button
                 fullWidth
@@ -819,7 +1132,7 @@ export default function CreateSalesInvoicePage() {
                 color="success"
                 size="large"
                 startIcon={<Print />}
-                onClick={() => handleSave(true)}
+                onClick={() => handleSave(true, false)}
                 disabled={submitting}
                 sx={{ py: 1.5, fontWeight: 800 }}
               >
@@ -829,6 +1142,8 @@ export default function CreateSalesInvoicePage() {
           </Card>
         </Grid>
       </Grid>
+        </>
+      )}
 
       {/* ── OFFICIAL A4 GST TAX INVOICE PRINT MODAL ───────────────────────── */}
       <Dialog
@@ -836,7 +1151,7 @@ export default function CreateSalesInvoicePage() {
         onClose={() => { setPrintModalOpen(false); navigate('/ca/billing/sales'); }}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
           <Typography variant="h6" fontWeight={800}>A4 Tax Invoice Preview</Typography>
@@ -852,7 +1167,7 @@ export default function CreateSalesInvoicePage() {
                 p: 4,
                 bgcolor: '#ffffff',
                 border: '1px solid #cbd5e1',
-                borderRadius: 2,
+                borderRadius: 1,
                 fontFamily: '"Inter", sans-serif',
                 '@media print': {
                   position: 'fixed',
@@ -912,7 +1227,7 @@ export default function CreateSalesInvoicePage() {
                     </Grid>
 
                     {/* Buyer Details */}
-                    <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', mb: 3 }}>
+                    <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0', mb: 3 }}>
                       <Typography variant="caption" fontWeight={700} color="text.secondary">
                         {isB2C ? 'CUSTOMER / RETAIL BUYER DETAILS' : 'BILL TO / BUYER DETAILS'}
                       </Typography>
@@ -986,7 +1301,7 @@ export default function CreateSalesInvoicePage() {
                     {/* Totals & Bank Details */}
                     <Grid container spacing={3}>
                       <Grid size={{ xs: 6 }}>
-                        <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+                        <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
                           <Typography variant="caption" fontWeight={700} color="text.secondary">
                             PAYMENT INFORMATION
                           </Typography>
@@ -1060,6 +1375,151 @@ export default function CreateSalesInvoicePage() {
           </Button>
           <Button variant="contained" color="primary" startIcon={<Print />} onClick={handlePrintTrigger}>
             Print / Save PDF
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── VERIFY, SEND & SHARE INVOICE POPUP ───────────────────────────── */}
+      <Dialog
+        open={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 2 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 800, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0' }}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <CheckCircle color="success" />
+            <span>{savedInvoiceMeta?.isDraft ? 'Draft Invoice Saved — Verify & Share' : 'Invoice Created — Verify & Share'}</span>
+          </Stack>
+          <IconButton size="small" onClick={() => setShareModalOpen(false)}>
+            <Close />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ pt: 2.5 }}>
+          {savedInvoiceMeta && (
+            <Stack spacing={2}>
+              <Alert severity={savedInvoiceMeta.isDraft ? 'warning' : 'success'} sx={{ fontWeight: 600 }}>
+                Invoice <strong>#{savedInvoiceMeta.invoiceNo}</strong> ({savedInvoiceMeta.status}) for{' '}
+                <strong>{savedInvoiceMeta.customerName}</strong> — Total:{' '}
+                <strong>₹{Number(savedInvoiceMeta.grandTotal || 0).toLocaleString('en-IN')}</strong>
+              </Alert>
+
+              {savedInvoiceMeta.publicToken && (
+                <Box sx={{ p: 1.5, bgcolor: '#f8fafc', borderRadius: 1.5, border: '1px solid #e2e8f0' }}>
+                  <Typography variant="caption" color="text.secondary" fontWeight={700} display="block" gutterBottom>
+                    CLIENT PAYMENT & VERIFICATION LINK
+                  </Typography>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <TextField
+                      fullWidth
+                      size="small"
+                      value={`${window.location.origin}/invoice/${savedInvoiceMeta.publicToken}`}
+                      InputProps={{ readOnly: true, sx: { fontFamily: 'monospace', fontSize: '0.8rem' } }}
+                    />
+                    <Button
+                      variant="contained"
+                      size="small"
+                      startIcon={<ContentCopy />}
+                      onClick={() => {
+                        navigator.clipboard.writeText(`${window.location.origin}/invoice/${savedInvoiceMeta.publicToken}`);
+                        toast.success('Invoice link copied!');
+                      }}
+                    >
+                      Copy
+                    </Button>
+                  </Stack>
+                </Box>
+              )}
+
+              <Typography variant="subtitle2" fontWeight={700} sx={{ pt: 0.5 }}>
+                Send to Client or Edit Again
+              </Typography>
+              <Grid container spacing={1.5}>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    color="primary"
+                    startIcon={<Email />}
+                    onClick={async () => {
+                      const url = `${window.location.origin}/invoice/${savedInvoiceMeta.publicToken || ''}`;
+                      await billingService.sendInvoice(companyId, savedInvoiceMeta.id, {
+                        channel: 'Email',
+                        recipient: savedInvoiceMeta.customerEmail || savedInvoiceMeta.customerName
+                      });
+                      const subject = encodeURIComponent(`Invoice ${savedInvoiceMeta.invoiceNo} from ${activeCompany.companyName || 'Our Company'}`);
+                      const body = encodeURIComponent(`Hello ${savedInvoiceMeta.customerName},\n\nPlease find your invoice #${savedInvoiceMeta.invoiceNo} for ₹${Number(savedInvoiceMeta.grandTotal || 0).toLocaleString('en-IN')}.\n\nView & update payment details here:\n${url}\n\nThank you!`);
+                      window.open(`mailto:${savedInvoiceMeta.customerEmail || ''}?subject=${subject}&body=${body}`, '_blank');
+                      toast.success('Invoice marked as Sent (Email)');
+                    }}
+                  >
+                    Send via Email
+                  </Button>
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    color="success"
+                    startIcon={<WhatsApp />}
+                    onClick={async () => {
+                      const url = `${window.location.origin}/invoice/${savedInvoiceMeta.publicToken || ''}`;
+                      await billingService.sendInvoice(companyId, savedInvoiceMeta.id, {
+                        channel: 'WhatsApp',
+                        recipient: savedInvoiceMeta.customerMobile || savedInvoiceMeta.customerName
+                      });
+                      const phone = (savedInvoiceMeta.customerMobile || '').replace(/\D/g, '');
+                      const text = encodeURIComponent(`Hello ${savedInvoiceMeta.customerName}, please view & pay Invoice #${savedInvoiceMeta.invoiceNo} (₹${Number(savedInvoiceMeta.grandTotal || 0).toLocaleString('en-IN')}) here: ${url}`);
+                      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+                      toast.success('Invoice marked as Sent (WhatsApp)');
+                    }}
+                  >
+                    Send via WhatsApp
+                  </Button>
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    color="warning"
+                    startIcon={<Edit />}
+                    onClick={() => {
+                      setShareModalOpen(false);
+                      navigate(`/ca/billing/sales/new?editId=${savedInvoiceMeta.id}`, { replace: true });
+                    }}
+                  >
+                    Edit Again
+                  </Button>
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    startIcon={<Print />}
+                    onClick={() => {
+                      setShareModalOpen(false);
+                      setCreatedInvoice(savedInvoiceMeta);
+                      setPrintModalOpen(true);
+                    }}
+                  >
+                    Print / Preview A4
+                  </Button>
+                </Grid>
+              </Grid>
+            </Stack>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 2, borderTop: '1px solid #e2e8f0' }}>
+          <Button
+            variant="contained"
+            onClick={() => {
+              setShareModalOpen(false);
+              if (initialDealId) navigate(`/ca/crm/deals/${initialDealId}`);
+              else navigate('/ca/billing/sales');
+            }}
+          >
+            {initialDealId ? 'Back to Deal' : 'Go to Sales Invoices'}
           </Button>
         </DialogActions>
       </Dialog>

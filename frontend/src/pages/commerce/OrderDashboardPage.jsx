@@ -333,7 +333,7 @@ export default function OrderDashboardPage() {
             startIcon={<Add />}
             onClick={() => navigate('/ca/commerce/orders/new')}
             sx={{
-              borderRadius: 20,
+              borderRadius: 1,
               textTransform: 'none',
               fontWeight: 700,
               px: 2.2,
@@ -494,7 +494,7 @@ export default function OrderDashboardPage() {
                 <Stack spacing={1}>
                   {distributionData.map((d, i) => (
                     <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: d.color, flexShrink: 0 }} />
+                      <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: d.color, flexShrink: 0 }} />
                       <Box sx={{ minWidth: 0 }}>
                         <Typography variant="caption" noWrap sx={{ fontWeight: 600, fontSize: '0.72rem', color: '#475569', display: 'block' }}>
                           {d.name}
@@ -581,25 +581,25 @@ export default function OrderDashboardPage() {
                 label="Orders List"
                 size="small"
                 onClick={() => navigate('/ca/commerce/orders')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
               />
               <Chip
                 label="Customers"
                 size="small"
                 onClick={() => navigate('/ca/commerce/customers')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
               />
               <Chip
                 label="Dealers"
                 size="small"
                 onClick={() => navigate('/ca/commerce/dealers')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
               />
               <Chip
                 label="Settings"
                 size="small"
                 onClick={() => navigate('/ca/website')}
-                sx={{ borderRadius: 20, fontWeight: 600, bgcolor: alpha(successColor, 0.08), color: successColor }}
+                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(successColor, 0.08), color: successColor }}
               />
             </Stack>
           </DashboardCard>

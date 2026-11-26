@@ -16,7 +16,7 @@ export default function DashboardCard({
   return (
     <Card
       sx={{
-        borderRadius: 3,
+        borderRadius: 1,
         bgcolor: '#ffffff',
         border: '1px solid rgba(226, 232, 240, 0.8)',
         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.035), 0 1px 3px rgba(0, 0, 0, 0.02)',

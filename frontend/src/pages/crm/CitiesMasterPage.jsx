@@ -112,15 +112,15 @@ export default function CitiesMasterPage() {
       </Box>
 
       <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-        <Card sx={{ p: 2, flex: 1, borderRadius: 2, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+        <Card sx={{ p: 2, flex: 1, borderRadius: 1, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
           <Typography variant="body2" color="text.secondary">Total Cities</Typography>
           <Typography variant="h5" fontWeight="bold" color="primary.main">{totalCities}</Typography>
         </Card>
-        <Card sx={{ p: 2, flex: 1, borderRadius: 2, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+        <Card sx={{ p: 2, flex: 1, borderRadius: 1, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
           <Typography variant="body2" color="text.secondary">Active</Typography>
           <Typography variant="h5" fontWeight="bold" color="success.main">{activeCities}</Typography>
         </Card>
-        <Card sx={{ p: 2, flex: 1, borderRadius: 2, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+        <Card sx={{ p: 2, flex: 1, borderRadius: 1, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
           <Typography variant="body2" color="text.secondary">Inactive</Typography>
           <Typography variant="h5" fontWeight="bold" color="error.main">{inactiveCities}</Typography>
         </Card>
@@ -185,7 +185,7 @@ export default function CitiesMasterPage() {
       </Card>
 
       <Modal open={openModal} onClose={() => setOpenModal(false)}>
-        <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 400, bgcolor: 'background.paper', p: 4, borderRadius: 2 }}>
+        <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 400, bgcolor: 'background.paper', p: 4, borderRadius: 1 }}>
           <Typography variant="h6" mb={2}>{formData.id === 0 ? 'Add City' : 'Edit City'}</Typography>
           
           <FormControl fullWidth size="small" sx={{ mb: 2 }}>

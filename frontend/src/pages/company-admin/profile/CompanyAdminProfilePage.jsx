@@ -37,7 +37,7 @@ export default function CompanyAdminProfilePage() {
         
         {/* Left: Profile Card */}
         <Grid item xs={12} lg={4}>
-          <Card sx={{ height: '100%', borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', textAlign: 'center' }}>
+          <Card sx={{ height: '100%', borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', textAlign: 'center' }}>
             <CardContent sx={{ p: 4 }}>
               <Box sx={{ position: 'relative', display: 'inline-block', mb: 3 }}>
                 <Avatar
@@ -56,7 +56,7 @@ export default function CompanyAdminProfilePage() {
                   variant="contained"
                   sx={{
                     position: 'absolute', bottom: 0, right: 0,
-                    minWidth: 0, width: 36, height: 36, borderRadius: '50%', p: 0,
+                    minWidth: 0, width: 36, height: 36, borderRadius: '4px', p: 0,
                     boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
                   }}
                 >
@@ -75,7 +75,7 @@ export default function CompanyAdminProfilePage() {
               
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, textAlign: 'left' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main' }}>
+                  <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main' }}>
                     <Email fontSize="small" />
                   </Box>
                   <Box>
@@ -84,7 +84,7 @@ export default function CompanyAdminProfilePage() {
                   </Box>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Box sx={{ p: 1, borderRadius: 2, bgcolor: alpha(theme.palette.success.main, 0.1), color: 'success.main' }}>
+                  <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.success.main, 0.1), color: 'success.main' }}>
                     <Person fontSize="small" />
                   </Box>
                   <Box>
@@ -99,7 +99,7 @@ export default function CompanyAdminProfilePage() {
 
         {/* Right: Settings Form */}
         <Grid item xs={12} lg={8}>
-          <Card sx={{ height: '100%', borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column' }}>
+          <Card sx={{ height: '100%', borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column' }}>
             <CardContent sx={{ p: { xs: 3, md: 5 }, flexGrow: 1 }}>
               
               <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 1 }}>Personal Information</Typography>
@@ -174,7 +174,7 @@ export default function CompanyAdminProfilePage() {
               <Button
                 variant="contained"
                 startIcon={<Save />}
-                sx={{ minWidth: 160, py: 1.25, borderRadius: 2, fontWeight: 700, boxShadow: '0 8px 16px rgba(25,118,210,0.2)' }}
+                sx={{ minWidth: 160, py: 1.25, borderRadius: 1, fontWeight: 700, boxShadow: '0 8px 16px rgba(25,118,210,0.2)' }}
               >
                 Save Changes
               </Button>

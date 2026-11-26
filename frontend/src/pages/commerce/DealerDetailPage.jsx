@@ -133,7 +133,7 @@ export default function DealerDetailPage() {
         
         {/* Visit History Section (Phase 6 Integration) */}
         <Grid item xs={12}>
-          <Paper sx={{ p: 3, borderRadius: 3 }}>
+          <Paper sx={{ p: 3, borderRadius: 1 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Typography variant="h6" sx={{ fontWeight: 800 }}>Visit History</Typography>
               <Button size="small" variant="text" onClick={() => navigate(`/ca/field-sales/visits?dealerId=${id}`)}>View All</Button>

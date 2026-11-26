@@ -11,6 +11,8 @@ public class CompanyModuleDto
     public bool SaCustomerLoginEnabled { get; set; }
     public bool SaDealerLoginEnabled { get; set; }
     public bool BillingEnabled { get; set; }
+    public bool FieldSalesEnabled { get; set; } = true;
+    public bool InventoryEnabled { get; set; } = true;
     public DateTime UpdatedAt { get; set; }
 }
 
@@ -23,4 +25,6 @@ public class SaveCompanyModuleDto
     public bool SaCustomerLoginEnabled { get; set; }
     public bool SaDealerLoginEnabled { get; set; }
     public bool BillingEnabled { get; set; }
+    public bool FieldSalesEnabled { get; set; } = true;
+    public bool InventoryEnabled { get; set; } = true;
 }

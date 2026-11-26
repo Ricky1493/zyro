@@ -474,7 +474,7 @@ export default function StorefrontCheckoutPage() {
     return (
       <Box sx={{ bgcolor: '#eaeded', minHeight: '80vh', py: 8 }}>
         <Container maxWidth="md">
-          <Paper elevation={0} sx={{ p: 6, textAlign: 'center', borderRadius: 2, bgcolor: '#ffffff', border: '1px solid #e2e8f0' }}>
+          <Paper elevation={0} sx={{ p: 6, textAlign: 'center', borderRadius: 1, bgcolor: '#ffffff', border: '1px solid #e2e8f0' }}>
             <Typography variant="h5" fontWeight={800} color="#0f172a" gutterBottom>
               Your Cart is Empty
             </Typography>
@@ -525,10 +525,10 @@ export default function StorefrontCheckoutPage() {
           <Stack spacing={3}>
             
             {/* Step 1: Address Card */}
-            <Paper elevation={0} sx={{ p: 3.5, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+            <Paper elevation={0} sx={{ p: 3.5, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5, flexWrap: 'wrap', gap: 1 }}>
                 <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 800 }}>
+                  <Box sx={{ width: 28, height: 28, borderRadius: '4px', bgcolor: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 800 }}>
                     1
                   </Box>
                   Delivery Address
@@ -568,7 +568,7 @@ export default function StorefrontCheckoutPage() {
                           onClick={() => handleSelectAddress(addr)}
                           sx={{
                             p: 2,
-                            borderRadius: 2,
+                            borderRadius: 1,
                             cursor: 'pointer',
                             border: isSelected ? '2px solid #0284c7' : '1px solid #cbd5e1',
                             bgcolor: isSelected ? '#f0f9ff' : '#ffffff',
@@ -776,9 +776,9 @@ export default function StorefrontCheckoutPage() {
             </Paper>
 
             {/* Step 2: Payment Method Card */}
-            <Paper elevation={0} sx={{ p: 3.5, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+            <Paper elevation={0} sx={{ p: 3.5, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0' }}>
               <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ mb: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 800 }}>
+                <Box sx={{ width: 28, height: 28, borderRadius: '4px', bgcolor: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 800 }}>
                   2
                 </Box>
                 Select a Payment Method
@@ -792,7 +792,7 @@ export default function StorefrontCheckoutPage() {
                   sx={{
                     p: 2,
                     mb: 2,
-                    borderRadius: 2,
+                    borderRadius: 1,
                     cursor: 'pointer',
                     borderColor: paymentMode === 'Razorpay' ? '#0284c7' : '#e2e8f0',
                     bgcolor: paymentMode === 'Razorpay' ? '#f0f9ff' : '#ffffff',
@@ -821,7 +821,7 @@ export default function StorefrontCheckoutPage() {
                   onClick={() => setPaymentMode('COD')}
                   sx={{
                     p: 2,
-                    borderRadius: 2,
+                    borderRadius: 1,
                     cursor: 'pointer',
                     borderColor: paymentMode === 'COD' ? '#0284c7' : '#e2e8f0',
                     bgcolor: paymentMode === 'COD' ? '#f0f9ff' : '#ffffff',
@@ -847,9 +847,9 @@ export default function StorefrontCheckoutPage() {
             </Paper>
 
             {/* Step 3: Review Items */}
-            <Paper elevation={0} sx={{ p: 3.5, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+            <Paper elevation={0} sx={{ p: 3.5, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0' }}>
               <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ mb: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 800 }}>
+                <Box sx={{ width: 28, height: 28, borderRadius: '4px', bgcolor: '#0284c7', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 800 }}>
                   3
                 </Box>
                 Review Items and Delivery
@@ -878,7 +878,7 @@ export default function StorefrontCheckoutPage() {
           </Stack>
 
           {/* ── Right Order Summary Sidebar ── */}
-          <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0', position: { lg: 'sticky' }, top: 20 }}>
+          <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0', position: { lg: 'sticky' }, top: 20 }}>
             
             <Button
               fullWidth
@@ -950,7 +950,7 @@ export default function StorefrontCheckoutPage() {
           onClose={() => !savingModal && setAddressModalOpen(false)}
           maxWidth="sm"
           fullWidth
-          PaperProps={{ sx: { borderRadius: 2 } }}
+          PaperProps={{ sx: { borderRadius: 1 } }}
         >
           <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
             <Box>
@@ -1134,7 +1134,7 @@ export default function StorefrontCheckoutPage() {
                   fontWeight: 800,
                   textTransform: 'none',
                   px: 4,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   boxShadow: 'none',
                   '&:hover': { bgcolor: '#f7ca00', boxShadow: 'none' }
                 }}

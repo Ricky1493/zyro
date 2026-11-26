@@ -34,6 +34,46 @@ namespace CRMCommerce.BAL.Services
             return await _repo.GetSalesInvoiceByIdAsync(companyId, id);
         }
 
+        public async Task<(IEnumerable<SalesInvoiceDto> Items, int TotalCount)> GetCrmDealInvoicesAsync(int companyId, int? dealId, int? assignedToUserId, string search, string paymentStatus, string validationStatus, int page, int pageSize)
+        {
+            return await _repo.GetCrmDealInvoicesAsync(companyId, dealId, assignedToUserId, search, paymentStatus, validationStatus, page, pageSize);
+        }
+
+        public async Task<(bool Success, string Error)> SettleInvoicePaymentAsync(int companyId, int invoiceId, SettleInvoicePaymentDto dto, int userId)
+        {
+            return await _repo.SettleInvoicePaymentAsync(companyId, invoiceId, dto, userId);
+        }
+
+        public async Task<(bool Success, string Error)> ValidateInvoiceAsync(int companyId, int invoiceId, ValidateInvoiceDto dto, int userId)
+        {
+            return await _repo.ValidateInvoiceAsync(companyId, invoiceId, dto, userId);
+        }
+
+        public async Task<SalesInvoiceDto> GetPublicInvoiceByTokenAsync(string publicToken)
+        {
+            return await _repo.GetPublicInvoiceByTokenAsync(publicToken);
+        }
+
+        public async Task<(bool Success, string Error)> SubmitPublicInvoicePaymentAsync(string publicToken, SettleInvoicePaymentDto dto)
+        {
+            return await _repo.SubmitPublicInvoicePaymentAsync(publicToken, dto);
+        }
+
+        public async Task<(bool Success, string Error)> SendInvoiceAsync(int companyId, int invoiceId, SendInvoiceDto dto, int userId)
+        {
+            return await _repo.SendInvoiceAsync(companyId, invoiceId, dto, userId);
+        }
+
+        public async Task<(bool Success, string Error)> CancelInvoiceAsync(int companyId, int invoiceId, string reason, int userId)
+        {
+            return await _repo.CancelInvoiceAsync(companyId, invoiceId, reason, userId);
+        }
+
+        public async Task<IEnumerable<InvoiceLogDto>> GetInvoiceLogsAsync(int companyId, int invoiceId)
+        {
+            return await _repo.GetInvoiceLogsAsync(companyId, invoiceId);
+        }
+
         // ── PURCHASE BILLS ───────────────────────────────────────────────────
         public async Task<(int Id, string BillNo, string Error)> SavePurchaseBillAsync(int companyId, SavePurchaseBillDto dto, int userId)
         {

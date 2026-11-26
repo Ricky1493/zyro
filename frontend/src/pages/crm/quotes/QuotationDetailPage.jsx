@@ -2,18 +2,69 @@ import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Box, Card, CardContent, Typography, Button, IconButton, Chip,
+  Box, Card, CardContent, Typography, Button, IconButton, Chip, Alert,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Grid, Divider, CircularProgress, Dialog, DialogTitle, DialogContent,
   DialogActions, TextField, Tooltip, useTheme, alpha
 } from '@mui/material';
 import {
   ArrowBack, Print, Share, WhatsApp, ContentCopy, History, CheckCircle,
-  Add, OpenInNew, Receipt, VerifiedUser
+  Add, OpenInNew, Receipt, VerifiedUser, Check
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import PageHeader from '../../../components/common/PageHeader';
 import { crmService } from '../../../services/crmServices';
+import { companyService } from '../../../services/apiServices';
+import { getFullAssetUrl } from '../../../services/api';
+
+function numberToWordsINR(num) {
+  if (!num || isNaN(num) || num <= 0) return 'Zero Rupees Only';
+  const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+  const inWords = (n) => {
+    if (n < 20) return a[n];
+    const digit = n % 10;
+    return b[Math.floor(n / 10)] + (digit ? ' ' + a[digit] : '');
+  };
+
+  const parseSection = (val, label) => {
+    if (val === 0) return '';
+    let str = '';
+    if (val > 99) {
+      str += a[Math.floor(val / 100)] + ' Hundred ';
+      val %= 100;
+    }
+    if (val > 0) {
+      str += inWords(val) + ' ';
+    }
+    return str + (label ? label + ' ' : '');
+  };
+
+  let whole = Math.floor(num);
+  let paise = Math.round((num - whole) * 100);
+
+  let res = '';
+  const crore = Math.floor(whole / 10000000);
+  whole %= 10000000;
+  if (crore > 0) res += parseSection(crore, 'Crore');
+
+  const lakh = Math.floor(whole / 100000);
+  whole %= 100000;
+  if (lakh > 0) res += parseSection(lakh, 'Lakh');
+
+  const thousand = Math.floor(whole / 1000);
+  whole %= 1000;
+  if (thousand > 0) res += parseSection(thousand, 'Thousand');
+
+  if (whole > 0) res += parseSection(whole, '');
+
+  res = res.trim() + ' Rupees';
+  if (paise > 0) {
+    res += ' and ' + inWords(paise) + ' Paise';
+  }
+  return res.trim() + ' Only';
+}
 
 export default function QuotationDetailPage() {
   const theme = useTheme();
@@ -24,6 +75,7 @@ export default function QuotationDetailPage() {
 
   const [loading, setLoading] = useState(true);
   const [quote, setQuote] = useState(null);
+  const [companyInfo, setCompanyInfo] = useState(null);
   const [revisions, setRevisions] = useState([]);
 
   // Revise Dialog
@@ -38,6 +90,17 @@ export default function QuotationDetailPage() {
       const res = await crmService.getQuotationById(companyId, id);
       const data = res.data?.data || res.data || null;
       setQuote(data);
+
+      const targetCompanyId = data?.companyId || companyId;
+      if (targetCompanyId) {
+        try {
+          const compRes = await companyService.getById(targetCompanyId);
+          const comp = compRes.data?.data || compRes.data || null;
+          if (comp) setCompanyInfo(comp);
+        } catch (e) {
+          console.warn('Company detail fallback:', e);
+        }
+      }
 
       if (data?.id) {
         const revRes = await crmService.getQuotationRevisions(companyId, data.id);
@@ -91,6 +154,19 @@ export default function QuotationDetailPage() {
     }
   };
 
+  const handleApproveDiscount = async () => {
+    try {
+      await crmService.updateQuotationStatus(companyId, quote.id, {
+        status: 'Approved',
+        notes: 'Commercial discount approved by Senior Management'
+      });
+      toast.success('Commercial discount approved successfully! 🎯');
+      loadQuote();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to approve discount');
+    }
+  };
+
   if (loading) {
     return (
       <Box sx={{ p: 6, textAlign: 'center' }}>
@@ -111,64 +187,170 @@ export default function QuotationDetailPage() {
     );
   }
 
+  const compName = quote?.companyName?.trim() || companyInfo?.companyName?.trim() || user?.companyName?.trim() || user?.company_name?.trim() || 'Gabriel India';
+  const compLogo = quote?.companyLogo || companyInfo?.logoUrl || user?.companyLogo || user?.company_logo;
+  const compAddress = quote?.companyAddress || companyInfo?.address || user?.companyAddress;
+  const compGstin = quote?.companyGstin || companyInfo?.gstin || user?.gstin || '07AABCG1234F1Z5';
+  const compEmail = quote?.companyEmail || companyInfo?.email || user?.companyEmail;
+  const compMobile = quote?.companyMobile || companyInfo?.mobile || user?.companyMobile;
+  const compWebsite = quote?.companyWebsite || companyInfo?.websiteUrl;
+
+  const creatorName = quote?.createdByName || user?.fullName || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Ritesh Gautam';
+  const creatorDesignation = quote?.creatorDesignation || user?.designation || user?.roleName || 'Company Admin';
+  const creatorDepartment = quote?.creatorDepartment || user?.department || 'Administration';
+  const creatorEmail = quote?.creatorEmail || user?.email || 'ritesh@way2webworld.com';
+  const creatorMobile = quote?.creatorMobile || user?.mobile || companyInfo?.mobile || '7505363673';
+
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
-      <PageHeader
-        title={`Quotation ${quote.quoteNumber} (Rev ${quote.revisionNumber})`}
-        subtitle={`Associated Deal #${quote.dealId} • Status: ${quote.status}`}
-        action={
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            <Button
-              variant="outlined"
-              startIcon={<ArrowBack />}
-              onClick={() => navigate('/ca/crm/quotes')}
-              size="small"
-            >
-              Back
-            </Button>
-            <Button
-              variant="outlined"
-              color="success"
-              startIcon={<WhatsApp />}
-              onClick={shareWhatsApp}
-              size="small"
-            >
-              WhatsApp
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<ContentCopy />}
-              onClick={copyPublicLink}
-              size="small"
-            >
-              Copy Link
-            </Button>
-            <Button
-              variant="contained"
-              color="warning"
-              startIcon={<History />}
-              onClick={() => setReviseModalOpen(true)}
-              size="small"
-            >
-              Create Revision
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<Print />}
-              onClick={() => window.print()}
-              size="small"
-            >
-              Print
-            </Button>
-          </Box>
+    <Box sx={{ p: { xs: 1.5, md: 2.5 } }}>
+      {/* Print Specific CSS */}
+      <style>{`
+        @media print {
+          body, html {
+            background: #fff !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            font-size: 11px !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          nav, aside, header, .no-print, .MuiDrawer-root, .MuiAppBar-root {
+            display: none !important;
+          }
+          #printable-quotation {
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+          }
+          @page {
+            size: A4 portrait;
+            margin: 8mm 10mm;
+          }
+          .print-two-col {
+            display: flex !important;
+            flex-direction: row !important;
+            gap: 16px !important;
+            width: 100% !important;
+          }
+          .print-col-half {
+            flex: 1 !important;
+            width: 50% !important;
+          }
+          .print-col-terms {
+            flex: 1.25 !important;
+            width: 56% !important;
+          }
+          .print-col-summary {
+            flex: 1 !important;
+            width: 44% !important;
+          }
+          .print-avoid-break {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+          }
         }
-      />
+      `}</style>
+
+      <Box className="no-print">
+        <PageHeader
+          title={`Quotation ${quote.quoteNumber} (Rev ${quote.revisionNumber})`}
+          subtitle={`Associated Deal #${quote.dealId} • Status: ${quote.status}`}
+          action={
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              <Button
+                variant="outlined"
+                startIcon={<ArrowBack />}
+                onClick={() => navigate('/ca/crm/quotes')}
+                size="small"
+                sx={{ borderRadius: 1 }}
+              >
+                Back
+              </Button>
+              <Button
+                variant="outlined"
+                color="success"
+                startIcon={<WhatsApp />}
+                onClick={shareWhatsApp}
+                size="small"
+                sx={{ borderRadius: 1 }}
+              >
+                WhatsApp
+              </Button>
+              <Button
+                variant="outlined"
+                startIcon={<ContentCopy />}
+                onClick={copyPublicLink}
+                size="small"
+                sx={{ borderRadius: 1 }}
+              >
+                Copy Link
+              </Button>
+              <Button
+                variant="contained"
+                color="warning"
+                startIcon={<History />}
+                onClick={() => setReviseModalOpen(true)}
+                size="small"
+                sx={{ borderRadius: 1 }}
+              >
+                Create Revision
+              </Button>
+              <Button
+                variant="contained"
+                color="success"
+                startIcon={<Receipt />}
+                onClick={() => navigate(`/ca/billing/sales/new?quoteId=${quote.id}&dealId=${quote.dealId || ''}&customerId=${quote.customerId || ''}`)}
+                size="small"
+                sx={{ borderRadius: 1 }}
+              >
+                Generate Invoice
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<Print />}
+                onClick={() => window.print()}
+                size="small"
+                sx={{ borderRadius: 1 }}
+              >
+                Print / PDF
+              </Button>
+            </Box>
+          }
+        />
+      </Box>
+
+      {/* High Discount Warning & Approval */}
+      {Number(quote.discountPercent) > 15 && quote.status !== 'Approved' && quote.status !== 'Accepted' && (
+        <Alert
+          severity="warning"
+          className="no-print"
+          sx={{ mb: 3, fontWeight: 700 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              startIcon={<Check />}
+              variant="outlined"
+              onClick={handleApproveDiscount}
+              sx={{ borderRadius: 1 }}
+            >
+              Approve Discount
+            </Button>
+          }
+        >
+          Special Commercial Discount ({quote.discountPercent}%) exceeds standard 15% sales rep limit. Senior Manager / Director Approval Required.
+        </Alert>
+      )}
 
       {/* Proposal Acceptance / Order Won Banner */}
       {quote.status === 'Accepted' && (
         <Alert
           severity="success"
           icon={<CheckCircle fontSize="inherit" />}
+          className="no-print"
           sx={{ mb: 3, fontWeight: 700 }}
         >
           Customer Digitally Accepted This Proposal! Converted into Confirmed Sales Order. Deal Won!
@@ -176,125 +358,397 @@ export default function QuotationDetailPage() {
       )}
 
       {/* Main Printable Proposal Card */}
-      <Card sx={{ p: { xs: 2, md: 4 }, mb: 3, borderRadius: 2 }}>
+      <Card id="printable-quotation" sx={{ p: { xs: 2, md: 3.5 }, mb: 3, borderRadius: 1.5, border: '1px solid #e2e8f0' }}>
         {/* Header Block */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, pb: 3, borderBottom: 2, borderColor: 'primary.main' }}>
-          <Box>
-            <Typography variant="h4" fontWeight={900} color="primary.main">
-              COMMERCIAL PROPOSAL
-            </Typography>
-            <Typography variant="subtitle1" fontWeight={700} color="text.secondary">
-              {quote.companyName?.trim() || user?.companyName?.trim() || user?.company_name?.trim() || 'Way2WebWorld'}
-            </Typography>
+        <Box sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          flexWrap: { xs: 'wrap', md: 'nowrap' },
+          gap: 2.5,
+          pb: 2.5,
+          borderBottom: '2.5px solid',
+          borderColor: 'primary.main'
+        }}>
+          {/* Company Identity */}
+          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2.5, flex: 1, minWidth: 0 }}>
+            {compLogo && (
+              <Box
+                component="img"
+                src={getFullAssetUrl(compLogo)}
+                alt={compName || 'Company Logo'}
+                sx={{
+                  maxHeight: 70,
+                  maxWidth: 160,
+                  objectFit: 'contain',
+                  borderRadius: 1,
+                  bgcolor: '#fff',
+                  p: 0.5,
+                  border: '1px solid #e2e8f0',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+                }}
+              />
+            )}
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h4" fontWeight={900} color="primary.main" sx={{ letterSpacing: -0.5, lineHeight: 1.15 }}>
+                COMMERCIAL PROPOSAL
+              </Typography>
+              <Typography variant="h6" fontWeight={800} color="text.primary" sx={{ mt: 0.5 }}>
+                {compName}
+              </Typography>
+              {compAddress && (
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.3, lineHeight: 1.4 }}>
+                  {compAddress}
+                </Typography>
+              )}
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 0.8, alignItems: 'center' }}>
+                {compGstin && (
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: 'primary.dark', bgcolor: alpha(theme.palette.primary.main, 0.08), px: 1, py: 0.25, borderRadius: 0.5 }}>
+                    GSTIN: {compGstin}
+                  </Typography>
+                )}
+                {compEmail && (
+                  <Typography variant="caption" color="text.secondary">
+                    Email: {compEmail}
+                  </Typography>
+                )}
+                {compMobile && (
+                  <Typography variant="caption" color="text.secondary">
+                    Phone: {compMobile}
+                  </Typography>
+                )}
+                {compWebsite && (
+                  <Typography variant="caption" color="text.secondary">
+                    Web: {compWebsite}
+                  </Typography>
+                )}
+              </Box>
+            </Box>
           </Box>
-          <Box sx={{ textAlign: 'right' }}>
-            <Typography variant="h6" fontWeight={800}>{quote.quoteNumber}</Typography>
-            <Chip label={`Revision ${quote.revisionNumber}`} color="primary" size="small" sx={{ fontWeight: 800, mt: 0.5 }} />
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              Date: {new Date(quote.createdAt || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
-            </Typography>
-            <Typography variant="body2" color="error.main" fontWeight={700}>
-              Valid Until: {quote.validUntil ? new Date(quote.validUntil).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '30 Days'}
-            </Typography>
+
+          {/* Proposal Reference Metadata Badge Panel */}
+          <Box sx={{
+            bgcolor: alpha(theme.palette.primary.main, 0.03),
+            p: 1.5,
+            borderRadius: 1,
+            border: '1px solid #e2e8f0',
+            minWidth: { xs: '100%', sm: 260 },
+            textAlign: { xs: 'left', sm: 'right' }
+          }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'flex-start', sm: 'flex-end' }, gap: 1, mb: 0.8, pb: 0.5, borderBottom: '1px solid #e2e8f0' }}>
+              <Typography variant="h6" fontWeight={900} color="primary.main">{quote.quoteNumber}</Typography>
+              <Chip label={`Rev ${quote.revisionNumber}`} color="primary" size="small" sx={{ fontWeight: 800, height: 22 }} />
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1.5, py: 0.2 }}>
+              <Typography variant="caption" color="text.secondary">Issue Date:</Typography>
+              <Typography variant="caption" fontWeight={700}>{new Date(quote.createdAt || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</Typography>
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1.5, py: 0.2 }}>
+              <Typography variant="caption" color="text.secondary">Valid Until:</Typography>
+              <Typography variant="caption" color="error.main" fontWeight={800}>{quote.validUntil ? new Date(quote.validUntil).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '30 Days'}</Typography>
+            </Box>
+            {quote.dealCode && (
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1.5, py: 0.2 }}>
+                <Typography variant="caption" color="text.secondary">Deal Ref:</Typography>
+                <Typography variant="caption" fontWeight={700}>{quote.dealCode}</Typography>
+              </Box>
+            )}
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, pt: 0.6, mt: 0.4, borderTop: '1px dashed #cbd5e1' }}>
+              <Typography variant="caption" color="text.secondary">Status:</Typography>
+              <Chip
+                label={quote.status || 'Draft'}
+                size="small"
+                variant="outlined"
+                color={quote.status === 'Accepted' ? 'success' : quote.status === 'Approved' ? 'primary' : 'default'}
+                sx={{ fontWeight: 700, height: 20 }}
+              />
+            </Box>
           </Box>
         </Box>
 
-        {/* Customer & Deal Info */}
-        <Grid container spacing={3} sx={{ py: 3, borderBottom: 1, borderColor: 'divider' }}>
-          <Grid item xs={12} sm={6}>
-            <Typography variant="caption" color="text.secondary" fontWeight={800}>PREPARED FOR (ACCOUNT):</Typography>
-            <Typography variant="h6" fontWeight={800} sx={{ mt: 0.5 }}>
-              {quote.customerName || `Customer Account #${quote.customerId || 'Direct Client'}`}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Deal: {quote.dealName || `Deal #${quote.dealId}`} {quote.dealCode ? `(${quote.dealCode})` : ''}
-            </Typography>
-            {quote.customerMobile && (
-              <Typography variant="caption" color="text.secondary" display="block">
-                Phone: {quote.customerMobile} {quote.customerEmail ? `• ${quote.customerEmail}` : ''}
+        {/* Customer & Prepared By Info Grid (Full Width Side-by-Side Panels) */}
+        <Box className="print-two-col print-avoid-break" sx={{ display: 'flex', gap: 2, py: 2, borderBottom: '1px solid', borderColor: 'divider', width: '100%', flexDirection: { xs: 'column', sm: 'row' } }}>
+          <Box className="print-col-half" sx={{
+            flex: 1,
+            minWidth: 0,
+            p: 2,
+            borderRadius: 1,
+            bgcolor: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between'
+          }}>
+            <Box>
+              <Typography variant="caption" color="text.secondary" fontWeight={800} sx={{ letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                Prepared For (Client Account):
               </Typography>
-            )}
-          </Grid>
-          <Grid item xs={12} sm={6} sx={{ textAlign: { sm: 'right' } }}>
-            <Typography variant="caption" color="text.secondary" fontWeight={800}>PREPARED BY:</Typography>
-            <Typography variant="h6" fontWeight={800} sx={{ mt: 0.5 }}>
-              {quote.createdByName || user?.fullName || 'Sales Executive'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {quote.companyName?.trim() || user?.companyName?.trim() || user?.company_name?.trim() || 'Way2WebWorld'}
-            </Typography>
-          </Grid>
-        </Grid>
+              <Typography variant="h6" fontWeight={800} sx={{ mt: 0.5, color: 'text.primary' }}>
+                {quote.customerName || `Customer Account #${quote.customerId || 'Direct Client'}`}
+              </Typography>
+              {quote.contactPerson && (
+                <Typography variant="body2" fontWeight={700} color="primary.main" sx={{ mt: 0.2 }}>
+                  Attention: {quote.contactPerson}
+                </Typography>
+              )}
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.2 }}>
+                Deal: <strong>{quote.dealName || `Deal #${quote.dealId}`}</strong> {quote.dealCode ? `(${quote.dealCode})` : ''}
+              </Typography>
+            </Box>
+            <Box sx={{ mt: 1.5, pt: 1, borderTop: '1px dashed #cbd5e1' }}>
+              {(quote.customerMobile || quote.customerEmail) && (
+                <Box sx={{ mb: 0.3 }}>
+                  <Typography variant="caption" color="text.secondary" component="div">
+                    Contact: <strong>{quote.customerMobile || 'N/A'}</strong> {quote.customerEmail ? `• ${quote.customerEmail}` : ''}
+                  </Typography>
+                </Box>
+              )}
+              {quote.customerGstin && (
+                <Box>
+                  <Typography variant="caption" color="text.secondary" component="div">
+                    Tax ID (GSTIN): <strong>{quote.customerGstin}</strong>
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+          </Box>
+
+          <Box className="print-col-half" sx={{
+            flex: 1,
+            minWidth: 0,
+            p: 2,
+            borderRadius: 1,
+            bgcolor: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between'
+          }}>
+            <Box>
+              <Typography variant="caption" color="text.secondary" fontWeight={800} sx={{ letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                Prepared By (Issuing Representative):
+              </Typography>
+              <Typography variant="h6" fontWeight={800} sx={{ mt: 0.5, color: 'text.primary' }}>
+                {creatorName}
+              </Typography>
+              <Typography variant="body2" fontWeight={700} color="primary.main" sx={{ mt: 0.2 }}>
+                {creatorDesignation}{creatorDepartment ? ` • ${creatorDepartment}` : ''}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.2 }}>
+                Organization: <strong>{compName}</strong>
+              </Typography>
+            </Box>
+            <Box sx={{ mt: 1.5, pt: 1, borderTop: '1px dashed #cbd5e1' }}>
+              {(creatorEmail || creatorMobile) && (
+                <Box sx={{ mb: 0.3 }}>
+                  <Typography variant="caption" color="text.secondary" component="div">
+                    Direct Contact: <strong>{creatorEmail || ''}</strong> {creatorEmail && creatorMobile ? '• ' : ''}<strong>{creatorMobile || ''}</strong>
+                  </Typography>
+                </Box>
+              )}
+              <Box>
+                <Typography variant="caption" color="text.secondary" component="div">
+                  Branch / Hub: <strong>{compAddress ? compAddress.split(',')[0] : 'Headquarters'}</strong>
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
+        </Box>
 
         {/* Itemized Table */}
-        <TableContainer sx={{ my: 3 }}>
-          <Table>
-            <TableHead sx={{ bgcolor: alpha(theme.palette.primary.main, 0.05) }}>
+        <TableContainer sx={{ my: 2.5, border: '1px solid #e2e8f0', borderRadius: 1 }}>
+          <Table sx={{ minWidth: '100%' }}>
+            <TableHead sx={{ bgcolor: alpha(theme.palette.primary.main, 0.06) }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 800 }}>#</TableCell>
-                <TableCell sx={{ fontWeight: 800 }}>Item Description</TableCell>
-                <TableCell sx={{ fontWeight: 800 }}>SKU</TableCell>
-                <TableCell sx={{ fontWeight: 800 }} align="right">Qty</TableCell>
-                <TableCell sx={{ fontWeight: 800 }} align="right">Unit Price (₹)</TableCell>
-                <TableCell sx={{ fontWeight: 800 }} align="right">Disc %</TableCell>
-                <TableCell sx={{ fontWeight: 800 }} align="right">Line Total (₹)</TableCell>
+                <TableCell sx={{ fontWeight: 800, width: '5%', py: 1.5 }} align="center">#</TableCell>
+                <TableCell sx={{ fontWeight: 800, width: '38%', py: 1.5 }}>Item Description & Specifications</TableCell>
+                <TableCell sx={{ fontWeight: 800, width: '15%', py: 1.5 }} align="center">SKU Code</TableCell>
+                <TableCell sx={{ fontWeight: 800, width: '8%', py: 1.5 }} align="right">Qty</TableCell>
+                <TableCell sx={{ fontWeight: 800, width: '12%', py: 1.5 }} align="right">Unit Price (₹)</TableCell>
+                <TableCell sx={{ fontWeight: 800, width: '8%', py: 1.5 }} align="right">Disc %</TableCell>
+                <TableCell sx={{ fontWeight: 800, width: '14%', py: 1.5 }} align="right">Line Total (₹)</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {(quote.items || []).map((item, idx) => (
-                <TableRow key={item.id || idx}>
-                  <TableCell>{idx + 1}</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>{item.productName}</TableCell>
-                  <TableCell><Chip label={item.sku || 'GEN'} size="small" variant="outlined" /></TableCell>
-                  <TableCell align="right">{item.quantity}</TableCell>
-                  <TableCell align="right">₹{Number(item.unitPrice).toLocaleString('en-IN')}</TableCell>
-                  <TableCell align="right">{item.discountPercent}%</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 800 }}>
-                    ₹{Number(item.lineTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {(quote.items || []).map((item, idx) => {
+                const itemName = item.productName || item.itemName || item.item_name || item.sku || 'Product Item';
+                return (
+                  <TableRow key={item.id || idx} sx={{ '&:nth-of-type(even)': { bgcolor: '#fbfcfd' } }}>
+                    <TableCell align="center" sx={{ color: 'text.secondary', fontWeight: 600 }}>{idx + 1}</TableCell>
+                    <TableCell>
+                      <Typography variant="body2" fontWeight={700} color="text.primary">
+                        {itemName}
+                      </Typography>
+                      {item.description && (
+                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.3, lineHeight: 1.3 }}>
+                          {item.description}
+                        </Typography>
+                      )}
+                    </TableCell>
+                    <TableCell align="center">
+                      <Chip label={item.sku || 'GEN'} size="small" variant="outlined" sx={{ fontWeight: 700, fontSize: '0.75rem' }} />
+                    </TableCell>
+                    <TableCell align="right" sx={{ fontWeight: 700 }}>{item.quantity}</TableCell>
+                    <TableCell align="right">₹{Number(item.unitPrice).toLocaleString('en-IN')}</TableCell>
+                    <TableCell align="right" sx={{ color: item.discountPercent > 0 ? 'error.main' : 'text.secondary', fontWeight: item.discountPercent > 0 ? 700 : 400 }}>
+                      {item.discountPercent}%
+                    </TableCell>
+                    <TableCell align="right" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                      ₹{Number(item.lineTotal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </TableContainer>
 
-        {/* Financial Summary */}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 3 }}>
-          <Box sx={{ width: 340, p: 2, bgcolor: alpha(theme.palette.primary.main, 0.03), borderRadius: 2 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="body2" color="text.secondary">Gross Subtotal:</Typography>
-              <Typography variant="body2" fontWeight={700}>₹{Number(quote.subtotal || 0).toLocaleString('en-IN')}</Typography>
+        {/* Bottom Section: Terms & Conditions on Left, Financial Summary on Right */}
+        <Box className="print-two-col print-avoid-break" sx={{ display: 'flex', gap: 2, width: '100%', flexDirection: { xs: 'column', md: 'row' }, my: 2 }}>
+          {/* Left Column: Commercial Terms, Dispatch & Remittance */}
+          <Box className="print-col-terms" sx={{
+            flex: { xs: '1 1 100%', md: '1.25 1 0' },
+            minWidth: 0,
+            p: 2,
+            bgcolor: '#f8fafc',
+            borderRadius: 1,
+            border: '1px solid #e2e8f0',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between'
+          }}>
+            <Box>
+              <Typography variant="caption" fontWeight={800} color="text.secondary" sx={{ letterSpacing: 0.8, textTransform: 'uppercase' }}>
+                Commercial Terms & Delivery Conditions
+              </Typography>
+              <Typography variant="body2" sx={{ whiteSpace: 'pre-line', mt: 1, lineHeight: 1.5, color: 'text.primary' }}>
+                {quote.termsAndConditions || '1. Payment terms: 50% advance along with purchase order confirmation, balance 50% prior to dispatch.'}
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 0.8, lineHeight: 1.4, color: 'text.secondary', fontSize: '0.8125rem' }}>
+                2. Delivery & Transit: Dispatch within 3-5 business days upon advance realization. Standard transit insurance included.
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 0.8, lineHeight: 1.4, color: 'text.secondary', fontSize: '0.8125rem' }}>
+                3. Warranty: Standard manufacturer OEM warranty applies against manufacturing defects.
+              </Typography>
             </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="body2" color="text.secondary">Discount Applied ({quote.discountPercent || 0}%):</Typography>
-              <Typography variant="body2" color="error.main" fontWeight={700}>-₹{Number(quote.discountAmount || 0).toLocaleString('en-IN')}</Typography>
+            <Box sx={{ mt: 2, pt: 1, borderTop: '1px dashed #cbd5e1' }}>
+              <Box sx={{ mb: 0.5 }}>
+                <Typography variant="caption" color="text.secondary" component="div">
+                  Remittance / Bank Reference: <strong>Electronic NEFT/RTGS Transfer</strong>
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary" component="div">
+                  For inquiries or adjustments, please quote proposal <strong>{quote.quoteNumber}</strong>.
+                </Typography>
+              </Box>
             </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="body2" color="text.secondary">GST Taxes:</Typography>
-              <Typography variant="body2" fontWeight={700}>+₹{Number(quote.taxAmount || 0).toLocaleString('en-IN')}</Typography>
+          </Box>
+
+          {/* Right Column: Complete Financial Ledger & Amount in Words */}
+          <Box className="print-col-summary" sx={{
+            flex: { xs: '1 1 100%', md: '1 1 0' },
+            minWidth: 0,
+            p: 2,
+            bgcolor: alpha(theme.palette.primary.main, 0.04),
+            borderRadius: 1,
+            border: '1px solid #e2e8f0',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between'
+          }}>
+            <Box>
+              <Typography variant="caption" fontWeight={800} color="text.secondary" component="div" sx={{ letterSpacing: 0.8, textTransform: 'uppercase', mb: 1 }}>
+                Financial Breakdown & Taxes
+              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+                <Typography variant="body2" color="text.secondary">Gross Subtotal:</Typography>
+                <Typography variant="body2" fontWeight={700}>₹{Number(quote.subtotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+                <Typography variant="body2" color="text.secondary">Discount Applied ({quote.discountPercent || 0}%):</Typography>
+                <Typography variant="body2" color="error.main" fontWeight={700}>-₹{Number(quote.discountAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+                <Typography variant="body2" color="text.secondary">Taxable Net Amount:</Typography>
+                <Typography variant="body2" fontWeight={700}>₹{Number((quote.subtotal || 0) - (quote.discountAmount || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+                <Typography variant="body2" color="text.secondary">GST Taxes (18%):</Typography>
+                <Typography variant="body2" fontWeight={700}>+₹{Number(quote.taxAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+              </Box>
+              <Divider sx={{ my: 1, borderColor: '#cbd5e1' }} />
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <Typography variant="h6" fontWeight={800}>Grand Total:</Typography>
+                <Typography variant="h5" fontWeight={900} color="primary.main">
+                  ₹{Number(quote.grandTotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </Typography>
+              </Box>
             </Box>
-            <Divider sx={{ my: 1 }} />
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="h6" fontWeight={800}>Grand Total:</Typography>
-              <Typography variant="h5" fontWeight={900} color="primary.main">
-                ₹{Number(quote.grandTotal || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+            <Box sx={{ mt: 1.5, pt: 1, borderTop: '1px dashed #cbd5e1' }}>
+              <Typography variant="caption" color="text.secondary" fontWeight={700} component="div" sx={{ mb: 0.25 }}>
+                Amount in Words:
+              </Typography>
+              <Typography variant="caption" color="text.primary" fontWeight={600} component="div" sx={{ fontStyle: 'italic' }}>
+                {numberToWordsINR(Number(quote.grandTotal || 0))}
               </Typography>
             </Box>
           </Box>
         </Box>
 
-        {/* Terms & Notes */}
-        <Box sx={{ p: 2, bgcolor: '#f9fafb', borderRadius: 2 }}>
-          <Typography variant="caption" fontWeight={800} color="text.secondary">TERMS & CONDITIONS:</Typography>
-          <Typography variant="body2" sx={{ whiteSpace: 'pre-line', mt: 0.5 }}>
-            {quote.termsAndConditions || 'Payment terms: 50% advance, balance before dispatch.'}
-          </Typography>
+        {/* Signature & Sign-off Block for Print & Formal Authorization */}
+        <Box className="print-two-col print-avoid-break" sx={{
+          mt: 2.5,
+          pt: 2,
+          borderTop: '2px dashed #cbd5e1',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          width: '100%',
+          flexDirection: { xs: 'column', sm: 'row' },
+          gap: 2.5
+        }}>
+          <Box className="print-col-half" sx={{ flex: 1, minWidth: 0 }}>
+            <Box sx={{ mb: 0.5 }}>
+              <Typography variant="caption" color="text.secondary" fontWeight={800} component="div">
+                CLIENT ACCEPTANCE & CONFIRMATION
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="text.secondary" component="div">
+                I hereby accept this commercial proposal and approve the specifications and terms.
+              </Typography>
+            </Box>
+            <Box sx={{ width: '100%', maxWidth: 260, height: 36, borderBottom: '1.5px solid #64748b', mt: 2 }} />
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', maxWidth: 260, mt: 0.4 }}>
+              <Typography variant="caption" color="text.secondary">Authorized Client Signature</Typography>
+              <Typography variant="caption" color="text.secondary">Date & Official Stamp</Typography>
+            </Box>
+          </Box>
+
+          <Box className="print-col-half" sx={{ flex: 1, minWidth: 0, textAlign: { xs: 'left', sm: 'right' } }}>
+            <Box sx={{ mb: 0.5 }}>
+              <Typography variant="caption" color="text.secondary" fontWeight={800} component="div">
+                FOR {compName.toUpperCase()}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="text.secondary" component="div">
+                Authorized Commercial Directorate
+              </Typography>
+            </Box>
+            <Box sx={{ width: '100%', maxWidth: 260, height: 36, borderBottom: '1.5px solid #64748b', mt: 2, ml: { sm: 'auto' } }} />
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', maxWidth: 260, mt: 0.4, ml: { sm: 'auto' } }}>
+              <Typography variant="caption" color="text.secondary">Authorized Signatory</Typography>
+              <Typography variant="caption" color="text.secondary">Corporate Seal</Typography>
+            </Box>
+          </Box>
         </Box>
       </Card>
 
       {/* Revision History Card */}
       {revisions.length > 1 && (
-        <Card sx={{ p: 3, borderRadius: 2 }}>
+        <Card className="no-print" sx={{ p: 3, borderRadius: 1 }}>
           <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}>
             Proposal Revision History
           </Typography>

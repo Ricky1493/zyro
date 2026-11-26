@@ -49,7 +49,7 @@ export default function OutstandingTrackingScreen() {
 
       {/* ── Content Container ── */}
       <Box sx={{ px: { xs: 2, md: 4 }, mt: -4 }}>
-        <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
           {loading ? (
             <Box sx={{ p: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
               <CircularProgress size={42} sx={{ color: '#1a237e' }} />

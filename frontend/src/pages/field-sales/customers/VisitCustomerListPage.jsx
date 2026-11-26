@@ -155,14 +155,14 @@ export default function VisitCustomerListPage() {
           variant="contained"
           startIcon={<AddIcon />}
           onClick={handleOpenAdd}
-          sx={{ borderRadius: 2, px: 2.5 }}
+          sx={{ borderRadius: 1, px: 2.5 }}
         >
           Add Customer
         </Button>
       </Stack>
 
       {/* Filters Card */}
-      <Card sx={{ p: 2, mb: 3, borderRadius: 2 }}>
+      <Card sx={{ p: 2, mb: 3, borderRadius: 1 }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="center" flexWrap="wrap">
           {/* Search */}
           <TextField
@@ -274,7 +274,7 @@ export default function VisitCustomerListPage() {
       </Card>
 
       {/* Table Card */}
-      <Card sx={{ borderRadius: 2, overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: 1, overflow: 'hidden' }}>
         {error && (
           <Alert severity="error" sx={{ m: 2 }}>
             {error}

@@ -182,7 +182,7 @@ export default function BillingAccountingPage() {
       />
 
       {/* Tabs */}
-      <Card sx={{ p: 2, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 2, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Tabs
           value={tab}
           onChange={(_, v) => setTab(v)}
@@ -198,7 +198,7 @@ export default function BillingAccountingPage() {
 
       {/* ── TAB 0: CHART OF ACCOUNTS ──────────────────────────────────────── */}
       {tab === 0 && (
-        <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+        <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
           <TableContainer component={Paper} elevation={0}>
             <Table size="small">
               <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
@@ -261,7 +261,7 @@ export default function BillingAccountingPage() {
 
       {/* ── TAB 1 & 2: VOUCHERS & DAY BOOK ─────────────────────────────────── */}
       {(tab === 1 || tab === 2) && (
-        <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+        <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
           <TableContainer component={Paper} elevation={0}>
             <Table size="small">
               <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
@@ -323,7 +323,7 @@ export default function BillingAccountingPage() {
 
       {/* ── TAB 3: TRIAL BALANCE ──────────────────────────────────────────── */}
       {tab === 3 && (
-        <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+        <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
           <TableContainer component={Paper} elevation={0}>
             <Table size="small">
               <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
@@ -391,7 +391,7 @@ export default function BillingAccountingPage() {
         onClose={() => setNewJvModalOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ fontWeight: 800, borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>Post Double-Entry Journal Voucher (JV)</span>
@@ -428,7 +428,7 @@ export default function BillingAccountingPage() {
             ACCOUNTING ENTRIES (Debit must equal Credit)
           </Typography>
 
-          <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2, mb: 2 }}>
+          <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 1, mb: 2 }}>
             <Table size="small">
               <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
                 <TableRow>
@@ -539,7 +539,7 @@ export default function BillingAccountingPage() {
         onClose={() => setVoucherModalOpen(false)}
         maxWidth="sm"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0' }}>
           <Box>
@@ -560,7 +560,7 @@ export default function BillingAccountingPage() {
               <Typography variant="body2" sx={{ mb: 2 }}>
                 <strong>Narration:</strong> {viewVoucher.narration || '-'}
               </Typography>
-              <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2 }}>
+              <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 1 }}>
                 <Table size="small">
                   <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
                     <TableRow>

@@ -25,7 +25,7 @@ const TYPE_CONFIG = {
 const STATUS_COLOR = {
   New: 'default', Contacted: 'primary', Interested: 'success',
   'Follow-Up': 'warning', 'Quotation Sent': 'info',
-  Converted: 'success', Closed: 'default', Lost: 'error',
+  'Convert to Deal': 'success', Converted: 'success', Closed: 'default', Lost: 'error',
 };
 
 function TabPanel(props) {
@@ -41,7 +41,7 @@ function TabPanel(props) {
 function StatCard({ label, value, sub, subRight, progress, color = 'primary' }) {
   const theme = useTheme();
   return (
-    <Card sx={{ p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', height: '100%' }}>
+    <Card sx={{ p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', height: '100%' }}>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.72rem', letterSpacing: '0.07em' }}>
         {label}
       </Typography>
@@ -51,7 +51,7 @@ function StatCard({ label, value, sub, subRight, progress, color = 'primary' }) 
         {subRight !== undefined && <Typography variant="body2" fontWeight={600}>{subRight}</Typography>}
       </Box>
       {progress !== undefined && (
-        <LinearProgress variant="determinate" value={Math.min(progress, 100)} color={color} sx={{ height: 6, borderRadius: 3 }} />
+        <LinearProgress variant="determinate" value={Math.min(progress, 100)} color={color} sx={{ height: 6, borderRadius: 1 }} />
       )}
     </Card>
   );
@@ -84,7 +84,7 @@ function AssignedLeadsTab({ companyId, employeeId, employeeName }) {
   if (loading) return <Box sx={{ display:'flex', justifyContent:'center', py:6 }}><CircularProgress /></Box>;
 
   if (!leads.length) return (
-    <Card sx={{ p:5, borderRadius:3, border:`1px solid ${theme.palette.divider}`, boxShadow:'none', textAlign:'center' }}>
+    <Card sx={{ p:5, borderRadius: 1, border:`1px solid ${theme.palette.divider}`, boxShadow:'none', textAlign:'center' }}>
       <Group sx={{ fontSize: 48, color: 'text.disabled', mb: 2 }} />
       <Typography variant="h6" sx={{ fontWeight: 700, mb:1 }}>No Leads Assigned</Typography>
       <Typography variant="body2" color="text.secondary">
@@ -94,7 +94,7 @@ function AssignedLeadsTab({ companyId, employeeId, employeeName }) {
   );
 
   return (
-    <Paper elevation={0} sx={{ border:`1px solid ${theme.palette.divider}`, borderRadius:3, overflow:'hidden' }}>
+    <Paper elevation={0} sx={{ border:`1px solid ${theme.palette.divider}`, borderRadius: 1, overflow:'hidden' }}>
       <TableContainer>
         <Table size="small">
           <TableHead>
@@ -166,7 +166,7 @@ function FollowupsTab({ companyId, employeeId, employeeName }) {
   if (loading) return <Box sx={{ display:'flex', justifyContent:'center', py:6 }}><CircularProgress /></Box>;
 
   if (!activities.length) return (
-    <Card sx={{ p:5, borderRadius:3, border:`1px solid ${theme.palette.divider}`, boxShadow:'none', textAlign:'center' }}>
+    <Card sx={{ p:5, borderRadius: 1, border:`1px solid ${theme.palette.divider}`, boxShadow:'none', textAlign:'center' }}>
       <History sx={{ fontSize: 48, color: 'text.disabled', mb: 2 }} />
       <Typography variant="h6" sx={{ fontWeight: 700, mb:1 }}>No Activities Found</Typography>
       <Typography variant="body2" color="text.secondary">
@@ -181,7 +181,7 @@ function FollowupsTab({ companyId, employeeId, employeeName }) {
         const cfg = TYPE_CONFIG[f.followupType] || { color:'#6b7280', bg:'#f3f4f6', Icon: History };
         const Icon = cfg.Icon;
         return (
-          <Card key={f.id} sx={{ borderRadius: 2.5, border:`1px solid ${theme.palette.divider}`, boxShadow:'none', overflow:'hidden' }}>
+          <Card key={f.id} sx={{ borderRadius: 1.5, border:`1px solid ${theme.palette.divider}`, boxShadow:'none', overflow:'hidden' }}>
             <Box sx={{ display:'flex', gap:0, alignItems:'stretch' }}>
               {/* Colour strip */}
               <Box sx={{ width:5, bgcolor: cfg.color, flexShrink:0 }} />
@@ -293,7 +293,7 @@ export default function EmployeeProfilePage() {
         <Box sx={{ height:48, background:`linear-gradient(135deg, ${theme.palette.primary.dark}, ${theme.palette.primary.main})`, borderTopLeftRadius:16, borderTopRightRadius:16 }} />
         <Box sx={{ p:{ xs:2.5, md:4 }, display:'flex', flexWrap:'wrap', gap:4, position:'relative' }}>
           <Box sx={{
-            width:80, height:80, borderRadius:3, mt:-6,
+            width:80, height:80, borderRadius: 1, mt:-6,
             background:`linear-gradient(135deg, ${theme.palette.secondary.main}, ${theme.palette.secondary.dark})`,
             display:'flex', alignItems:'center', justifyContent:'center',
             boxShadow:`0 8px 24px ${alpha(theme.palette.secondary.main, 0.4)}`,
@@ -399,7 +399,7 @@ export default function EmployeeProfilePage() {
             </Grid>
             {perf && (
               <Grid item xs={12}>
-                <Card sx={{ p:2.5, borderRadius:3, border:`1px solid ${theme.palette.divider}`, boxShadow:'none' }}>
+                <Card sx={{ p:2.5, borderRadius: 1, border:`1px solid ${theme.palette.divider}`, boxShadow:'none' }}>
                   <Grid container spacing={3} justifyContent="center">
                     {[
                       { label:'Total Assigned', value: perf.totalAssigned, color:'primary' },

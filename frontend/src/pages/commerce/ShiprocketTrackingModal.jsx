@@ -52,7 +52,7 @@ export default function ShiprocketTrackingModal({ open, onClose, awbCode, compan
         ) : (
           <Box>
             {/* Quick status bar */}
-            <Paper elevation={0} sx={{ p: 2, bgcolor: '#faf5ff', border: '1px solid #ede9fe', borderRadius: 2, mb: 3 }}>
+            <Paper elevation={0} sx={{ p: 2, bgcolor: '#faf5ff', border: '1px solid #ede9fe', borderRadius: 1, mb: 3 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#6d28d9' }}>
                   {tracking?.currentStatus || tracking?.currentStatusText || 'IN TRANSIT'}
@@ -80,7 +80,7 @@ export default function ShiprocketTrackingModal({ open, onClose, awbCode, compan
                 {tracking.scans.map((scan, i) => (
                   <Box key={i} sx={{ display: 'flex', gap: 2 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                      <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: i === 0 ? '#7c3aed' : '#cbd5e1', mt: 0.5 }} />
+                      <Box sx={{ width: 12, height: 12, borderRadius: '4px', bgcolor: i === 0 ? '#7c3aed' : '#cbd5e1', mt: 0.5 }} />
                       {i < tracking.scans.length - 1 && (
                         <Box sx={{ width: 2, flex: 1, bgcolor: '#e2e8f0', my: 0.5, minHeight: 28 }} />
                       )}

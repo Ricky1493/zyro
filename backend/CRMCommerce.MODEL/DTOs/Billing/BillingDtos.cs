@@ -32,7 +32,10 @@ namespace CRMCommerce.MODEL.DTOs.Billing
 
     public class SaveSalesInvoiceDto
     {
+        public int Id { get; set; }
         public int WarehouseId { get; set; }
+        public string Status { get; set; } // 'Draft' | 'Posted'
+        public bool IsDraft { get; set; }
         public int CustomerId { get; set; }
         public string CustomerName { get; set; }
         public string CustomerMobile { get; set; }
@@ -50,10 +53,73 @@ namespace CRMCommerce.MODEL.DTOs.Billing
         public decimal RoundOff { get; set; }
         public decimal GrandTotal { get; set; }
         public decimal PaidAmount { get; set; }
-        public string PaymentMethod { get; set; } = "Cash"; // 'Cash', 'UPI', 'Card', 'Due'
+        public string PaymentMethod { get; set; } = "Cash"; // 'Cash', 'UPI', 'Card', 'Credit Limit', 'Due'
         public string Remarks { get; set; }
         public int PosShiftId { get; set; }
+        public int? DealId { get; set; }
+        public int? QuoteId { get; set; }
+        public int? LeadId { get; set; }
+        public int? AssignedTo { get; set; }
+        public string TransactionNumber { get; set; }
+        public bool UseCreditLimit { get; set; }
+        public bool ClientApprovedCredit { get; set; }
         public List<SalesInvoiceItemDto> Items { get; set; } = new();
+    }
+
+    public class InvoicePaymentDto
+    {
+        public int Id { get; set; }
+        public int InvoiceId { get; set; }
+        public decimal Amount { get; set; }
+        public string PaymentMode { get; set; }
+        public string TransactionNumber { get; set; }
+        public bool UsedCreditLimit { get; set; }
+        public string SubmittedByType { get; set; }
+        public int? SubmittedById { get; set; }
+        public string ValidationStatus { get; set; }
+        public int? ValidatedBy { get; set; }
+        public DateTime? ValidatedAt { get; set; }
+        public string Remarks { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class SettleInvoicePaymentDto
+    {
+        public decimal Amount { get; set; }
+        public string PaymentMode { get; set; } = "UPI";
+        public string TransactionNumber { get; set; }
+        public bool UseCreditLimit { get; set; }
+        public bool ClientApprovedCredit { get; set; }
+        public string Remarks { get; set; }
+        public string SubmittedByType { get; set; } = "CRM";
+    }
+
+    public class ValidateInvoiceDto
+    {
+        public string ValidationStatus { get; set; } = "Verified"; // 'Verified' | 'Rejected'
+        public string Remarks { get; set; }
+    }
+
+    public class InvoiceLogDto
+    {
+        public int Id { get; set; }
+        public int InvoiceId { get; set; }
+        public string ActionType { get; set; }
+        public string Description { get; set; }
+        public string ActorType { get; set; }
+        public string ActorName { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class SendInvoiceDto
+    {
+        public string Channel { get; set; } = "Email"; // 'Email' | 'WhatsApp' | 'Link'
+        public string Recipient { get; set; }
+    }
+
+    public class CancelInvoiceDto
+    {
+        public string Reason { get; set; }
     }
 
     public class SalesInvoiceDto
@@ -66,6 +132,7 @@ namespace CRMCommerce.MODEL.DTOs.Billing
         public int CustomerId { get; set; }
         public string CustomerName { get; set; }
         public string CustomerMobile { get; set; }
+        public string CustomerEmail { get; set; }
         public string CustomerGstin { get; set; }
         public string InvoiceType { get; set; }
         public DateTime InvoiceDate { get; set; }
@@ -91,7 +158,26 @@ namespace CRMCommerce.MODEL.DTOs.Billing
         public string StateCode { get; set; }
         public int ItemsCount { get; set; }
         public DateTime CreatedAt { get; set; }
+        public int? DealId { get; set; }
+        public string DealName { get; set; }
+        public string DealCode { get; set; }
+        public int? QuoteId { get; set; }
+        public int? LeadId { get; set; }
+        public int? AssignedTo { get; set; }
+        public string AssignedToName { get; set; }
+        public string TransactionNumber { get; set; }
+        public string PublicToken { get; set; }
+        public decimal CreditLimitUsed { get; set; }
+        public decimal CustomerCreditLimit { get; set; }
+        public decimal CustomerCreditUsed { get; set; }
+        public string ValidationStatus { get; set; }
+        public int? ValidatedBy { get; set; }
+        public string ValidatedByName { get; set; }
+        public DateTime? ValidatedAt { get; set; }
+        public string ValidationRemarks { get; set; }
         public List<SalesInvoiceItemDto> Items { get; set; } = new();
+        public List<InvoicePaymentDto> Payments { get; set; } = new();
+        public List<InvoiceLogDto> Logs { get; set; } = new();
     }
 
     // ── PURCHASE BILLS ───────────────────────────────────────────────────────

@@ -534,7 +534,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                             ))}
                           </Box>
                         ) : (
-                          <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px dashed #cbd5e1' }}>
+                          <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px dashed #cbd5e1' }}>
                             <Typography variant="body2" color="text.secondary" fontSize="0.85rem">
                               All genuine spares for {formatCategoryName(activeRootNode.nodeName)} manufactured to precision OEM tolerances.
                             </Typography>
@@ -596,7 +596,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                             p: 2.5,
                             bgcolor: '#0f172a',
                             color: '#ffffff',
-                            borderRadius: 3,
+                            borderRadius: 1,
                             border: '1px solid #334155',
                             height: '100%',
                             display: 'flex',
@@ -623,7 +623,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                             fullWidth
                             variant="contained"
                             onClick={() => handleNavigate(`/shop?nodeId=${activeRootNode.id}&nodeName=${encodeURIComponent(activeRootNode.nodeName)}`)}
-                            sx={{ bgcolor: '#febd69', color: '#111827', fontWeight: 700, fontSize: '0.82rem', textTransform: 'none', borderRadius: 2, py: 1, '&:hover': { bgcolor: '#f3a847' } }}
+                            sx={{ bgcolor: '#febd69', color: '#111827', fontWeight: 700, fontSize: '0.82rem', textTransform: 'none', borderRadius: 1, py: 1, '&:hover': { bgcolor: '#f3a847' } }}
                           >
                             Explore {formatCategoryName(activeRootNode.nodeName)} Catalog
                           </Button>
@@ -635,7 +635,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                     <>
                       {/* Column 1: Category Info */}
                       <Grid item xs={12} md={4}>
-                        <Box sx={{ p: 2.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 3, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <Box sx={{ p: 2.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                           <Box>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
                               <Avatar sx={{ bgcolor: '#10b981', color: '#ffffff', width: 42, height: 42 }}>
@@ -658,7 +658,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                           <Button
                             variant="contained"
                             onClick={() => handleNavigate(`/shop?nodeId=${activeRootNode.id}&nodeName=${encodeURIComponent(activeRootNode.nodeName)}`)}
-                            sx={{ bgcolor: '#10b981', color: '#ffffff', fontWeight: 700, textTransform: 'none', borderRadius: 2, '&:hover': { bgcolor: '#059669' } }}
+                            sx={{ bgcolor: '#10b981', color: '#ffffff', fontWeight: 700, textTransform: 'none', borderRadius: 1, '&:hover': { bgcolor: '#059669' } }}
                           >
                             Browse All {formatCategoryName(activeRootNode.nodeName)} Spares &rarr;
                           </Button>
@@ -683,7 +683,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                                 sx={{
                                   p: 2,
                                   border: '1px solid #e2e8f0',
-                                  borderRadius: 2,
+                                  borderRadius: 1,
                                   cursor: 'pointer',
                                   display: 'flex',
                                   alignItems: 'center',
@@ -722,7 +722,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                               </Box>
                             ))
                           ) : (
-                            <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2 }}>
+                            <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1 }}>
                               <Typography variant="body2" color="text.secondary">
                                 Products for this category are being updated.
                               </Typography>
@@ -733,7 +733,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
 
                       {/* Column 4: B2B Fleet Quote */}
                       <Grid item xs={12} md={3}>
-                        <Box sx={{ p: 2.5, bgcolor: '#064e3b', color: '#ffffff', borderRadius: 3, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <Box sx={{ p: 2.5, bgcolor: '#064e3b', color: '#ffffff', borderRadius: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                           <Box>
                             <Chip
                               icon={<VerifiedUser sx={{ fontSize: 14, color: '#34d399 !important' }} />}
@@ -753,7 +753,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                             fullWidth
                             variant="contained"
                             onClick={() => { setActiveMegaMenu(null); if (onOpenEnquiry) onOpenEnquiry(); }}
-                            sx={{ bgcolor: '#34d399', color: '#064e3b', fontWeight: 700, fontSize: '0.82rem', textTransform: 'none', borderRadius: 2, py: 1, '&:hover': { bgcolor: '#10b981' } }}
+                            sx={{ bgcolor: '#34d399', color: '#064e3b', fontWeight: 700, fontSize: '0.82rem', textTransform: 'none', borderRadius: 1, py: 1, '&:hover': { bgcolor: '#10b981' } }}
                           >
                             Request Bulk Quote
                           </Button>
@@ -779,7 +779,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                           onClick={() => handleNavigate(`/shop?nodeId=${cat.id}&nodeName=${encodeURIComponent(cat.nodeName)}`)}
                           sx={{
                             p: 2,
-                            borderRadius: 2,
+                            borderRadius: 1,
                             bgcolor: '#f8fafc',
                             border: '1px solid #e2e8f0',
                             cursor: 'pointer',
@@ -864,7 +864,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
 
                   {/* Quick Support & Tracking Card */}
                   <Grid item xs={12} sm={12} md={4}>
-                    <Box sx={{ p: 2.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2.5, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                    <Box sx={{ p: 2.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 1.5, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                       <Box>
                         <Typography variant="subtitle2" fontWeight={800} color="#0f172a" textTransform="uppercase" letterSpacing={0.5} sx={{ mb: 2 }}>
                           Quick Support & Orders
@@ -877,7 +877,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                               p: 1.5,
                               bgcolor: '#ffffff',
                               border: '1px solid #e2e8f0',
-                              borderRadius: 2,
+                              borderRadius: 1,
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
@@ -899,7 +899,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                               p: 1.5,
                               bgcolor: '#ffffff',
                               border: '1px solid #e2e8f0',
-                              borderRadius: 2,
+                              borderRadius: 1,
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
@@ -927,7 +927,7 @@ export default function StoreCategoryNav({ companyId: propCompanyId, onOpenEnqui
                           color: '#334155',
                           fontWeight: 700,
                           textTransform: 'none',
-                          borderRadius: 2,
+                          borderRadius: 1,
                           '&:hover': { borderColor: '#94a3b8', bgcolor: '#ffffff' }
                         }}
                       >

@@ -201,7 +201,7 @@ export default function FaqsManager() {
         </Box>
       )}
 
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: 'hidden' } }}>
+      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1, overflow: 'hidden' } }}>
         <Box sx={{ px: 3, pt: 3, pb: 2, background: 'linear-gradient(135deg, #455a64 0%, #78909c 100%)', color: 'white' }}>
           <Typography variant="h6" sx={{ fontWeight: 700 }}>
             {formData.id ? '✏️ Edit FAQ' : '➕ Add FAQ'}
@@ -232,17 +232,17 @@ export default function FaqsManager() {
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Button onClick={() => setOpenDialog(false)} variant="outlined" sx={{ borderRadius: 2 }}>Cancel</Button>
-          <Button variant="contained" onClick={handleSave} startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : <Save />} disabled={isSaving} sx={{ borderRadius: 2 }}>
+          <Button onClick={() => setOpenDialog(false)} variant="outlined" sx={{ borderRadius: 1 }}>Cancel</Button>
+          <Button variant="contained" onClick={handleSave} startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : <Save />} disabled={isSaving} sx={{ borderRadius: 1 }}>
             {isSaving ? 'Saving...' : 'Save FAQ'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Confirm Delete Dialog */}
-      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <Box sx={{ p: 3, textAlign: 'center' }}>
-          <Box sx={{ width: 56, height: 56, borderRadius: '50%', bgcolor: 'error.50', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
+          <Box sx={{ width: 56, height: 56, borderRadius: '4px', bgcolor: 'error.50', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2 }}>
             <Delete sx={{ color: 'error.main', fontSize: 28 }} />
           </Box>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Confirm Delete</Typography>
@@ -250,13 +250,13 @@ export default function FaqsManager() {
             Are you sure you want to delete the FAQ <strong>"{deleteTarget?.label}"</strong>? This action cannot be undone.
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
-            <Button variant="outlined" onClick={() => setDeleteTarget(null)} sx={{ borderRadius: 2, minWidth: 100 }}>Cancel</Button>
+            <Button variant="outlined" onClick={() => setDeleteTarget(null)} sx={{ borderRadius: 1, minWidth: 100 }}>Cancel</Button>
             <Button
               variant="contained"
               color="error"
               disabled={isSaving}
               startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : <Delete />}
-              sx={{ borderRadius: 2, minWidth: 100 }}
+              sx={{ borderRadius: 1, minWidth: 100 }}
               onClick={() => handleDelete(deleteTarget.id)}
             >
               {isSaving ? 'Deleting...' : 'Delete'}

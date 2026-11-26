@@ -95,7 +95,7 @@ export default function DashboardProgressTable({
                       color: statusColor,
                       fontWeight: 700,
                       fontSize: '0.7rem',
-                      borderRadius: 20,
+                      borderRadius: 1,
                       height: 22,
                       border: `1px solid ${alpha(statusColor, 0.2)}`,
                     }}

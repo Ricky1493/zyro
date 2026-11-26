@@ -26,7 +26,7 @@ export default function DashboardKpiCard({
     <Card
       onClick={onClick}
       sx={{
-        borderRadius: 3,
+        borderRadius: 1,
         bgcolor: '#ffffff',
         border: '1px solid rgba(226, 232, 240, 0.8)',
         boxShadow: '0 4px 18px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02)',
@@ -52,7 +52,7 @@ export default function DashboardKpiCard({
           sx={{
             width: 34,
             height: 34,
-            borderRadius: 2.2,
+            borderRadius: 1,
             bgcolor: alpha(accentColor, 0.08),
             color: accentColor,
             display: 'flex',

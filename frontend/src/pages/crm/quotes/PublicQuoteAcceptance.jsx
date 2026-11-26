@@ -11,6 +11,7 @@ import {
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { crmService } from '../../../services/crmServices';
+import { getFullAssetUrl } from '../../../services/api';
 
 export default function PublicQuoteAcceptance() {
   const { publicToken } = useParams();
@@ -92,7 +93,7 @@ export default function PublicQuoteAcceptance() {
   if (error || !quote) {
     return (
       <Container maxWidth="sm" sx={{ py: 10 }}>
-        <Alert severity="error" sx={{ p: 3, borderRadius: 2 }}>
+        <Alert severity="error" sx={{ p: 3, borderRadius: 1 }}>
           <Typography variant="h6" fontWeight={800}>Proposal Unavailable</Typography>
           <Typography variant="body2" sx={{ mt: 1 }}>{error || 'The requested quotation link is invalid or expired.'}</Typography>
         </Alert>
@@ -104,16 +105,39 @@ export default function PublicQuoteAcceptance() {
     <Box sx={{ bgcolor: '#f3f4f6', minHeight: '100vh', py: 4 }}>
       <Container maxWidth="lg" sx={{ width: '100%', px: { xs: 2, md: 3 } }}>
         {/* Top Header Card */}
-        <Paper elevation={0} sx={{ p: 4, mb: 3, borderRadius: 3, border: '1px solid #e5e7eb' }}>
+        <Paper elevation={0} sx={{ p: 4, mb: 3, borderRadius: 1, border: '1px solid #e5e7eb' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
-            <Box>
-              <Chip label="OFFICIAL COMMERCIAL PROPOSAL" color="primary" size="small" sx={{ fontWeight: 800, mb: 1 }} />
-              <Typography variant="h4" fontWeight={900} color="text.primary">
-                {quote.companyName || 'Way2WebWorld'}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Verified Vendor Portal • Quotation #{quote.quoteNumber} (Rev {quote.revisionNumber})
-              </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+              {quote.companyLogo && (
+                <Box
+                  component="img"
+                  src={getFullAssetUrl(quote.companyLogo)}
+                  alt={quote.companyName || 'Company Logo'}
+                  sx={{
+                    maxHeight: 60,
+                    maxWidth: 150,
+                    objectFit: 'contain',
+                    borderRadius: 1,
+                    bgcolor: '#fff',
+                    p: 0.5,
+                    border: '1px solid #e2e8f0'
+                  }}
+                />
+              )}
+              <Box>
+                <Chip label="OFFICIAL COMMERCIAL PROPOSAL" color="primary" size="small" sx={{ fontWeight: 800, mb: 1 }} />
+                <Typography variant="h4" fontWeight={900} color="text.primary">
+                  {quote.companyName || 'Gabriel India'}
+                </Typography>
+                {quote.companyAddress && (
+                  <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 450, mt: 0.2 }}>
+                    {quote.companyAddress}
+                  </Typography>
+                )}
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  Verified Vendor Portal • Quotation #{quote.quoteNumber} (Rev {quote.revisionNumber})
+                </Typography>
+              </Box>
             </Box>
             <Box sx={{ textAlign: { sm: 'right' } }}>
               <Typography variant="h5" fontWeight={900} color="primary.main">
@@ -134,7 +158,7 @@ export default function PublicQuoteAcceptance() {
           <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
             Itemized Goods & Services
           </Typography>
-          <TableContainer sx={{ border: '1px solid #e5e7eb', borderRadius: 2 }}>
+          <TableContainer sx={{ border: '1px solid #e5e7eb', borderRadius: 1 }}>
             <Table size="small">
               <TableHead sx={{ bgcolor: '#f9fafb' }}>
                 <TableRow>
@@ -150,7 +174,16 @@ export default function PublicQuoteAcceptance() {
                 {(quote.items || []).map((item, idx) => (
                   <TableRow key={idx}>
                     <TableCell>{idx + 1}</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>{item.productName}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>
+                      <Typography variant="body2" fontWeight={700}>
+                        {item.productName || item.itemName || item.item_name || item.sku || 'Product Item'}
+                      </Typography>
+                      {item.description && (
+                        <Typography variant="caption" color="text.secondary" display="block">
+                          {item.description}
+                        </Typography>
+                      )}
+                    </TableCell>
                     <TableCell><Chip label={item.sku || 'N/A'} size="small" variant="outlined" /></TableCell>
                     <TableCell align="right">{item.quantity}</TableCell>
                     <TableCell align="right">₹{Number(item.unitPrice).toLocaleString('en-IN')}</TableCell>
@@ -165,7 +198,7 @@ export default function PublicQuoteAcceptance() {
 
           {/* Pricing Summary */}
           <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
-            <Box sx={{ width: 300, p: 2, bgcolor: '#f9fafb', borderRadius: 2 }}>
+            <Box sx={{ width: 300, p: 2, bgcolor: '#f9fafb', borderRadius: 1 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
                 <Typography variant="body2" color="text.secondary">Subtotal:</Typography>
                 <Typography variant="body2" fontWeight={700}>₹{Number(quote.subtotal).toLocaleString('en-IN')}</Typography>
@@ -189,7 +222,7 @@ export default function PublicQuoteAcceptance() {
           </Box>
 
           {/* Terms */}
-          <Box sx={{ mt: 3, p: 2, bgcolor: '#f9fafb', borderRadius: 2 }}>
+          <Box sx={{ mt: 3, p: 2, bgcolor: '#f9fafb', borderRadius: 1 }}>
             <Typography variant="caption" fontWeight={800} color="text.secondary">COMMERCIAL TERMS & POLICIES</Typography>
             <Typography variant="body2" sx={{ whiteSpace: 'pre-line', mt: 0.5, color: 'text.secondary' }}>
               {quote.termsAndConditions || 'Payment: Net 30 days upon delivery. Warranty as per manufacturer standard.'}
@@ -199,7 +232,7 @@ export default function PublicQuoteAcceptance() {
 
         {/* Digital Signature & Acceptance Portal Card */}
         {orderResult ? (
-          <Paper elevation={0} sx={{ p: 4, borderRadius: 3, bgcolor: '#ecfdf5', border: '1px solid #10b981', textAlign: 'center' }}>
+          <Paper elevation={0} sx={{ p: 4, borderRadius: 1, bgcolor: '#ecfdf5', border: '1px solid #10b981', textAlign: 'center' }}>
             <CheckCircle sx={{ fontSize: 60, color: '#059669', mb: 1 }} />
             <Typography variant="h4" fontWeight={900} color="#065f46">
               Quotation Accepted!
@@ -219,7 +252,7 @@ export default function PublicQuoteAcceptance() {
             </Typography>
           </Paper>
         ) : (
-          <Paper elevation={0} sx={{ p: 4, borderRadius: 3, border: '1px solid #e5e7eb' }}>
+          <Paper elevation={0} sx={{ p: 4, borderRadius: 1, border: '1px solid #e5e7eb' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
               <Security color="primary" />
               <Typography variant="h6" fontWeight={800}>
@@ -231,7 +264,7 @@ export default function PublicQuoteAcceptance() {
             </Typography>
 
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
+              <Grid xs={12} sm={6}>
                 <TextField
                   fullWidth
                   size="small"
@@ -241,7 +274,7 @@ export default function PublicQuoteAcceptance() {
                   onChange={(e) => setSignerName(e.target.value)}
                 />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid xs={12} sm={6}>
                 <TextField
                   fullWidth
                   size="small"
@@ -251,7 +284,7 @@ export default function PublicQuoteAcceptance() {
                   onChange={(e) => setSignerTitle(e.target.value)}
                 />
               </Grid>
-              <Grid item xs={12}>
+              <Grid xs={12}>
                 <Button
                   fullWidth
                   variant="contained"

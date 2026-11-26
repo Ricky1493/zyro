@@ -24,15 +24,15 @@ const STATUS_CONFIG = {
 const StatusBadge = ({ status }) => {
   const cfg = STATUS_CONFIG[status] || { color: '#607d8b', bg: '#f5f5f5' };
   return (
-    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.2, py: 0.4, borderRadius: 20, bgcolor: cfg.bg, color: cfg.color, fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
-      <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: cfg.color }} />
+    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.2, py: 0.4, borderRadius: 1, bgcolor: cfg.bg, color: cfg.color, fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+      <Box sx={{ width: 6, height: 6, borderRadius: '4px', bgcolor: cfg.color }} />
       {status}
     </Box>
   );
 };
 
 const StatCard = ({ icon, label, value, color }) => (
-  <Paper sx={{ flex: 1, p: 2.5, borderRadius: 3, background: `linear-gradient(135deg, ${alpha(color, 0.08)} 0%, ${alpha(color, 0.02)} 100%)`, border: `1px solid ${alpha(color, 0.18)}`, display: 'flex', alignItems: 'center', gap: 2, minWidth: 150 }}>
+  <Paper sx={{ flex: 1, p: 2.5, borderRadius: 1, background: `linear-gradient(135deg, ${alpha(color, 0.08)} 0%, ${alpha(color, 0.02)} 100%)`, border: `1px solid ${alpha(color, 0.18)}`, display: 'flex', alignItems: 'center', gap: 2, minWidth: 150 }}>
     <Avatar sx={{ bgcolor: alpha(color, 0.15), color, width: 44, height: 44 }}>{icon}</Avatar>
     <Box>
       <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.68rem' }}>{label}</Typography>
@@ -106,7 +106,7 @@ export default function ReturnListPage() {
         </Box>
         <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/ca/commerce/returns/new')}
           sx={{
-            borderRadius: 2.5, px: 3, py: 1.2, textTransform: 'none', fontWeight: 700,
+            borderRadius: 1.5, px: 3, py: 1.2, textTransform: 'none', fontWeight: 700,
             background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)',
             boxShadow: '0 4px 16px rgba(57,73,171,0.35)',
             '&:hover': { boxShadow: '0 6px 20px rgba(57,73,171,0.45)', transform: 'translateY(-1px)' },
@@ -125,11 +125,11 @@ export default function ReturnListPage() {
       </Box>
 
       {/* Filters */}
-      <Paper sx={{ p: 2, mb: 2.5, borderRadius: 3, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center', boxShadow: '0 2px 12px rgba(0,0,0,0.04)', border: '1px solid', borderColor: 'divider' }}>
+      <Paper sx={{ p: 2, mb: 2.5, borderRadius: 1, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center', boxShadow: '0 2px 12px rgba(0,0,0,0.04)', border: '1px solid', borderColor: 'divider' }}>
         <FilterList fontSize="small" sx={{ color: 'text.secondary' }} />
         <TextField size="small" placeholder="Search return no, order no…" value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-          InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" sx={{ color: 'text.secondary' }} /></InputAdornment>, sx: { borderRadius: 2 } }}
+          InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" sx={{ color: 'text.secondary' }} /></InputAdornment>, sx: { borderRadius: 1 } }}
           sx={{ flexGrow: 1, minWidth: 220 }}
         />
         <TextField select size="small" label="Status" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} sx={{ minWidth: 160 }}>
@@ -137,12 +137,12 @@ export default function ReturnListPage() {
           {Object.keys(STATUS_CONFIG).map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
         </TextField>
         {(search || statusFilter) && (
-          <Button size="small" onClick={() => { setSearch(''); setStatusFilter(''); setPage(0); }} sx={{ borderRadius: 2, textTransform: 'none', color: 'error.main' }}>Clear</Button>
+          <Button size="small" onClick={() => { setSearch(''); setStatusFilter(''); setPage(0); }} sx={{ borderRadius: 1, textTransform: 'none', color: 'error.main' }}>Clear</Button>
         )}
       </Paper>
 
       {/* Table */}
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -247,16 +247,16 @@ export default function ReturnListPage() {
             value={remarks} onChange={(e) => setRemarks(e.target.value)}
             disabled={isSubmitting}
             placeholder="Add notes about this status change…"
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3.5, pb: 3, gap: 1.5 }}>
-          <Button onClick={() => setStatusDialogOpen(false)} disabled={isSubmitting} variant="outlined" sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
+          <Button onClick={() => setStatusDialogOpen(false)} disabled={isSubmitting} variant="outlined" sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
             Cancel
           </Button>
           <Button variant="contained" color={isDangerous ? 'error' : 'primary'} onClick={handleStatusChangeSubmit} disabled={isSubmitting}
             startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : null}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3, background: dialogGradient, boxShadow: 'none' }}>
+            sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700, px: 3, background: dialogGradient, boxShadow: 'none' }}>
             {isSubmitting ? 'Updating…' : 'Confirm'}
           </Button>
         </DialogActions>

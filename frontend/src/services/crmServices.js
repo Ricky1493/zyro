@@ -63,7 +63,15 @@ export const crmService = {
 
   // Borg Sales CRM 7 Modules
   getFollowUpWorkspace: (companyId, params) => api.get(`/crm/${companyId}/followups`, { params }),
-  updateFollowUpOutcome: (companyId, id, data) => api.put(`/crm/${companyId}/followups/${id}/outcome`, data),
+  updateFollowUpOutcome: (companyId, id, data) => {
+    const payload = {
+      ...data,
+      nextFollowUpDate: (data?.scheduleNext && data?.nextFollowUpDate) ? data.nextFollowUpDate : null,
+      nextRemarks: data?.scheduleNext ? (data?.nextRemarks || null) : null,
+      nextFollowUpType: data?.scheduleNext ? (data?.nextFollowUpType || 'Call') : null
+    };
+    return api.put(`/crm/${companyId}/followups/${id}/outcome`, payload);
+  },
   getLeadAgingSummary: (companyId) => api.get(`/crm/${companyId}/leads/aging`),
   getSalesTargets: (companyId, periodKey) => api.get(`/crm/${companyId}/targets`, { params: { periodKey } }),
   saveSalesTarget: (companyId, data) => api.post(`/crm/${companyId}/targets`, data),

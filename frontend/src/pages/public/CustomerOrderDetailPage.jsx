@@ -87,7 +87,7 @@ export default function CustomerOrderDetailPage() {
   if (!order) {
     return (
       <Box sx={{ py: 12, textAlign: 'center', bgcolor: '#eaeded', minHeight: '100vh' }}>
-        <Paper elevation={0} sx={{ maxWidth: 500, mx: 'auto', p: 4, borderRadius: 2 }}>
+        <Paper elevation={0} sx={{ maxWidth: 500, mx: 'auto', p: 4, borderRadius: 1 }}>
           <Typography variant="h6" fontWeight={800} color="#0f172a" gutterBottom>
             Order Not Found
           </Typography>
@@ -148,7 +148,7 @@ export default function CustomerOrderDetailPage() {
             sx={{
               textTransform: 'none',
               fontWeight: 700,
-              borderRadius: 2,
+              borderRadius: 1,
               color: '#0f172a',
               borderColor: '#cbd5e1',
               '&:hover': { bgcolor: '#fff' }
@@ -161,7 +161,7 @@ export default function CustomerOrderDetailPage() {
         {/* ── 1. Top Three Summary Cards ── */}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2.5, mb: 3 }}>
           {/* Shipping Address */}
-          <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #d5d9d9', height: '100%' }}>
+          <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #d5d9d9', height: '100%' }}>
             <Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 1, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: 0.5 }}>
               Shipping Address
             </Typography>
@@ -180,7 +180,7 @@ export default function CustomerOrderDetailPage() {
           </Paper>
 
           {/* Payment Method */}
-          <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #d5d9d9', height: '100%' }}>
+          <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #d5d9d9', height: '100%' }}>
             <Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 1, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: 0.5 }}>
               Payment Method
             </Typography>
@@ -199,7 +199,7 @@ export default function CustomerOrderDetailPage() {
           </Paper>
 
           {/* Order Summary */}
-          <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #d5d9d9', height: '100%' }}>
+          <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #d5d9d9', height: '100%' }}>
             <Typography variant="subtitle2" fontWeight={800} color="#0f172a" sx={{ mb: 1.5, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: 0.5 }}>
               Order Summary
             </Typography>
@@ -226,7 +226,7 @@ export default function CustomerOrderDetailPage() {
         </Box>
 
         {/* ── 2. Visual Delivery Progress Tracker ── */}
-        <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #d5d9d9', mb: 3 }}>
+        <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #d5d9d9', mb: 3 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 1 }}>
             <Box>
               <Typography variant="h6" fontWeight={800} color="#0f172a">
@@ -276,7 +276,7 @@ export default function CustomerOrderDetailPage() {
         </Paper>
 
         {/* ── 3. Ordered Items List ── */}
-        <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #d5d9d9' }}>
+        <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #d5d9d9' }}>
           <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ mb: 2 }}>
             Items in this Order ({order.items?.length || 0})
           </Typography>

@@ -45,5 +45,24 @@ namespace CRMCommerce.DAL.Interfaces
         
         // ── REVAMPED DASHBOARD V2 ─────────────────────────────────────────────
         Task<VisitDashboardV2Dto> GetVisitDashboardV2Async(int companyId, string allowedUserIds, int filterEmployeeId, int routeId, DateTime? fromDate, DateTime? toDate);
+
+        // ── FSO SHIFT ATTENDANCE ──────────────────────────────────────────────
+        Task<(int Id, string Error)> PunchInAsync(int companyId, int employeeId, FsoPunchInRequest req);
+        Task<(decimal TotalKm, string Error)> PunchOutAsync(int companyId, int employeeId, FsoPunchOutRequest req);
+        Task<FsoAttendanceDto> GetTodayAttendanceAsync(int companyId, int employeeId);
+        Task<IEnumerable<FsoAttendanceDto>> GetAttendanceHistoryAsync(int companyId, int employeeId, DateTime? fromDate, DateTime? toDate);
+
+        // ── FSO PAYMENTS & AUDIT ──────────────────────────────────────────────
+        Task<(int Id, string Error)> SaveFieldPaymentAsync(int companyId, int employeeId, SaveFieldPaymentCollectionDto dto);
+        Task<IEnumerable<FieldPaymentCollectionDto>> GetFieldPaymentsAsync(int companyId, int? employeeId, int? visitId, DateTime? fromDate, DateTime? toDate);
+        Task<(int Id, string Error)> SaveVisitAuditAsync(int companyId, int visitId, SaveVisitInStoreAuditDto dto);
+        Task<VisitInStoreAuditDto> GetVisitAuditAsync(int companyId, int visitId);
+
+        // ── FSO EOD & MANAGER TELEMETRY ───────────────────────────────────────
+        Task<FsoEodSummaryDto> GetEODSummaryAsync(int companyId, int employeeId, DateTime? date);
+        Task<IEnumerable<FsoManagerTelemetryDto>> GetManagerTelemetryAsync(int companyId, DateTime? date);
+        Task<(int OrderId, string OrderNumber, string Error)> SaveFieldOrderAsync(int companyId, int employeeId, SaveFieldOrderDto dto);
+        Task<string> ApproveFieldOrderAsync(int companyId, int orderId, int managerId, string notes);
+        Task<(int CreatedCount, string Error)> BulkSaveVisitsAsync(int companyId, BulkSaveVisitDto dto, int userId);
     }
 }

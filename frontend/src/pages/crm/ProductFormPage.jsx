@@ -236,7 +236,7 @@ export default function ProductFormPage() {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
         <Button startIcon={<ArrowBack />} onClick={() => navigate('/ca/catalog/products')}>Back</Button>
         <Typography variant="h5" sx={{ fontWeight: 800, flex: 1 }}>{isEdit ? 'Edit Product' : 'Add New Product'}</Typography>
-        <Button type="submit" variant="contained" startIcon={saving ? <CircularProgress size={18} /> : <Save />} disabled={saving} sx={{ borderRadius: 2 }}>
+        <Button type="submit" variant="contained" startIcon={saving ? <CircularProgress size={18} /> : <Save />} disabled={saving} sx={{ borderRadius: 1 }}>
           {saving ? 'Saving...' : 'Save Product'}
         </Button>
       </Box>
@@ -256,31 +256,31 @@ export default function ProductFormPage() {
       {/* Basic Info */}
       {tab === 0 && (
         <Grid container spacing={3}>
-          <Grid item xs={12} md={8}>
-            <Card sx={{ p: 3, borderRadius: 3 }}>
+          <Grid xs={12} md={8}>
+            <Card sx={{ p: 3, borderRadius: 1 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>Product Information</Typography>
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <TextField label="Product Name *" fullWidth size="small" value={product.productName}
                     onChange={e => setProduct(p => ({ ...p, productName: e.target.value }))} required />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <TextField label="SKU *" fullWidth size="small" value={product.sku}
                     onChange={e => setProduct(p => ({ ...p, sku: e.target.value }))} required />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <TextField label="MRP" fullWidth size="small" type="number" value={product.mrp}
                     onChange={e => setProduct(p => ({ ...p, mrp: e.target.value }))} />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <TextField label="Selling Price" fullWidth size="small" type="number" value={product.sellingPrice}
                     onChange={e => setProduct(p => ({ ...p, sellingPrice: e.target.value }))} />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid xs={12}>
                   <TextField label="Small Description" fullWidth size="small" multiline rows={2}
                     value={product.smallDescription} onChange={e => setProduct(p => ({ ...p, smallDescription: e.target.value }))} />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid xs={12}>
                   <TextField label="Description" fullWidth size="small" multiline rows={4}
                     value={product.description} onChange={e => setProduct(p => ({ ...p, description: e.target.value }))} />
                 </Grid>
@@ -288,7 +288,7 @@ export default function ProductFormPage() {
             </Card>
 
             {/* Tax & Regulatory Compliance Card */}
-            <Card sx={{ p: 3, borderRadius: 3, mt: 3, border: '1px solid', borderColor: alpha(theme.palette.primary.main, 0.2), bgcolor: alpha(theme.palette.primary.main, 0.01) }}>
+            <Card sx={{ p: 3, borderRadius: 1, mt: 3, border: '1px solid', borderColor: alpha(theme.palette.primary.main, 0.2), bgcolor: alpha(theme.palette.primary.main, 0.01) }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5, flexWrap: 'wrap', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Receipt color="primary" />
@@ -307,7 +307,7 @@ export default function ProductFormPage() {
               </Box>
 
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <TextField
                     label="HSN / SAC Code"
                     fullWidth
@@ -319,7 +319,7 @@ export default function ProductFormPage() {
                   />
                 </Grid>
 
-                <Grid item xs={12} sm={6}>
+                <Grid xs={12} sm={6}>
                   <FormControl fullWidth size="small">
                     <InputLabel>Tax Calculation Mode</InputLabel>
                     <Select
@@ -333,7 +333,7 @@ export default function ProductFormPage() {
                   </FormControl>
                 </Grid>
 
-                <Grid item xs={12}>
+                <Grid xs={12}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
                     Applicable GST Slab Rate (%):
                   </Typography>
@@ -367,32 +367,32 @@ export default function ProductFormPage() {
                 </Grid>
 
                 {/* Live Visual Tax Breakdown Preview */}
-                <Grid item xs={12}>
-                  <Box sx={{ p: 2, borderRadius: 2, bgcolor: alpha(theme.palette.primary.main, 0.04), border: '1px dashed', borderColor: 'primary.main' }}>
+                <Grid xs={12}>
+                  <Box sx={{ p: 2, borderRadius: 1, bgcolor: alpha(theme.palette.primary.main, 0.04), border: '1px dashed', borderColor: 'primary.main' }}>
                     <Typography variant="caption" color="textSecondary" fontWeight={800} textTransform="uppercase" display="block" sx={{ mb: 1.5 }}>
                       Live Tax Breakdown (Calculated from Selling Price ₹{Number(product.sellingPrice || 0).toLocaleString('en-IN')})
                     </Typography>
                     <Grid container spacing={2}>
-                      <Grid item xs={6} sm={3}>
+                      <Grid xs={6} sm={3}>
                         <Typography variant="caption" color="textSecondary">Base Taxable Value</Typography>
                         <Typography variant="body1" fontWeight={800}>
                           ₹{taxableBase.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </Typography>
                       </Grid>
-                      <Grid item xs={6} sm={3}>
+                      <Grid xs={6} sm={3}>
                         <Typography variant="caption" color="textSecondary">GST Amount ({product.gstRate}%)</Typography>
                         <Typography variant="body1" fontWeight={800} color="primary.main">
                           ₹{taxAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </Typography>
                       </Grid>
-                      <Grid item xs={6} sm={3}>
+                      <Grid xs={6} sm={3}>
                         <Typography variant="caption" color="textSecondary">Intra-State Split</Typography>
                         <Typography variant="body2" fontWeight={600} color="text.secondary">
                           CGST ({(product.gstRate / 2).toFixed(1)}%): ₹{(taxAmount / 2).toFixed(2)}<br/>
                           SGST ({(product.gstRate / 2).toFixed(1)}%): ₹{(taxAmount / 2).toFixed(2)}
                         </Typography>
                       </Grid>
-                      <Grid item xs={6} sm={3}>
+                      <Grid xs={6} sm={3}>
                         <Typography variant="caption" color="textSecondary">Total Final Price</Typography>
                         <Typography variant="body1" fontWeight={900} color="success.main" sx={{ fontSize: '1.1rem' }}>
                           ₹{finalCustomerPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -404,8 +404,8 @@ export default function ProductFormPage() {
               </Grid>
             </Card>
           </Grid>
-          <Grid item xs={12} md={4}>
-            <Card sx={{ p: 3, borderRadius: 3 }}>
+          <Grid xs={12} md={4}>
+            <Card sx={{ p: 3, borderRadius: 1 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>Status</Typography>
               <FormControl fullWidth size="small">
                 <InputLabel>Status</InputLabel>
@@ -420,7 +420,7 @@ export default function ProductFormPage() {
 
       {/* Hierarchy */}
       {tab === 1 && (
-        <Card sx={{ p: 3, borderRadius: 3 }}>
+        <Card sx={{ p: 3, borderRadius: 1 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>Hierarchy Mapping</Typography>
           <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
             Select the category path for this product. Cascading based on your hierarchy configuration.
@@ -441,7 +441,7 @@ export default function ProductFormPage() {
                 }
                 
                 return (
-                  <Grid item xs={12} sm={6} md={4} key={level.id}>
+                  <Grid xs={12} sm={6} md={4} key={level.id}>
                     <FormControl fullWidth size="small" sx={{ minWidth: 200 }}>
                       <InputLabel>{level.levelName}{level.isRequired ? ' *' : ''}</InputLabel>
                       <Select
@@ -460,7 +460,7 @@ export default function ProductFormPage() {
             </Grid>
           )}
           {Object.keys(selectedNodes).length > 0 && (
-            <Box sx={{ mt: 3, p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
+            <Box sx={{ mt: 3, p: 2, bgcolor: 'action.hover', borderRadius: 1 }}>
               <Typography variant="caption" color="textSecondary">Selected path: </Typography>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
                 {enabledLevels.filter(l => selectedNodes[l.id]).map(l => (nodesByLevel[l.id] || []).find(n => n.id === selectedNodes[l.id])?.nodeName || '').join(' → ')}
@@ -472,7 +472,7 @@ export default function ProductFormPage() {
 
       {/* Images */}
       {tab === 2 && (
-        <Card sx={{ p: 3, borderRadius: 3 }}>
+        <Card sx={{ p: 3, borderRadius: 1 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Product Images</Typography>
             <Button startIcon={<Add />} onClick={() => setImages(p => [...p, { imageUrl: '', altText: '', isPrimary: false }])}>Add Image</Button>
@@ -514,7 +514,7 @@ export default function ProductFormPage() {
 
       {/* Documents */}
       {tab === 3 && (
-        <Card sx={{ p: 3, borderRadius: 3 }}>
+        <Card sx={{ p: 3, borderRadius: 1 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Documents & Videos</Typography>
             <Button startIcon={<Add />} onClick={() => setDocuments(p => [...p, { documentUrl: '', documentName: '', documentType: 'PDF' }])}>Add Document</Button>
@@ -548,7 +548,7 @@ export default function ProductFormPage() {
 
       {/* Variants */}
       {tab === 4 && (
-        <Card sx={{ p: 3, borderRadius: 3 }}>
+        <Card sx={{ p: 3, borderRadius: 1 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
             <Box>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>Product Variants</Typography>
@@ -562,7 +562,7 @@ export default function ProductFormPage() {
             <Alert severity="info">No variants added. This product will be sold as a single item.</Alert>
           ) : (
             variants.map((v, i) => (
-              <Box key={i} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center', p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+              <Box key={i} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center', p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
                 <TextField label="Attribute" size="small" sx={{ width: 130 }} value={v.attributeName} placeholder="Color"
                   onChange={e => setVariants(p => p.map((x, j) => j === i ? { ...x, attributeName: e.target.value } : x))} />
                 <TextField label="Value" size="small" sx={{ width: 130 }} value={v.attributeValue} placeholder="Red"
@@ -583,14 +583,14 @@ export default function ProductFormPage() {
 
       {/* Inventory */}
       {tab === 5 && showInventoryTab && (
-        <Card sx={{ p: 3, borderRadius: 3 }}>
+        <Card sx={{ p: 3, borderRadius: 1 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>Inventory Settings</Typography>
           <Grid container spacing={3}>
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <FormControlLabel control={<Switch checked={product.trackInventory} onChange={e => setProduct(p => ({ ...p, trackInventory: e.target.checked }))} />} label="Track Inventory" />
               <Typography variant="caption" color="textSecondary" display="block">Track stock levels per product</Typography>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <FormControlLabel control={<Switch checked={product.lowStockAlerts} onChange={e => setProduct(p => ({ ...p, lowStockAlerts: e.target.checked }))} />} label="Low Stock Alerts" />
               <Typography variant="caption" color="textSecondary" display="block">Notify when stock falls below threshold</Typography>
               {product.lowStockAlerts && (
@@ -598,23 +598,23 @@ export default function ProductFormPage() {
                   onChange={e => setProduct(p => ({ ...p, lowStockThreshold: parseInt(e.target.value) || 0 }))} />
               )}
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <FormControlLabel control={<Switch checked={product.allowNegativeStock} onChange={e => setProduct(p => ({ ...p, allowNegativeStock: e.target.checked }))} />} label="Negative Stock Allowed" />
               <Typography variant="caption" color="textSecondary" display="block">Allow orders even when stock is below zero</Typography>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <FormControlLabel control={<Switch checked={product.multiWarehouse} onChange={e => setProduct(p => ({ ...p, multiWarehouse: e.target.checked }))} />} label="Multi Warehouse" />
               <Typography variant="caption" color="textSecondary" display="block">Support multiple warehouses and stock locations</Typography>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <FormControlLabel control={<Switch checked={product.stockReservation} onChange={e => setProduct(p => ({ ...p, stockReservation: e.target.checked }))} />} label="Stock Reservation" />
               <Typography variant="caption" color="textSecondary" display="block">Reserve stock during order processing</Typography>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <FormControlLabel control={<Switch checked={product.batchTracking} onChange={e => setProduct(p => ({ ...p, batchTracking: e.target.checked }))} />} label="Batch / Lot Tracking" />
               <Typography variant="caption" color="textSecondary" display="block">Track inventory by batch number</Typography>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <FormControlLabel control={<Switch checked={product.serialTracking} onChange={e => setProduct(p => ({ ...p, serialTracking: e.target.checked }))} />} label="Serial Number Tracking" />
               <Typography variant="caption" color="textSecondary" display="block">Track inventory by serial number</Typography>
             </Grid>
@@ -624,18 +624,18 @@ export default function ProductFormPage() {
 
       {/* SEO */}
       {tab === (showInventoryTab ? 6 : 5) && (
-        <Card sx={{ p: 3, borderRadius: 3 }}>
+        <Card sx={{ p: 3, borderRadius: 1 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>SEO Settings</Typography>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <TextField label="Meta Title" fullWidth size="small" value={product.metaTitle}
                 onChange={e => setProduct(p => ({ ...p, metaTitle: e.target.value }))} />
             </Grid>
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <TextField label="Meta Description" fullWidth size="small" multiline rows={3} value={product.metaDescription}
                 onChange={e => setProduct(p => ({ ...p, metaDescription: e.target.value }))} />
             </Grid>
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <TextField label="Slug (URL)" fullWidth size="small" value={product.slug}
                 onChange={e => setProduct(p => ({ ...p, slug: e.target.value }))}
                 helperText="Leave empty to auto-generate from product name" />

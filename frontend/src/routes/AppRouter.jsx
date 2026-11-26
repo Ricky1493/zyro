@@ -112,6 +112,8 @@ const BillingDashboardPage = lazy(() => import('../pages/billing/BillingDashboar
 const PosCounterPage = lazy(() => import('../pages/billing/PosCounterPage'));
 const BillingSalesPage = lazy(() => import('../pages/billing/BillingSalesPage'));
 const CreateSalesInvoicePage = lazy(() => import('../pages/billing/CreateSalesInvoicePage'));
+const CrmDealInvoicesPage = lazy(() => import('../pages/crm/CrmDealInvoicesPage'));
+const PublicInvoicePaymentPage = lazy(() => import('../pages/crm/PublicInvoicePaymentPage'));
 const BillingPurchasesPage = lazy(() => import('../pages/billing/BillingPurchasesPage'));
 const CreatePurchaseBillPage = lazy(() => import('../pages/billing/CreatePurchaseBillPage'));
 const BillingPartiesPage = lazy(() => import('../pages/billing/BillingPartiesPage'));
@@ -136,6 +138,7 @@ const RouteListPage = lazy(() => import('../pages/field-sales/routes/RouteListPa
 const VisitCustomerListPage = lazy(() => import('../pages/field-sales/customers/VisitCustomerListPage'));
 const BeatPlanListPage = lazy(() => import('../pages/field-sales/BeatPlanListPage'));
 const BeatPlanFormPage = lazy(() => import('../pages/field-sales/BeatPlanFormPage'));
+const FieldSalesMapViewPage = lazy(() => import('../pages/field-sales/FieldSalesMapViewPage'));
 
 // ── Public Routes ────────────────────────────────────────────────────────
 const PublicSiteGateway = lazy(() => import('./PublicSiteGateway'));
@@ -192,6 +195,9 @@ export default function AppRouter() {
     <BrowserRouter>
       <Suspense fallback={<Loader />}>
         <Routes>
+          {/* Public Client Invoice Payment Link */}
+          <Route path="/invoice/:publicToken" element={<PublicInvoicePaymentPage />} />
+
           {/* Auth Routes */}
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
@@ -263,6 +269,7 @@ export default function AppRouter() {
             <Route path="/ca/crm/follow-ups" element={<FollowUpWorkspacePage />} />
             <Route path="/ca/crm/scoring" element={<LeadScoringPage />} />
             <Route path="/ca/crm/invoices" element={<ProformaInvoicePage />} />
+            <Route path="/ca/crm/deal-invoices" element={<CrmDealInvoicesPage />} />
             <Route path="/ca/crm/aging" element={<LeadAgingPage />} />
             <Route path="/ca/crm/targets" element={<TargetSettingPage />} />
             <Route path="/ca/crm/performance" element={<PerformanceTrackingPage />} />
@@ -335,6 +342,7 @@ export default function AppRouter() {
 
             {/* Field Sales / Phase 6 Routes */}
             <Route path="/ca/field-sales/dashboard" element={<VisitDashboardPage />} />
+            <Route path="/ca/field-sales/map-view" element={<FieldSalesMapViewPage />} />
             <Route path="/ca/field-sales/visits" element={<VisitListPage />} />
             <Route path="/ca/field-sales/visits/new" element={<VisitFormPage />} />
             <Route path="/ca/field-sales/visits/:id" element={<VisitDetailPage />} />

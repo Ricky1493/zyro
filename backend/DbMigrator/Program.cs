@@ -33,7 +33,31 @@ namespace DbMigrator
                     {
                         using var cmd = new MySqlCommand(clean, conn);
                         cmd.CommandTimeout = 120;
-                        await cmd.ExecuteNonQueryAsync();
+                        if (clean.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase) ||
+                            clean.StartsWith("SHOW", StringComparison.OrdinalIgnoreCase) ||
+                            clean.StartsWith("DESCRIBE", StringComparison.OrdinalIgnoreCase) ||
+                            clean.StartsWith("CALL", StringComparison.OrdinalIgnoreCase))
+                        {
+                            using var reader = await cmd.ExecuteReaderAsync();
+                            do
+                            {
+                                var colNames = new List<string>();
+                                for (int i = 0; i < reader.FieldCount; i++) colNames.Add(reader.GetName(i));
+                                Console.WriteLine(string.Join(" | ", colNames));
+                                Console.WriteLine(new string('-', 80));
+                                while (await reader.ReadAsync())
+                                {
+                                    var values = new object[reader.FieldCount];
+                                    reader.GetValues(values);
+                                    Console.WriteLine(string.Join(" | ", values.Select(v => v?.ToString() ?? "NULL")));
+                                }
+                                Console.WriteLine();
+                            } while (await reader.NextResultAsync());
+                        }
+                        else
+                        {
+                            await cmd.ExecuteNonQueryAsync();
+                        }
                         count++;
                     }
                     catch (Exception ex)

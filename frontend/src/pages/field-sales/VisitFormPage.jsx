@@ -168,7 +168,7 @@ export default function VisitFormPage() {
     <Box sx={{ p: 3, maxWidth: 900, mx: 'auto' }}>
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 4, gap: 2 }}>
-        <IconButton onClick={() => navigate('/ca/field-sales/visits')} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+        <IconButton onClick={() => navigate('/ca/field-sales/visits')} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
           <ArrowBack />
         </IconButton>
         <Box>
@@ -184,7 +184,7 @@ export default function VisitFormPage() {
 
       <form onSubmit={handleSubmit}>
         {/* Section: Schedule & Employee */}
-        <Paper sx={{ p: 3.5, borderRadius: 3, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ p: 3.5, borderRadius: 1, mb: 3, border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
             <Box sx={{ p: 1, bgcolor: alpha('#6366f1', 0.1), borderRadius: 1.5, color: '#6366f1', display: 'flex' }}><Event /></Box>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Schedule & Assigned Executive</Typography>
@@ -192,14 +192,14 @@ export default function VisitFormPage() {
           <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField fullWidth label="Visit Date" type="date" name="visitDate" value={formData.visitDate} onChange={handleChange} required
-                InputLabelProps={{ shrink: true }} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }} />
+                InputLabelProps={{ shrink: true }} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }} />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField fullWidth label="Visit Time" type="time" name="visitTime" value={formData.visitTime} onChange={handleChange}
-                InputLabelProps={{ shrink: true }} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }} />
+                InputLabelProps={{ shrink: true }} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }} />
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
-              <FormControl fullWidth sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="sales-exec-label">Sales Executive</InputLabel>
                 <Select labelId="sales-exec-label" name="employeeId" value={formData.employeeId} onChange={handleChange} label="Sales Executive">
                   {loadingLookups ? (
@@ -223,14 +223,14 @@ export default function VisitFormPage() {
         </Paper>
 
         {/* Section: Visit Target & Route */}
-        <Paper sx={{ p: 3.5, borderRadius: 3, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ p: 3.5, borderRadius: 1, mb: 3, border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
             <Box sx={{ p: 1, bgcolor: alpha('#8b5cf6', 0.1), borderRadius: 1.5, color: '#8b5cf6', display: 'flex' }}><Business /></Box>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Target & Route Master</Typography>
           </Box>
           <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, sm: 4 }}>
-              <FormControl fullWidth required sx={{ minWidth: 160, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth required sx={{ minWidth: 160, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="visit-type-label">Visit Type</InputLabel>
                 <Select
                   labelId="visit-type-label"
@@ -248,7 +248,7 @@ export default function VisitFormPage() {
 
             <Grid size={{ xs: 12, sm: 8 }}>
               {formData.visitType === 'Customer Visit' && (
-                <FormControl fullWidth required sx={{ minWidth: 220, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+                <FormControl fullWidth required sx={{ minWidth: 220, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                   <InputLabel id="visit-customer-label">Visit Customer / Outlet</InputLabel>
                   <Select
                     labelId="visit-customer-label"
@@ -277,7 +277,7 @@ export default function VisitFormPage() {
               )}
 
               {formData.visitType === 'Dealer Visit' && (
-                <FormControl fullWidth sx={{ minWidth: 220, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+                <FormControl fullWidth sx={{ minWidth: 220, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                   <InputLabel id="dealer-label">Dealer</InputLabel>
                   <Select
                     labelId="dealer-label"
@@ -303,13 +303,13 @@ export default function VisitFormPage() {
 
               {formData.visitType === 'Lead Visit' && (
                 <TextField fullWidth label="Lead ID" name="leadId" type="number" value={formData.leadId} onChange={handleChange}
-                  helperText="Enter the Lead ID from CRM" sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }} />
+                  helperText="Enter the Lead ID from CRM" sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }} />
               )}
             </Grid>
 
             {/* Route Master Dropdown */}
             <Grid size={{ xs: 12 }}>
-              <FormControl fullWidth sx={{ minWidth: 220, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth sx={{ minWidth: 220, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="route-corridor-label">Route Corridor (Optional)</InputLabel>
                 <Select
                   labelId="route-corridor-label"
@@ -334,14 +334,14 @@ export default function VisitFormPage() {
         </Paper>
 
         {/* Section: Visit Details */}
-        <Paper sx={{ p: 3.5, borderRadius: 3, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ p: 3.5, borderRadius: 1, mb: 3, border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
             <Box sx={{ p: 1, bgcolor: alpha('#f59e0b', 0.1), borderRadius: 1.5, color: '#f59e0b', display: 'flex' }}><Person /></Box>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Visit Details</Typography>
           </Box>
           <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth required sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth required sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="purpose-label">Purpose</InputLabel>
                 <Select labelId="purpose-label" name="purpose" value={formData.purpose} onChange={handleChange} label="Purpose">
                   {PURPOSES.map(p => <MenuItem key={p} value={p}>{p}</MenuItem>)}
@@ -349,13 +349,13 @@ export default function VisitFormPage() {
               </FormControl>
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl fullWidth sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="priority-label">Priority</InputLabel>
                 <Select labelId="priority-label" name="priority" value={formData.priority} onChange={handleChange} label="Priority">
                   {PRIORITIES.map(p => (
                     <MenuItem key={p} value={p}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: PRIORITY_COLORS[p] }} />
+                        <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: PRIORITY_COLORS[p] }} />
                         {p}
                       </Box>
                     </MenuItem>
@@ -366,18 +366,18 @@ export default function VisitFormPage() {
             <Grid size={{ xs: 12 }}>
               <TextField fullWidth multiline rows={3} label="Remarks / Special Instructions" name="remarks"
                 value={formData.remarks} onChange={handleChange} placeholder="Add any details, agenda or prep notes..."
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }} />
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }} />
             </Grid>
           </Grid>
         </Paper>
 
         {/* Buttons */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-          <Button variant="outlined" onClick={() => navigate('/ca/field-sales/visits')} sx={{ borderRadius: 2, px: 3, fontWeight: 600 }}>
+          <Button variant="outlined" onClick={() => navigate('/ca/field-sales/visits')} sx={{ borderRadius: 1, px: 3, fontWeight: 600 }}>
             Cancel
           </Button>
           <Button type="submit" variant="contained" disabled={actionLoading} startIcon={actionLoading ? <CircularProgress size={18} /> : <Save />}
-            sx={{ borderRadius: 2, px: 4, fontWeight: 700, bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
+            sx={{ borderRadius: 1, px: 4, fontWeight: 700, bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
             {actionLoading ? 'Saving...' : isEdit ? 'Update Visit' : 'Schedule Visit'}
           </Button>
         </Box>

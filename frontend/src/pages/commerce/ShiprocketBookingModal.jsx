@@ -125,7 +125,7 @@ export default function ShiprocketBookingModal({ open, onClose, order, companyId
               Shiprocket has assigned an AWB and created the dispatch record in Zyro.
             </Typography>
 
-            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2, textAlign: 'left', mb: 3, maxWidth: 500, mx: 'auto' }}>
+            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 1, textAlign: 'left', mb: 3, maxWidth: 500, mx: 'auto' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">Courier Partner:</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 700 }}>{bookingResult.courierName}</Typography>
@@ -165,7 +165,7 @@ export default function ShiprocketBookingModal({ open, onClose, order, companyId
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
             {/* Destination Pincode & Route Summary */}
-            <Box sx={{ bgcolor: '#f8fafc', p: 2, borderRadius: 2, border: '1px solid #e2e8f0', mb: 3, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+            <Box sx={{ bgcolor: '#f8fafc', p: 2, borderRadius: 1, border: '1px solid #e2e8f0', mb: 3, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
               <Box>
                 <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>RECIPIENT &amp; DESTINATION</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -210,7 +210,7 @@ export default function ShiprocketBookingModal({ open, onClose, order, companyId
               {loadingCouriers && <CircularProgress size={16} />}
             </Typography>
 
-            <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 280, borderRadius: 2 }}>
+            <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 280, borderRadius: 1 }}>
               <Table size="small" stickyHeader>
                 <TableHead>
                   <TableRow sx={{ bgcolor: '#fafafa' }}>

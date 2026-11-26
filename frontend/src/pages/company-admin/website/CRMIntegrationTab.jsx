@@ -70,7 +70,7 @@ export default function CRMIntegrationTab() {
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={7}>
-          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, textTransform: 'uppercase', color: 'text.secondary', letterSpacing: '0.05em' }}>
                 Lead Generation Rules
@@ -104,7 +104,7 @@ export default function CRMIntegrationTab() {
         </Grid>
 
         <Grid item xs={12} md={5}>
-          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, textTransform: 'uppercase', color: 'text.secondary', letterSpacing: '0.05em' }}>
                 Default Values
@@ -142,7 +142,7 @@ export default function CRMIntegrationTab() {
           onClick={handleSave} 
           disabled={saving}
           startIcon={saving ? <CircularProgress size={20} /> : <Save />}
-          sx={{ borderRadius: 2, px: 3, py: 1, textTransform: 'none', fontWeight: 600 }}
+          sx={{ borderRadius: 1, px: 3, py: 1, textTransform: 'none', fontWeight: 600 }}
         >
           {saving ? 'Saving...' : 'Save CRM Settings'}
         </Button>

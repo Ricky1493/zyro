@@ -75,7 +75,7 @@ export default function VisitListPage() {
           <Typography variant="h4" sx={{ fontWeight: 800, mb: 0.5 }}>Visit Management</Typography>
           <Typography variant="body2" color="text.secondary">Plan and track all field sales visits</Typography>
         </Box>
-        <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/ca/field-sales/visits/new')} sx={{ borderRadius: 2, fontWeight: 700, px: 3 }}>
+        <Button variant="contained" startIcon={<Add />} onClick={() => navigate('/ca/field-sales/visits/new')} sx={{ borderRadius: 1, fontWeight: 700, px: 3 }}>
           Plan Visit
         </Button>
       </Box>
@@ -84,7 +84,7 @@ export default function VisitListPage() {
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {stats.map((s, i) => (
           <Grid size={{ xs: 6, sm: 3 }} key={i}>
-            <Paper sx={{ p: 2, borderRadius: 2.5, display: 'flex', alignItems: 'center', gap: 1.5, border: `1px solid ${alpha(s.color, 0.15)}` }}>
+            <Paper sx={{ p: 2, borderRadius: 1.5, display: 'flex', alignItems: 'center', gap: 1.5, border: `1px solid ${alpha(s.color, 0.15)}` }}>
               <Box sx={{ p: 1, borderRadius: 1.5, bgcolor: alpha(s.color, 0.1), color: s.color }}>{s.icon}</Box>
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1, color: s.color }}>{s.count}</Typography>
@@ -96,14 +96,14 @@ export default function VisitListPage() {
       </Grid>
 
       {/* Filters */}
-      <Paper sx={{ p: 2, mb: 2.5, borderRadius: 3 }}>
+      <Paper sx={{ p: 2, mb: 2.5, borderRadius: 1 }}>
         <Grid container spacing={2} alignItems="center">
           <Grid size={{ xs: 12, sm: 6, md: 5 }}>
             <TextField
               fullWidth size="small" placeholder="Search visits, employees, targets..."
               value={searchInput} onChange={e => setSearchInput(e.target.value)}
               InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ color: 'text.disabled' }} /></InputAdornment> }}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -114,7 +114,7 @@ export default function VisitListPage() {
                 value={filters.status}
                 onChange={e => { setFilters({ ...filters, status: e.target.value }); setPage(0); }}
                 label="Status"
-                sx={{ borderRadius: 2 }}
+                sx={{ borderRadius: 1 }}
               >
                 <MenuItem value="">All Statuses</MenuItem>
                 {Object.keys(STATUS_COLORS).map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
@@ -122,7 +122,7 @@ export default function VisitListPage() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 12, md: 3 }}>
-            <Button fullWidth variant="outlined" startIcon={<FilterList />} sx={{ borderRadius: 2 }} onClick={() => { setFilters({ status: '' }); setSearchInput(''); }}>
+            <Button fullWidth variant="outlined" startIcon={<FilterList />} sx={{ borderRadius: 1 }} onClick={() => { setFilters({ status: '' }); setSearchInput(''); }}>
               Reset
             </Button>
           </Grid>
@@ -130,7 +130,7 @@ export default function VisitListPage() {
       </Paper>
 
       {/* Table */}
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
         <TableContainer>
           <Table>
             <TableHead>

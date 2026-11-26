@@ -112,7 +112,7 @@ export default function EmployeesPage() {
         }
       />
 
-      <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.04)', border: `1px solid ${theme.palette.divider}` }}>
+      <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.04)', border: `1px solid ${theme.palette.divider}` }}>
         {/* Toolbar */}
         <Box sx={{ p: 2, display: 'flex', gap: 2, alignItems: 'center', borderBottom: `1px solid ${theme.palette.divider}`, bgcolor: alpha(theme.palette.primary.main, 0.02) }}>
           <TextField
@@ -152,7 +152,7 @@ export default function EmployeesPage() {
                     <TableCell>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <Box sx={{ 
-                          width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
+                          width: 36, height: 36, borderRadius: '4px', flexShrink: 0,
                           background: `linear-gradient(135deg, ${theme.palette.secondary.light}, ${theme.palette.secondary.main})`,
                           display: 'flex', alignItems: 'center', justifyContent: 'center' 
                         }}>
@@ -233,7 +233,7 @@ export default function EmployeesPage() {
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={() => { setAnchorEl(null); setActionEmp(null); }}
-        PaperProps={{ sx: { minWidth: 200, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', borderRadius: 3, mt: 1 } }}
+        PaperProps={{ sx: { minWidth: 200, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', borderRadius: 1, mt: 1 } }}
       >
         <MenuItem onClick={() => { setEditData(actionEmp); setModalOpen(true); setAnchorEl(null); }}>
           <ListItemIcon><Edit fontSize="small" /></ListItemIcon>

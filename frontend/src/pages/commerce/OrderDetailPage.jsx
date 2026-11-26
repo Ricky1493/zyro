@@ -39,11 +39,11 @@ const StatusBadge = ({ status }) => {
   return (
     <Box sx={{
       display: 'inline-flex', alignItems: 'center', gap: 0.7,
-      px: 1.8, py: 0.6, borderRadius: 20,
+      px: 1.8, py: 0.6, borderRadius: 1,
       bgcolor: cfg.bg, color: cfg.color,
       fontSize: '0.78rem', fontWeight: 700,
     }}>
-      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: cfg.color }} />
+      <Box sx={{ width: 7, height: 7, borderRadius: '4px', bgcolor: cfg.color }} />
       {status}
     </Box>
   );
@@ -57,7 +57,7 @@ const InfoRow = ({ label, value, color }) => (
 );
 
 const SectionCard = ({ title, icon, children, accent = '#3949ab' }) => (
-  <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
+  <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
     <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(accent, 0.04) }}>
       <Avatar sx={{ bgcolor: alpha(accent, 0.12), color: accent, width: 32, height: 32 }}>{icon}</Avatar>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>{title}</Typography>
@@ -204,8 +204,8 @@ export default function OrderDetailPage() {
               <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5 }}>
                 {orderDetail.orderNumber}
               </Typography>
-              <Box sx={{ px: 1.5, py: 0.5, borderRadius: 20, bgcolor: STATUS_CFG.bg, color: STATUS_CFG.color, fontSize: '0.78rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.6 }}>
-                <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: STATUS_CFG.color }} />
+              <Box sx={{ px: 1.5, py: 0.5, borderRadius: 1, bgcolor: STATUS_CFG.bg, color: STATUS_CFG.color, fontSize: '0.78rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                <Box sx={{ width: 7, height: 7, borderRadius: '4px', bgcolor: STATUS_CFG.color }} />
                 {orderDetail.orderStatus}
               </Box>
             </Box>
@@ -218,18 +218,18 @@ export default function OrderDetailPage() {
           <Stack direction="row" spacing={1.5} flexWrap="wrap">
             {['Draft', 'New', 'Pending Approval'].includes(orderDetail.orderStatus) && (
               <Button variant="outlined" startIcon={<Edit />} onClick={() => navigate(`/ca/commerce/orders/${orderDetail.id}/edit`)}
-                sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)', textTransform: 'none', fontWeight: 600, borderRadius: 2.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.1)', borderColor: 'white' } }}>
+                sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)', textTransform: 'none', fontWeight: 600, borderRadius: 1.5, '&:hover': { bgcolor: 'rgba(255,255,255,0.1)', borderColor: 'white' } }}>
                 Edit
               </Button>
             )}
             {['New', 'Pending Approval', 'Draft'].includes(orderDetail.orderStatus) && ['Company Admin', 'Order Executive'].includes(user?.roleName) && (
               <>
                 <Button variant="contained" color="success" startIcon={<Check />} onClick={() => openStatusChangeDialog('Approved')}
-                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5, bgcolor: '#43a047', '&:hover': { bgcolor: '#388e3c' } }}>
+                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5, bgcolor: '#43a047', '&:hover': { bgcolor: '#388e3c' } }}>
                   Approve
                 </Button>
                 <Button variant="outlined" color="error" startIcon={<Block />} onClick={() => openStatusChangeDialog('Rejected')}
-                  sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2.5, color: '#ef9a9a', borderColor: '#ef9a9a', '&:hover': { bgcolor: 'rgba(239,154,154,0.1)' } }}>
+                  sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, color: '#ef9a9a', borderColor: '#ef9a9a', '&:hover': { bgcolor: 'rgba(239,154,154,0.1)' } }}>
                   Reject
                 </Button>
               </>
@@ -239,38 +239,38 @@ export default function OrderDetailPage() {
                 <Button variant="contained" disabled={smartDispatching}
                   startIcon={smartDispatching ? <CircularProgress size={16} sx={{ color: 'white' }} /> : <Bolt />}
                   onClick={handleSmartDispatch}
-                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5, bgcolor: '#0284c7', '&:hover': { bgcolor: '#0369a1' } }}>
+                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5, bgcolor: '#0284c7', '&:hover': { bgcolor: '#0369a1' } }}>
                   {smartDispatching ? 'Routing…' : '⚡ Smart Dispatch'}
                 </Button>
                 <Button variant="contained" startIcon={<LocalShipping />} onClick={() => setVamashipBookingOpen(true)}
-                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5, bgcolor: '#059669', '&:hover': { bgcolor: '#047857' } }}>
+                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5, bgcolor: '#059669', '&:hover': { bgcolor: '#047857' } }}>
                   🚢 Ship with Vamaship
                 </Button>
                 <Button variant="contained" startIcon={<LocalShipping />} onClick={() => setShiprocketBookingOpen(true)}
-                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5, bgcolor: '#7c3aed', '&:hover': { bgcolor: '#6d28d9' } }}>
+                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5, bgcolor: '#7c3aed', '&:hover': { bgcolor: '#6d28d9' } }}>
                   🚀 Ship with Shiprocket
                 </Button>
                 <Button variant="outlined" startIcon={<LocalShipping />} onClick={() => navigate(`/ca/commerce/dispatch/new?orderId=${orderDetail.id}`)}
-                  sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2.5, color: 'white', borderColor: 'rgba(255,255,255,0.4)', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)', borderColor: 'white' } }}>
+                  sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, color: 'white', borderColor: 'rgba(255,255,255,0.4)', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)', borderColor: 'white' } }}>
                   Manual Dispatch
                 </Button>
               </>
             )}
             {orderDetail.orderStatus === 'Dispatched' && ['Company Admin', 'Order Executive'].includes(user?.roleName) && (
               <Button variant="contained" color="success" startIcon={<Check />} onClick={() => openStatusChangeDialog('Delivered')}
-                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5 }}>
+                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5 }}>
                 Mark Delivered
               </Button>
             )}
             {orderDetail.orderStatus === 'Delivered' && ['Company Admin', 'Order Executive'].includes(user?.roleName) && (
               <Button variant="outlined" startIcon={<Receipt />} onClick={() => navigate(`/ca/commerce/returns/new?orderId=${orderDetail.id}`)}
-                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2.5, color: '#fff8e1', borderColor: 'rgba(255,248,225,0.5)', '&:hover': { bgcolor: 'rgba(255,248,225,0.1)' } }}>
+                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, color: '#fff8e1', borderColor: 'rgba(255,248,225,0.5)', '&:hover': { bgcolor: 'rgba(255,248,225,0.1)' } }}>
                 Initiate Return
               </Button>
             )}
             {!['Cancelled', 'Rejected', 'Delivered', 'Dispatched'].includes(orderDetail.orderStatus) && (
               <Button variant="outlined" startIcon={<Cancel />} onClick={() => openStatusChangeDialog('Cancelled')}
-                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2.5, color: '#ef9a9a', borderColor: '#ef9a9a', '&:hover': { bgcolor: 'rgba(239,154,154,0.1)' } }}>
+                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, color: '#ef9a9a', borderColor: '#ef9a9a', '&:hover': { bgcolor: 'rgba(239,154,154,0.1)' } }}>
                 Cancel
               </Button>
             )}
@@ -297,7 +297,7 @@ export default function OrderDetailPage() {
       {/* ── Tabs ── */}
       <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'white', px: { xs: 2, md: 4 } }}>
         <Tabs value={tabIndex} onChange={(_, v) => setTabIndex(v)}
-          sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.85rem' }, '& .MuiTabs-indicator': { height: 3, borderRadius: 2 } }}>
+          sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.85rem' }, '& .MuiTabs-indicator': { height: 3, borderRadius: 1 } }}>
           <Tab icon={<Assignment sx={{ fontSize: 16 }} />} iconPosition="start" label="Overview" />
           <Tab icon={<Inventory2 sx={{ fontSize: 16 }} />} iconPosition="start" label={`Items (${orderDetail.items?.length || 0})`} />
           <Tab icon={<LocationOn sx={{ fontSize: 16 }} />} iconPosition="start" label="Addresses" />
@@ -339,7 +339,7 @@ export default function OrderDetailPage() {
 
             {/* Financial Summary */}
             <Grid item xs={12}>
-              <Card sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+              <Card sx={{ borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
                 <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha('#1a237e', 0.04), display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <Avatar sx={{ bgcolor: alpha('#1a237e', 0.1), color: '#1a237e', width: 32, height: 32 }}><Receipt fontSize="small" /></Avatar>
                   <Typography variant="subtitle2" fontWeight={700}>Financial Summary</Typography>
@@ -376,7 +376,7 @@ export default function OrderDetailPage() {
 
         {/* Items Tab */}
         {tabIndex === 1 && (
-          <Paper sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+          <Paper sx={{ borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
             <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha('#1a237e', 0.04), display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Avatar sx={{ bgcolor: alpha('#1a237e', 0.1), color: '#1a237e', width: 32, height: 32 }}><Inventory2 fontSize="small" /></Avatar>
               <Typography variant="subtitle2" fontWeight={700}>Order Line Items ({orderDetail.items?.length || 0})</Typography>
@@ -447,7 +447,7 @@ export default function OrderDetailPage() {
         {tabIndex === 3 && (
           <Stack spacing={2}>
             {orderDetail.dispatches?.map((disp) => (
-              <Card key={disp.id} sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+              <Card key={disp.id} sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
                 <Box sx={{ px: 3, py: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha('#00897b', 0.03), flexWrap: 'wrap', gap: 2 }}>
                   <Box>
                     <Typography variant="subtitle2" fontWeight={700}>{disp.dispatchNumber}</Typography>
@@ -471,7 +471,7 @@ export default function OrderDetailPage() {
                           }
                         }}
                         sx={{
-                          borderRadius: 2,
+                          borderRadius: 1,
                           textTransform: 'none',
                           borderColor: (disp.courierName?.toLowerCase().includes('vamaship') || disp.trackingNumber?.startsWith('VAMA')) ? '#059669' : '#7c3aed',
                           color: (disp.courierName?.toLowerCase().includes('vamaship') || disp.trackingNumber?.startsWith('VAMA')) ? '#059669' : '#7c3aed',
@@ -485,7 +485,7 @@ export default function OrderDetailPage() {
                         Track
                       </Button>
                     )}
-                    <Button size="small" variant="outlined" onClick={() => navigate(`/ca/commerce/dispatch/${disp.id}`)} sx={{ borderRadius: 2, textTransform: 'none' }}>
+                    <Button size="small" variant="outlined" onClick={() => navigate(`/ca/commerce/dispatch/${disp.id}`)} sx={{ borderRadius: 1, textTransform: 'none' }}>
                       View
                     </Button>
                     {disp.status !== 'Cancelled' && (
@@ -543,8 +543,8 @@ export default function OrderDetailPage() {
                   return (
                     <Box key={hist.id} sx={{ display: 'flex', gap: 2 }}>
                       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: cfg.bg, color: cfg.color, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `2px solid ${cfg.color}`, flexShrink: 0 }}>
-                          <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: cfg.color }} />
+                        <Box sx={{ width: 36, height: 36, borderRadius: '4px', bgcolor: cfg.bg, color: cfg.color, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `2px solid ${cfg.color}`, flexShrink: 0 }}>
+                          <Box sx={{ width: 10, height: 10, borderRadius: '4px', bgcolor: cfg.color }} />
                         </Box>
                         {idx < orderDetail.statusHistory.length - 1 && (
                           <Box sx={{ width: 2, flex: 1, bgcolor: 'divider', my: 0.5, minHeight: 24 }} />
@@ -552,7 +552,7 @@ export default function OrderDetailPage() {
                       </Box>
                       <Box sx={{ pb: 3 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                          <Box sx={{ px: 1.2, py: 0.3, borderRadius: 20, bgcolor: cfg.bg, color: cfg.color, fontSize: '0.72rem', fontWeight: 700 }}>
+                          <Box sx={{ px: 1.2, py: 0.3, borderRadius: 1, bgcolor: cfg.bg, color: cfg.color, fontSize: '0.72rem', fontWeight: 700 }}>
                             {hist.newStatus}
                           </Box>
                           <Typography variant="caption" color="text.disabled">
@@ -563,7 +563,7 @@ export default function OrderDetailPage() {
                           by <strong>{hist.changedByName || `User ${hist.changedBy}`}</strong>
                         </Typography>
                         {hist.remarks && (
-                          <Box sx={{ bgcolor: alpha('#1a237e', 0.04), border: '1px solid', borderColor: alpha('#1a237e', 0.12), borderRadius: 2, p: 1.5, mt: 0.5 }}>
+                          <Box sx={{ bgcolor: alpha('#1a237e', 0.04), border: '1px solid', borderColor: alpha('#1a237e', 0.12), borderRadius: 1, p: 1.5, mt: 0.5 }}>
                             <Typography variant="caption" sx={{ fontStyle: 'italic', color: 'text.secondary' }}>"{hist.remarks}"</Typography>
                           </Box>
                         )}
@@ -604,16 +604,16 @@ export default function OrderDetailPage() {
             value={remarks} onChange={(e) => setRemarks(e.target.value)}
             disabled={isSubmitting}
             placeholder={isDangerous ? 'Reason for this action…' : 'Approved credit, stock verified, client request…'}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
           />
         </DialogContent>
         <DialogActions sx={{ px: 3.5, pb: 3, gap: 1.5 }}>
-          <Button onClick={() => setStatusDialogOpen(false)} disabled={isSubmitting} variant="outlined" sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
+          <Button onClick={() => setStatusDialogOpen(false)} disabled={isSubmitting} variant="outlined" sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
             Cancel
           </Button>
           <Button variant="contained" color={isDangerous ? 'error' : 'primary'} onClick={handleStatusChangeSubmit} disabled={isSubmitting}
             startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : null}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3, background: dialogGradient, boxShadow: 'none' }}>
+            sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700, px: 3, background: dialogGradient, boxShadow: 'none' }}>
             {isSubmitting ? 'Updating…' : 'Confirm'}
           </Button>
         </DialogActions>
@@ -633,12 +633,12 @@ export default function OrderDetailPage() {
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3.5, pb: 3, gap: 1.5 }}>
-          <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting} variant="outlined" sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
+          <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting} variant="outlined" sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
             Go Back
           </Button>
           <Button variant="contained" color="error" onClick={handleDeleteDispatch} disabled={isDeleting}
             startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : <Delete />}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3 }}>
+            sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700, px: 3 }}>
             {isDeleting ? 'Deleting…' : 'Confirm Delete'}
           </Button>
         </DialogActions>

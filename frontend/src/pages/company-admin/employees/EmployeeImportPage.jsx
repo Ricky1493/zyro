@@ -62,7 +62,7 @@ function validateRow(row, index) {
 function KpiCard({ label, value, color }) {
   return (
     <Card sx={{
-      p: 2.5, borderRadius: 3, flex: 1, boxShadow: 'none',
+      p: 2.5, borderRadius: 1, flex: 1, boxShadow: 'none',
       border: `1px solid ${alpha(color, 0.3)}`,
       background: alpha(color, 0.05),
     }}>

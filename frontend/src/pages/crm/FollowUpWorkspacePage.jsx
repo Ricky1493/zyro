@@ -14,12 +14,13 @@ import {
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import PageHeader from '../../components/common/PageHeader';
+import CrmSubNav, { LEAD_SUB_NAV_ITEMS } from '../../components/crm/CrmSubNav';
 import { crmService } from '../../services/crmServices';
 
 const TYPE_CONFIG = {
-  'Call':     { color: '#059669', bg: '#ecfdf5', Icon: Phone },
-  'Meeting':  { color: '#2563eb', bg: '#eff6ff', Icon: Groups },
-  'Visit':    { color: '#d97706', bg: '#fffbeb', Icon: DirectionsWalk },
+  'Call': { color: '#059669', bg: '#ecfdf5', Icon: Phone },
+  'Meeting': { color: '#2563eb', bg: '#eff6ff', Icon: Groups },
+  'Visit': { color: '#d97706', bg: '#fffbeb', Icon: DirectionsWalk },
   'Reminder': { color: '#7c3aed', bg: '#f5f3ff', Icon: NotificationsActive },
 };
 
@@ -106,6 +107,25 @@ export default function FollowUpWorkspacePage() {
 
     setCreateForm({
       leadId: leadsList[0]?.id || '',
+      leadName: leadsList[0]?.leadName || '',
+      companyName: leadsList[0]?.companyName || '',
+      followUpType: 'Call',
+      followUpDate: dateStr,
+      remarks: '',
+      priority: 'Medium'
+    });
+    setCreateModalOpen(true);
+  };
+
+  const handleOpenScheduleForLead = (fu) => {
+    const now = new Date();
+    now.setHours(now.getHours() + 2);
+    const dateStr = now.toISOString().slice(0, 16);
+
+    setCreateForm({
+      leadId: fu.leadId,
+      leadName: fu.leadName || '',
+      companyName: fu.customerCompanyName || '',
       followUpType: 'Call',
       followUpDate: dateStr,
       remarks: '',
@@ -174,12 +194,23 @@ export default function FollowUpWorkspacePage() {
     }
     setSavingOutcome(true);
     try {
-      await crmService.updateFollowUpOutcome(companyId, selectedFollowUp.id, outcomeForm);
+      const payload = {
+        ...outcomeForm,
+        nextFollowUpDate: (outcomeForm.scheduleNext && outcomeForm.nextFollowUpDate) ? outcomeForm.nextFollowUpDate : null,
+        nextRemarks: outcomeForm.scheduleNext ? outcomeForm.nextRemarks : null,
+        nextFollowUpType: outcomeForm.scheduleNext ? (outcomeForm.nextFollowUpType || 'Call') : null
+      };
+      await crmService.updateFollowUpOutcome(companyId, selectedFollowUp.id, payload);
       toast.success('Follow-up outcome logged successfully');
       setModalOpen(false);
       loadData();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to record outcome');
+      const errorMsg =
+        err.response?.data?.message ||
+        (err.response?.data?.errors ? Object.values(err.response.data.errors).flat().join(', ') : null) ||
+        err.response?.data?.title ||
+        'Failed to record outcome';
+      toast.error(errorMsg);
     } finally {
       setSavingOutcome(false);
     }
@@ -195,14 +226,6 @@ export default function FollowUpWorkspacePage() {
         action={
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button
-              variant="contained"
-              startIcon={<Add />}
-              onClick={handleOpenCreateModal}
-              size="small"
-            >
-              Schedule Follow-Up
-            </Button>
-            <Button
               variant="outlined"
               startIcon={<Refresh />}
               onClick={loadData}
@@ -214,9 +237,11 @@ export default function FollowUpWorkspacePage() {
         }
       />
 
+      <CrmSubNav items={LEAD_SUB_NAV_ITEMS} />
+
       {/* KPI Summary Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card
             onClick={() => setScope('overdue')}
             sx={{
@@ -242,7 +267,7 @@ export default function FollowUpWorkspacePage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card
             onClick={() => setScope('today')}
             sx={{
@@ -268,7 +293,7 @@ export default function FollowUpWorkspacePage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card
             onClick={() => setScope('upcoming')}
             sx={{
@@ -294,7 +319,7 @@ export default function FollowUpWorkspacePage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card
             onClick={() => setScope('completed')}
             sx={{
@@ -322,7 +347,7 @@ export default function FollowUpWorkspacePage() {
       </Grid>
 
       {/* Main Workspace Card */}
-      <Card sx={{ borderRadius: 2 }}>
+      <Card sx={{ borderRadius: 1 }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
           <Tabs
             value={scope}
@@ -364,15 +389,6 @@ export default function FollowUpWorkspacePage() {
             <Button variant="contained" size="small" onClick={loadData}>
               Filter
             </Button>
-            <Button
-              variant="outlined"
-              size="small"
-              startIcon={<Add />}
-              onClick={handleOpenCreateModal}
-              sx={{ ml: 1 }}
-            >
-              Add
-            </Button>
           </Box>
         </Box>
 
@@ -386,9 +402,6 @@ export default function FollowUpWorkspacePage() {
             <CheckCircle sx={{ fontSize: 48, color: 'success.main', mb: 1, opacity: 0.6 }} />
             <Typography variant="h6" fontWeight={700}>All caught up!</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>No follow-ups found in this view.</Typography>
-            <Button variant="contained" startIcon={<Add />} onClick={handleOpenCreateModal}>
-              Schedule New Follow-Up
-            </Button>
           </Box>
         ) : (
           <TableContainer>
@@ -397,6 +410,7 @@ export default function FollowUpWorkspacePage() {
                 <TableRow>
                   <TableCell sx={{ fontWeight: 700 }}>Scheduled Time</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Lead & Contact</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Assigned To</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Type</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Lead Status</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Scheduled Remarks</TableCell>
@@ -461,7 +475,13 @@ export default function FollowUpWorkspacePage() {
                       </TableCell>
 
                       <TableCell>
-                        <Box sx={{ display: 'inline-flex', alignItems: 'center', px: 1, py: 0.25, borderRadius: '999px', bgcolor: cfg.bg, border: `1px solid ${alpha(cfg.color, 0.3)}` }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                          {fu.assignedEmployeeName || fu.createdByName || 'Unassigned'}
+                        </Typography>
+                      </TableCell>
+
+                      <TableCell>
+                        <Box sx={{ display: 'inline-flex', alignItems: 'center', px: 1, py: 0.25, borderRadius: 1, bgcolor: cfg.bg, border: `1px solid ${alpha(cfg.color, 0.3)}` }}>
                           <Icon sx={{ fontSize: 12, color: cfg.color, mr: 0.5 }} />
                           <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: cfg.color }}>{fu.followUpType}</Typography>
                         </Box>
@@ -493,26 +513,37 @@ export default function FollowUpWorkspacePage() {
                       </TableCell>
 
                       <TableCell align="right">
-                        {fu.outcomeStatus === 'Pending' ? (
-                          <Button
-                            variant="contained"
-                            color="primary"
-                            size="small"
-                            onClick={() => handleOpenOutcome(fu)}
-                            sx={{ fontSize: '0.75rem', py: 0.4 }}
-                          >
-                            Log Outcome
-                          </Button>
-                        ) : (
+                        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
                           <Button
                             variant="outlined"
                             size="small"
-                            onClick={() => handleOpenOutcome(fu)}
-                            sx={{ fontSize: '0.72rem', py: 0.3 }}
+                            startIcon={<Add />}
+                            onClick={() => handleOpenScheduleForLead(fu)}
+                            sx={{ fontSize: '0.72rem', py: 0.3, textTransform: 'none', borderRadius: 1 }}
                           >
-                            Update
+                            + Follow-up
                           </Button>
-                        )}
+                          {fu.outcomeStatus === 'Pending' ? (
+                            <Button
+                              variant="contained"
+                              color="primary"
+                              size="small"
+                              onClick={() => handleOpenOutcome(fu)}
+                              sx={{ fontSize: '0.75rem', py: 0.4, borderRadius: 1 }}
+                            >
+                              Log Outcome
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outlined"
+                              size="small"
+                              onClick={() => handleOpenOutcome(fu)}
+                              sx={{ fontSize: '0.72rem', py: 0.3, borderRadius: 1 }}
+                            >
+                              Update
+                            </Button>
+                          )}
+                        </Box>
                       </TableCell>
                     </TableRow>
                   );
@@ -524,28 +555,40 @@ export default function FollowUpWorkspacePage() {
       </Card>
 
       {/* Schedule New Follow-Up Dialog */}
-      <Dialog open={createModalOpen} onClose={() => setCreateModalOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 800 }}>Schedule New Follow-Up</DialogTitle>
+      <Dialog open={createModalOpen} onClose={() => setCreateModalOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
+        <DialogTitle sx={{ fontWeight: 800 }}>Schedule Follow-Up</DialogTitle>
         <DialogContent dividers>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <FormControl fullWidth size="small">
-                <InputLabel>Select Lead</InputLabel>
-                <Select
-                  value={createForm.leadId}
-                  label="Select Lead"
-                  onChange={(e) => setCreateForm({ ...createForm, leadId: e.target.value })}
-                >
-                  {leadsList.map((l) => (
-                    <MenuItem key={l.id} value={l.id}>
-                      {l.leadName} {l.companyName ? `(${l.companyName})` : ''} - {l.mobile}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+            <Grid size={12}>
+              {createForm.leadName ? (
+                <Box sx={{ p: 1.5, bgcolor: alpha(theme.palette.primary.main, 0.05), borderRadius: 1, border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}` }}>
+                  <Typography variant="caption" color="text.secondary" fontWeight={700}>TARGET LEAD</Typography>
+                  <Typography variant="subtitle1" fontWeight={800} color="primary.main">
+                    {createForm.leadName} {createForm.companyName ? `(${createForm.companyName})` : ''}
+                  </Typography>
+                </Box>
+              ) : (
+                <FormControl fullWidth size="small">
+                  <InputLabel>Select Lead</InputLabel>
+                  <Select
+                    value={createForm.leadId}
+                    label="Select Lead"
+                    onChange={(e) => {
+                      const sel = leadsList.find(l => l.id === Number(e.target.value));
+                      setCreateForm({ ...createForm, leadId: e.target.value, leadName: sel?.leadName || '' });
+                    }}
+                  >
+                    {leadsList.map((l) => (
+                      <MenuItem key={l.id} value={l.id}>
+                        {l.leadName} {l.companyName ? `(${l.companyName})` : ''} - {l.mobile}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small">
                 <InputLabel>Type</InputLabel>
                 <Select
@@ -561,7 +604,7 @@ export default function FollowUpWorkspacePage() {
               </FormControl>
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small">
                 <InputLabel>Priority</InputLabel>
                 <Select
@@ -576,7 +619,7 @@ export default function FollowUpWorkspacePage() {
               </FormControl>
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid size={12}>
               <TextField
                 fullWidth
                 size="small"
@@ -588,7 +631,7 @@ export default function FollowUpWorkspacePage() {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid size={12}>
               <TextField
                 fullWidth
                 size="small"
@@ -631,7 +674,7 @@ export default function FollowUpWorkspacePage() {
           )}
 
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small">
                 <InputLabel>Call / Follow-Up Outcome</InputLabel>
                 <Select
@@ -650,7 +693,7 @@ export default function FollowUpWorkspacePage() {
               </FormControl>
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small">
                 <InputLabel>Update Lead Stage</InputLabel>
                 <Select
@@ -662,14 +705,14 @@ export default function FollowUpWorkspacePage() {
                   <MenuItem value="Interested">Interested</MenuItem>
                   <MenuItem value="Follow-Up">Follow-Up</MenuItem>
                   <MenuItem value="Quotation Sent">Quotation Sent</MenuItem>
-                  <MenuItem value="Converted">Converted (Won 🎉)</MenuItem>
+                  <MenuItem value="Convert to Deal">Convert to Deal (Won 🎉)</MenuItem>
                   <MenuItem value="Lost">Lost</MenuItem>
                   <MenuItem value="Closed">Closed</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid size={12}>
               <TextField
                 fullWidth
                 size="small"
@@ -682,7 +725,7 @@ export default function FollowUpWorkspacePage() {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid size={12}>
               <FormControlLabel
                 control={
                   <Switch
@@ -697,7 +740,7 @@ export default function FollowUpWorkspacePage() {
 
             {outcomeForm.scheduleNext && (
               <>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
                     <InputLabel>Next Step Type</InputLabel>
                     <Select
@@ -713,7 +756,7 @@ export default function FollowUpWorkspacePage() {
                   </FormControl>
                 </Grid>
 
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     fullWidth
                     size="small"
@@ -725,7 +768,7 @@ export default function FollowUpWorkspacePage() {
                   />
                 </Grid>
 
-                <Grid item xs={12}>
+                <Grid size={12}>
                   <TextField
                     fullWidth
                     size="small"

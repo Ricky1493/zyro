@@ -97,10 +97,10 @@ export default function DashboardLayout() {
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
 
   const navItemStyle = (active) => ({
-    borderRadius: 24,
-    mx: 2,
-    mb: 1,
-    minHeight: 44,
+    borderRadius: 6,
+    mx: 1.5,
+    mb: 0.5,
+    minHeight: 36, // 20% reduced from 44
     color: active ? '#ffffff' : 'text.secondary',
     backgroundColor: active ? theme.palette.primary.main : 'transparent',
     '& .MuiListItemIcon-root': { color: active ? '#ffffff' : 'text.secondary' },
@@ -116,14 +116,14 @@ export default function DashboardLayout() {
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {/* Logo */}
       <Box sx={{
-        px: collapsed ? 1 : 2.5, py: 2,
+        px: collapsed ? 1 : 2.5, py: 1.5,
         display: 'flex', alignItems: 'center',
         gap: collapsed ? 0 : 1.5,
         justifyContent: collapsed ? 'center' : 'flex-start',
-        minHeight: 64, flexShrink: 0,
+        minHeight: 52, flexShrink: 0,
       }}>
         <Box sx={{
-          width: 36, height: 36, borderRadius: '50%', flexShrink: 0,
+          width: 36, height: 36, borderRadius: '4px', flexShrink: 0,
           backgroundColor: 'primary.main',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           boxShadow: '0 4px 12px rgba(39,176,139,0.3)',
@@ -183,7 +183,7 @@ export default function DashboardLayout() {
                           <ListItemText primary={child.label} primaryTypographyProps={{ fontSize: '0.8rem', fontWeight: 500 }} />
                           {isActive(child.path) && (
                             <Box sx={{
-                              width: 6, height: 6, borderRadius: '50%',
+                              width: 6, height: 6, borderRadius: '4px',
                               bgcolor: '#ffffff', flexShrink: 0,
                             }} />
                           )}
@@ -218,7 +218,7 @@ export default function DashboardLayout() {
                     <>
                       <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: '0.875rem', fontWeight: 600 }} />
                       {active && (
-                        <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#ffffff', flexShrink: 0 }} />
+                        <Box sx={{ width: 6, height: 6, borderRadius: '4px', bgcolor: '#ffffff', flexShrink: 0 }} />
                       )}
                     </>
                   )}
@@ -237,7 +237,7 @@ export default function DashboardLayout() {
         {!collapsed && (
           <Box sx={{
             display: 'flex', alignItems: 'center', gap: 1.5,
-            p: 1, borderRadius: 2,
+            p: 1, borderRadius: 1,
             '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.04) },
             cursor: 'pointer', transition: 'background 0.15s',
             mb: 1,
@@ -271,7 +271,7 @@ export default function DashboardLayout() {
             <ListItemButton
               onClick={handleCollapse}
               sx={{
-                borderRadius: 2, justifyContent: 'center',
+                borderRadius: 1, justifyContent: 'center',
                 py: 0.75, color: 'text.secondary',
                 '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.05), color: 'primary.main' },
               }}
@@ -279,9 +279,9 @@ export default function DashboardLayout() {
               {collapsed
                 ? <ChevronRight fontSize="small" />
                 : <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <ChevronLeft fontSize="small" />
-                    <Typography variant="caption" sx={{ fontWeight: 600 }}>Collapse</Typography>
-                  </Box>
+                  <ChevronLeft fontSize="small" />
+                  <Typography variant="caption" sx={{ fontWeight: 600 }}>Collapse</Typography>
+                </Box>
               }
             </ListItemButton>
           </Tooltip>
@@ -328,7 +328,7 @@ export default function DashboardLayout() {
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
         {/* Top AppBar */}
         <AppBar position="sticky" elevation={0}>
-          <Toolbar sx={{ minHeight: 64, gap: 1 }}>
+          <Toolbar sx={{ minHeight: 52, gap: 1 }}>
             {/* Mobile menu toggle */}
             <IconButton
               edge="start"
@@ -402,7 +402,7 @@ export default function DashboardLayout() {
                 onClick={(e) => setAnchorEl(e.currentTarget)}
                 sx={{
                   display: 'flex', alignItems: 'center', gap: 1, ml: 0.5, cursor: 'pointer',
-                  p: '4px 10px 4px 4px', borderRadius: 2,
+                  p: '4px 10px 4px 4px', borderRadius: 1,
                   border: `1px solid ${isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)'}`,
                   '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.05) },
                   transition: 'background 0.15s',
@@ -425,7 +425,7 @@ export default function DashboardLayout() {
               transformOrigin={{ horizontal: 'right', vertical: 'top' }}
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
               PaperProps={{
-                sx: { mt: 1, minWidth: 180, borderRadius: 2, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' },
+                sx: { mt: 1, minWidth: 180, borderRadius: 1, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' },
               }}
             >
               <Box sx={{ px: 2, py: 1.5, borderBottom: `1px solid ${theme.palette.divider}` }}>

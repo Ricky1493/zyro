@@ -128,7 +128,7 @@ export default function BrandingTab() {
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
-          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.03)', height: '100%' }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.03)', height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, textTransform: 'uppercase', color: 'text.secondary', letterSpacing: '0.05em' }}>
                 Brand Assets
@@ -167,7 +167,7 @@ export default function BrandingTab() {
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.03)', height: '100%' }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.03)', height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 3, textTransform: 'uppercase', color: 'text.secondary', letterSpacing: '0.05em' }}>
                 Theme Colors & Styling
@@ -181,7 +181,7 @@ export default function BrandingTab() {
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <Box sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: branding.primaryColor || '#ccc' }} />
+                        <Box sx={{ width: 24, height: 24, borderRadius: '4px', bgcolor: branding.primaryColor || '#ccc' }} />
                       </InputAdornment>
                     ),
                   }}
@@ -193,7 +193,7 @@ export default function BrandingTab() {
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <Box sx={{ width: 24, height: 24, borderRadius: '50%', bgcolor: branding.secondaryColor || '#ccc' }} />
+                        <Box sx={{ width: 24, height: 24, borderRadius: '4px', bgcolor: branding.secondaryColor || '#ccc' }} />
                       </InputAdornment>
                     ),
                   }}
@@ -239,7 +239,7 @@ export default function BrandingTab() {
 
         {/* Storefront Preloader Screen Settings */}
         <Grid item xs={12}>
-          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+          <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
             <CardContent sx={{ p: 3 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
                 <Box>
@@ -297,7 +297,7 @@ export default function BrandingTab() {
                   <Box
                     sx={{
                       p: 3,
-                      borderRadius: 2,
+                      borderRadius: 1,
                       bgcolor: '#f8fafc',
                       border: '1px solid #e2e8f0',
                       textAlign: 'center',
@@ -318,7 +318,7 @@ export default function BrandingTab() {
                         height: 44,
                         mt: 1.5,
                         mb: 1.5,
-                        borderRadius: '50%',
+                        borderRadius: '4px',
                         border: '3px solid #e2e8f0',
                         borderTopColor: branding.primaryColor || '#1976d2',
                         borderRightColor: branding.primaryColor || '#1976d2',
@@ -375,7 +375,7 @@ export default function BrandingTab() {
           onClick={handleSave} 
           disabled={saving}
           startIcon={saving ? <CircularProgress size={20} /> : <Save />}
-          sx={{ borderRadius: 2, px: 3, py: 1, textTransform: 'none', fontWeight: 600 }}
+          sx={{ borderRadius: 1, px: 3, py: 1, textTransform: 'none', fontWeight: 600 }}
         >
           {saving ? 'Saving...' : 'Save Branding'}
         </Button>

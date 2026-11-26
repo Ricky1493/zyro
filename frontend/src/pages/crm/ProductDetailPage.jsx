@@ -70,11 +70,11 @@ export default function ProductDetailPage() {
 
       <Grid container spacing={3}>
         {/* Left: Images */}
-        <Grid item xs={12} md={5}>
+        <Grid xs={12} md={5}>
           {images.length > 0 ? (
-            <Card sx={{ p: 2, borderRadius: 3 }}>
+            <Card sx={{ p: 2, borderRadius: 1 }}>
               <Box component="img" src={getImg(images[primaryImg]?.imageUrl || images[primaryImg]?.ImageUrl || images[primaryImg]?.image_url)} alt={product.productName}
-                sx={{ width: '100%', height: 320, objectFit: 'contain', borderRadius: 2, bgcolor: 'action.hover' }} />
+                sx={{ width: '100%', height: 320, objectFit: 'contain', borderRadius: 1, bgcolor: 'action.hover' }} />
               {images.length > 1 && (
                 <Box sx={{ display: 'flex', gap: 1, mt: 2, overflowX: 'auto' }}>
                   {images.map((img, i) => (
@@ -87,7 +87,7 @@ export default function ProductDetailPage() {
               )}
             </Card>
           ) : (
-            <Card sx={{ p: 4, borderRadius: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 280, bgcolor: 'action.hover' }}>
+            <Card sx={{ p: 4, borderRadius: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 280, bgcolor: 'action.hover' }}>
               <Box sx={{ textAlign: 'center' }}>
                 <Image sx={{ fontSize: 48, color: 'text.disabled' }} />
                 <Typography color="textSecondary">No images</Typography>
@@ -97,8 +97,8 @@ export default function ProductDetailPage() {
         </Grid>
 
         {/* Right: Details */}
-        <Grid item xs={12} md={7}>
-          <Card sx={{ p: 3, borderRadius: 3, mb: 3 }}>
+        <Grid xs={12} md={7}>
+          <Card sx={{ p: 3, borderRadius: 1, mb: 3 }}>
             <Box sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
               <Chip label={product.status} color={getStatusColor(product.status)} />
               <Typography variant="body2" sx={{ fontFamily: 'monospace', bgcolor: 'action.hover', px: 1.5, py: 0.5, borderRadius: 1 }}>SKU: {product.sku}</Typography>
@@ -138,7 +138,7 @@ export default function ProductDetailPage() {
 
           {/* Inventory Settings */}
           {product.trackInventory && (
-            <Card sx={{ p: 3, borderRadius: 3, mb: 3 }}>
+            <Card sx={{ p: 3, borderRadius: 1, mb: 3 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>Inventory & Tracking</Typography>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                 <Chip label="Track Inventory" color="primary" size="small" />
@@ -154,7 +154,7 @@ export default function ProductDetailPage() {
 
           {/* Documents */}
           {documents.length > 0 && (
-            <Card sx={{ p: 3, borderRadius: 3, mb: 3 }}>
+            <Card sx={{ p: 3, borderRadius: 1, mb: 3 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>Documents & Videos</Typography>
               {documents.map((doc, i) => (
                 <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
@@ -173,7 +173,7 @@ export default function ProductDetailPage() {
 
       {/* Variants */}
       {variants.length > 0 && (
-        <Card sx={{ mt: 3, borderRadius: 3 }}>
+        <Card sx={{ mt: 3, borderRadius: 1 }}>
           <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Product Variants</Typography>
           </Box>

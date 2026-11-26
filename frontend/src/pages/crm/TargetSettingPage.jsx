@@ -5,7 +5,7 @@ import {
   TableBody, TableCell, TableContainer, TableHead, TableRow, Dialog,
   DialogTitle, DialogContent, DialogActions, TextField, MenuItem,
   Select, FormControl, InputLabel, CircularProgress, Chip, Grid,
-  alpha, useTheme
+  alpha, useTheme, Checkbox, ListItemText, OutlinedInput
 } from '@mui/material';
 import {
   TrackChanges, Add, Edit, Refresh, Flag, Person,
@@ -13,6 +13,7 @@ import {
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import PageHeader from '../../components/common/PageHeader';
+import CrmSubNav, { REPORTS_SUB_NAV_ITEMS } from '../../components/crm/CrmSubNav';
 import { crmService } from '../../services/crmServices';
 import { fetchEmployees } from '../../redux/slices/employeeSlice';
 
@@ -31,6 +32,7 @@ export default function TargetSettingPage() {
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTarget, setEditingTarget] = useState(null);
+  const [selectedEmployeeIds, setSelectedEmployeeIds] = useState([]);
   const [form, setForm] = useState({
     employeeId: '',
     periodType: 'Monthly',
@@ -69,6 +71,7 @@ export default function TargetSettingPage() {
   const handleOpenModal = (target = null) => {
     if (target) {
       setEditingTarget(target);
+      setSelectedEmployeeIds([target.employeeId]);
       setForm({
         employeeId: target.employeeId,
         periodType: target.periodType || 'Monthly',
@@ -80,6 +83,8 @@ export default function TargetSettingPage() {
       });
     } else {
       setEditingTarget(null);
+      const allIds = (employees || []).map(e => e.id);
+      setSelectedEmployeeIds(allIds.length > 0 ? allIds : [user?.id || 1]);
       setForm({
         employeeId: employees[0]?.id || (user?.id || ''),
         periodType: 'Monthly',
@@ -94,22 +99,25 @@ export default function TargetSettingPage() {
   };
 
   const handleSave = async () => {
-    if (!form.employeeId) {
-      toast.error('Please select an employee');
+    const targetIds = editingTarget ? [form.employeeId] : selectedEmployeeIds;
+    if (!targetIds || targetIds.length === 0) {
+      toast.error('Please select at least one sales representative');
       return;
     }
     setSaving(true);
     try {
-      await crmService.saveSalesTarget(companyId, {
-        employeeId: Number(form.employeeId),
-        periodType: form.periodType,
-        periodKey: form.periodKey,
-        targetRevenue: Number(form.targetRevenue || 0),
-        targetLeads: Number(form.targetLeads || 0),
-        targetDeals: Number(form.targetDeals || 0),
-        notes: form.notes
-      });
-      toast.success('Sales target assigned successfully');
+      await Promise.all(targetIds.map(empId =>
+        crmService.saveSalesTarget(companyId, {
+          employeeId: Number(empId),
+          periodType: form.periodType,
+          periodKey: form.periodKey,
+          targetRevenue: Number(form.targetRevenue || 0),
+          targetLeads: Number(form.targetLeads || 0),
+          targetDeals: Number(form.targetDeals || 0),
+          notes: form.notes
+        })
+      ));
+      toast.success(editingTarget ? 'Sales target updated successfully' : `Targets assigned to ${targetIds.length} sales representatives! 🎯`);
       setModalOpen(false);
       loadTargets();
     } catch (err) {
@@ -150,9 +158,11 @@ export default function TargetSettingPage() {
         }
       />
 
+      <CrmSubNav items={REPORTS_SUB_NAV_ITEMS} />
+
       {/* Period Selector & Quota Summary Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={3}>
+        <Grid xs={12} sm={3}>
           <Card sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             <Typography variant="caption" color="text.secondary" fontWeight={700}>TARGET PERIOD</Typography>
             <TextField
@@ -165,7 +175,7 @@ export default function TargetSettingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={3}>
+        <Grid xs={12} sm={3}>
           <Card sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.05), border: '1px solid', borderColor: alpha(theme.palette.primary.main, 0.2) }}>
             <Typography variant="caption" color="primary.main" fontWeight={800}>TOTAL REVENUE QUOTA</Typography>
             <Typography variant="h4" fontWeight={900} color="primary.main" sx={{ mt: 0.5 }}>
@@ -175,7 +185,7 @@ export default function TargetSettingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={3}>
+        <Grid xs={12} sm={3}>
           <Card sx={{ p: 2, bgcolor: alpha('#10b981', 0.05), border: '1px solid', borderColor: alpha('#10b981', 0.2) }}>
             <Typography variant="caption" color="#059669" fontWeight={800}>TARGET WON DEALS</Typography>
             <Typography variant="h4" fontWeight={900} color="#059669" sx={{ mt: 0.5 }}>
@@ -185,7 +195,7 @@ export default function TargetSettingPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={3}>
+        <Grid xs={12} sm={3}>
           <Card sx={{ p: 2, bgcolor: alpha('#7c3aed', 0.05), border: '1px solid', borderColor: alpha('#7c3aed', 0.2) }}>
             <Typography variant="caption" color="#7c3aed" fontWeight={800}>TARGET NEW LEADS</Typography>
             <Typography variant="h4" fontWeight={900} color="#7c3aed" sx={{ mt: 0.5 }}>
@@ -197,7 +207,7 @@ export default function TargetSettingPage() {
       </Grid>
 
       {/* Target Table */}
-      <Card sx={{ borderRadius: 2 }}>
+      <Card sx={{ borderRadius: 1 }}>
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}>
           <Typography variant="h6" fontWeight={800}>
             Sales Representative Quota Allocation ({periodKey})
@@ -296,36 +306,73 @@ export default function TargetSettingPage() {
       </Card>
 
       {/* Target Setting Dialog */}
-      <Dialog open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
         <DialogTitle sx={{ fontWeight: 800 }}>
-          {editingTarget ? 'Edit Sales Target' : 'Assign New Sales Target'}
+          {editingTarget ? 'Edit Sales Target' : 'Assign Sales Target (Single or Bulk)'}
         </DialogTitle>
         <DialogContent dividers>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <FormControl fullWidth size="small">
-                <InputLabel>Sales Representative</InputLabel>
-                <Select
-                  value={form.employeeId}
-                  label="Sales Representative"
-                  onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
-                  disabled={!!editingTarget}
-                >
-                  {(employees || []).map((emp) => (
-                    <MenuItem key={emp.id} value={emp.id}>
-                      {emp.fullName || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name} ({emp.designation || emp.roleName || 'Sales'})
-                    </MenuItem>
-                  ))}
-                  {(employees || []).length === 0 && (
-                    <MenuItem value={user?.id || 1}>
-                      {user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Admin User'} (Current User)
-                    </MenuItem>
-                  )}
-                </Select>
-              </FormControl>
+            <Grid xs={12}>
+              {editingTarget ? (
+                <FormControl fullWidth size="small">
+                  <InputLabel>Sales Representative</InputLabel>
+                  <Select
+                    value={form.employeeId}
+                    label="Sales Representative"
+                    disabled
+                  >
+                    {(employees || []).map((emp) => (
+                      <MenuItem key={emp.id} value={emp.id}>
+                        {emp.fullName || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name} ({emp.designation || emp.roleName || 'Sales'})
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              ) : (
+                <Box>
+                  <FormControl fullWidth size="small">
+                    <InputLabel id="rep-multi-label">Sales Representatives (Select One or Multiple)</InputLabel>
+                    <Select
+                      labelId="rep-multi-label"
+                      multiple
+                      value={selectedEmployeeIds}
+                      onChange={(e) => setSelectedEmployeeIds(typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value)}
+                      input={<OutlinedInput label="Sales Representatives (Select One or Multiple)" />}
+                      renderValue={(selected) => {
+                        if (selected.length === 0) return <em>None selected</em>;
+                        if (selected.length === (employees?.length || 0)) return `All Sales Representatives (${selected.length} Reps)`;
+                        return `${selected.length} Representatives Selected`;
+                      }}
+                    >
+                      {(employees || []).map((emp) => (
+                        <MenuItem key={emp.id} value={emp.id}>
+                          <Checkbox checked={selectedEmployeeIds.indexOf(emp.id) > -1} size="small" />
+                          <ListItemText primary={emp.fullName || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name} secondary={emp.designation || 'Sales'} />
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <Box sx={{ display: 'flex', gap: 1, mt: 0.5, justifyContent: 'flex-end' }}>
+                    <Button
+                      size="small"
+                      onClick={() => setSelectedEmployeeIds((employees || []).map(e => e.id))}
+                      sx={{ fontSize: '0.75rem', textTransform: 'none' }}
+                    >
+                      Select All Reps
+                    </Button>
+                    <Button
+                      size="small"
+                      onClick={() => setSelectedEmployeeIds([])}
+                      sx={{ fontSize: '0.75rem', textTransform: 'none', color: 'text.secondary' }}
+                    >
+                      Clear
+                    </Button>
+                  </Box>
+                </Box>
+              )}
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <FormControl fullWidth size="small">
                 <InputLabel>Period Frequency</InputLabel>
                 <Select
@@ -340,7 +387,7 @@ export default function TargetSettingPage() {
               </FormControl>
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <TextField
                 fullWidth
                 size="small"
@@ -352,7 +399,7 @@ export default function TargetSettingPage() {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <TextField
                 fullWidth
                 size="small"
@@ -364,7 +411,7 @@ export default function TargetSettingPage() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <TextField
                 fullWidth
                 size="small"
@@ -376,7 +423,7 @@ export default function TargetSettingPage() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid xs={12} sm={6}>
               <TextField
                 fullWidth
                 size="small"
@@ -388,7 +435,7 @@ export default function TargetSettingPage() {
               />
             </Grid>
 
-            <Grid item xs={12}>
+            <Grid xs={12}>
               <TextField
                 fullWidth
                 size="small"

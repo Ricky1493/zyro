@@ -150,18 +150,18 @@ export default function ConvertLeadModal({
       </DialogTitle>
 
       <DialogContent dividers sx={{ p: 3 }}>
-        <Alert severity="info" sx={{ mb: 2.5, borderRadius: 2 }}>
+        <Alert severity="info" sx={{ mb: 2.5, borderRadius: 1 }}>
           Converting this lead will automatically:
           <Box component="ul" sx={{ m: 0, pl: 2, mt: 0.5 }}>
             <li>Create or link a permanent <strong>Customer Account</strong>.</li>
             <li>Create <strong>{lead.leadName}</strong> as Primary Account Contact.</li>
             <li>Open a new revenue <strong>Deal</strong> in the chosen sales pipeline.</li>
-            <li>Mark this lead status as <strong>Converted</strong>.</li>
+            <li>Mark this lead status as <strong>Convert to Deal</strong>.</li>
           </Box>
         </Alert>
 
         {/* Lead Summary Info */}
-        <Box sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.04), borderRadius: 2, mb: 2.5, border: '1px solid', borderColor: alpha(theme.palette.primary.main, 0.12) }}>
+        <Box sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.04), borderRadius: 1, mb: 2.5, border: '1px solid', borderColor: alpha(theme.palette.primary.main, 0.12) }}>
           <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800, textTransform: 'uppercase' }}>
             Lead Details to Convert
           </Typography>

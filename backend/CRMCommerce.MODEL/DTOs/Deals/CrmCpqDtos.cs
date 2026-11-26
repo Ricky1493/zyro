@@ -7,12 +7,19 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public int Id { get; set; }
         public int CompanyId { get; set; }
         public string? CompanyName { get; set; }
+        public string? CompanyLogo { get; set; }
+        public string? CompanyAddress { get; set; }
+        public string? CompanyGstin { get; set; }
+        public string? CompanyEmail { get; set; }
+        public string? CompanyMobile { get; set; }
+        public string? CompanyWebsite { get; set; }
         public int DealId { get; set; }
         public string? DealName { get; set; }
         public string? DealCode { get; set; }
         public int CustomerId { get; set; }
         public int? LeadId { get; set; }
         public string? CustomerName { get; set; }
+        public string? ContactPerson { get; set; }
         public string? CustomerMobile { get; set; }
         public string? CustomerEmail { get; set; }
         public string? CustomerGstin { get; set; }
@@ -28,6 +35,10 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public DateTime ValidUntil { get; set; }
         public int CreatedBy { get; set; }
         public string? CreatedByName { get; set; }
+        public string? CreatorDesignation { get; set; }
+        public string? CreatorDepartment { get; set; }
+        public string? CreatorEmail { get; set; }
+        public string? CreatorMobile { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
         public List<QuotationItemDto> Items { get; set; } = new();
@@ -39,6 +50,8 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public int QuotationId { get; set; }
         public int? ProductId { get; set; }
         public string ItemName { get; set; } = string.Empty;
+        public string? ProductName { get; set; }
+        public string? Description { get; set; }
         public string? Sku { get; set; }
         public int Quantity { get; set; } = 1;
         public decimal UnitPrice { get; set; }
@@ -84,6 +97,7 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public string? CompanyLogo { get; set; }
         public string? CompanyAddress { get; set; }
         public string? CustomerName { get; set; }
+        public string? ContactPerson { get; set; }
         public string? CustomerMobile { get; set; }
         public string? CustomerEmail { get; set; }
         public string? DealName { get; set; }

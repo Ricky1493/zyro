@@ -110,7 +110,7 @@ export default function BillingStockPage() {
       {/* KPI Cards */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card sx={{ p: 2, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ p: 2, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="caption" color="text.secondary" fontWeight={700}>
               TOTAL CATALOG SKUS
             </Typography>
@@ -120,7 +120,7 @@ export default function BillingStockPage() {
           </Card>
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card sx={{ p: 2, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ p: 2, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="caption" color="text.secondary" fontWeight={700}>
               TOTAL UNITS IN STOCK
             </Typography>
@@ -130,7 +130,7 @@ export default function BillingStockPage() {
           </Card>
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card sx={{ p: 2, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ p: 2, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="caption" color="text.secondary" fontWeight={700}>
               INVENTORY VALUATION
             </Typography>
@@ -140,7 +140,7 @@ export default function BillingStockPage() {
           </Card>
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card sx={{ p: 2, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ p: 2, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="caption" color="text.secondary" fontWeight={700}>
               LOW STOCK ALERTS (≤ 5)
             </Typography>
@@ -152,7 +152,7 @@ export default function BillingStockPage() {
       </Grid>
 
       {/* Filter Bar */}
-      <Card sx={{ p: 2, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 2, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Grid container spacing={2} alignItems="center">
           <Grid size={{ xs: 12, md: 5 }}>
             <TextField
@@ -201,7 +201,7 @@ export default function BillingStockPage() {
       </Card>
 
       {/* Stock Table */}
-      <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
         <TableContainer component={Paper} elevation={0}>
           <Table size="small">
             <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
@@ -294,7 +294,7 @@ export default function BillingStockPage() {
         onClose={() => setMovementModalOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid #e2e8f0' }}>
           <Box>
@@ -319,7 +319,7 @@ export default function BillingStockPage() {
               No recorded stock movements for this item yet.
             </Typography>
           ) : (
-            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2 }}>
+            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 1 }}>
               <Table size="small">
                 <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
                   <TableRow>

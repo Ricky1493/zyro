@@ -24,7 +24,7 @@ const InfoRow = ({ label, value, color }) => (
 );
 
 const SectionCard = ({ title, icon, children, accent = '#3949ab' }) => (
-  <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
+  <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
     <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(accent, 0.04) }}>
       <Avatar sx={{ bgcolor: alpha(accent, 0.12), color: accent, width: 32, height: 32 }}>{icon}</Avatar>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>{title}</Typography>
@@ -113,8 +113,8 @@ export default function DispatchDetailPage() {
               <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: -0.5 }}>
                 {dispatchDetail.dispatchNumber}
               </Typography>
-              <Box sx={{ px: 1.5, py: 0.5, borderRadius: 20, bgcolor: STATUS_CFG.bg, color: STATUS_CFG.color, fontSize: '0.78rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.6 }}>
-                <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: STATUS_CFG.color }} />
+              <Box sx={{ px: 1.5, py: 0.5, borderRadius: 1, bgcolor: STATUS_CFG.bg, color: STATUS_CFG.color, fontSize: '0.78rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                <Box sx={{ width: 7, height: 7, borderRadius: '4px', bgcolor: STATUS_CFG.color }} />
                 {dispatchDetail.status}
               </Box>
             </Box>
@@ -126,7 +126,7 @@ export default function DispatchDetailPage() {
           <Stack direction="row" spacing={1.5}>
             {dispatchDetail.status !== 'Cancelled' && (
               <Button variant="outlined" color="error" startIcon={<Delete />} onClick={() => setDeleteDialogOpen(true)}
-                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2.5, color: '#ffcdd2', borderColor: 'rgba(255,205,210,0.4)', '&:hover': { bgcolor: 'rgba(239,154,154,0.15)', borderColor: '#ef9a9a' } }}>
+                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, color: '#ffcdd2', borderColor: 'rgba(255,205,210,0.4)', '&:hover': { bgcolor: 'rgba(239,154,154,0.15)', borderColor: '#ef9a9a' } }}>
                 Delete Dispatch
               </Button>
             )}
@@ -163,7 +163,7 @@ export default function DispatchDetailPage() {
                 <Grid item xs={12}>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                     <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.4, fontSize: '0.67rem' }}>Remarks</Typography>
-                    <Box sx={{ bgcolor: alpha('#00897b', 0.04), p: 1.5, borderRadius: 2, border: '1px solid', borderColor: alpha('#00897b', 0.1) }}>
+                    <Box sx={{ bgcolor: alpha('#00897b', 0.04), p: 1.5, borderRadius: 1, border: '1px solid', borderColor: alpha('#00897b', 0.1) }}>
                       <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'text.secondary' }}>
                         {dispatchDetail.remarks || 'No remarks provided.'}
                       </Typography>
@@ -183,7 +183,7 @@ export default function DispatchDetailPage() {
                   <Grid item xs={12}><InfoRow label="Order Type" value={dispatchDetail.orderType} /></Grid>
                 </Grid>
                 <Button variant="outlined" onClick={() => navigate(`/ca/commerce/orders/${dispatchDetail.orderId}`)}
-                  sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600, py: 1, borderColor: '#3949ab', color: '#3949ab' }}>
+                  sx={{ textTransform: 'none', borderRadius: 1, fontWeight: 600, py: 1, borderColor: '#3949ab', color: '#3949ab' }}>
                   View Full Sales Order
                 </Button>
               </Stack>
@@ -192,7 +192,7 @@ export default function DispatchDetailPage() {
 
           {/* Checklist of Dispatched Items */}
           <Grid item xs={12}>
-            <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden', mt: 1 }}>
+            <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden', mt: 1 }}>
               <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha('#1a237e', 0.03) }}>
                 <Avatar sx={{ bgcolor: alpha('#1a237e', 0.1), color: '#1a237e', width: 32, height: 32 }}><Inventory2 fontSize="small" /></Avatar>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>Dispatched Items Checklist</Typography>
@@ -242,12 +242,12 @@ export default function DispatchDetailPage() {
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3.5, pb: 3, gap: 1.5 }}>
-          <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting} variant="outlined" sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
+          <Button onClick={() => setDeleteDialogOpen(false)} disabled={isDeleting} variant="outlined" sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, px: 3 }}>
             Go Back
           </Button>
           <Button variant="contained" color="error" onClick={handleDeleteDispatch} disabled={isDeleting}
             startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : <Delete />}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3 }}>
+            sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700, px: 3 }}>
             {isDeleting ? 'Deleting…' : 'Confirm Delete'}
           </Button>
         </DialogActions>

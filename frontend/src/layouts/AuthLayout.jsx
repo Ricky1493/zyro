@@ -34,17 +34,17 @@ export default function AuthLayout() {
       >
         {/* Decorative circles */}
         <Box sx={{
-          position: 'absolute', width: 400, height: 400, borderRadius: '50%',
+          position: 'absolute', width: 400, height: 400, borderRadius: '4px',
           background: 'rgba(255,255,255,0.05)', top: -120, right: -120,
           pointerEvents: 'none',
         }} />
         <Box sx={{
-          position: 'absolute', width: 250, height: 250, borderRadius: '50%',
+          position: 'absolute', width: 250, height: 250, borderRadius: '4px',
           background: 'rgba(255,255,255,0.04)', bottom: 60, left: -80,
           pointerEvents: 'none',
         }} />
         <Box sx={{
-          position: 'absolute', width: 120, height: 120, borderRadius: '50%',
+          position: 'absolute', width: 120, height: 120, borderRadius: '4px',
           background: 'rgba(255,255,255,0.06)', bottom: '30%', right: '10%',
           pointerEvents: 'none',
         }} />

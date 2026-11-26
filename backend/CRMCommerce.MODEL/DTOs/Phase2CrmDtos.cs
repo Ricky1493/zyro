@@ -41,6 +41,14 @@ namespace CRMCommerce.MODEL.DTOs
         public string? AgingBucket { get; set; }
         public int LeadScore { get; set; }
         public string? LeadGrade { get; set; }
+
+        // Quotation details
+        public int? LatestQuoteId { get; set; }
+        public string? LatestQuoteNumber { get; set; }
+        public int? LatestQuoteRevision { get; set; }
+        public string? LatestQuoteStatus { get; set; }
+        public DateTime? LatestQuoteDate { get; set; }
+        public decimal? LatestQuoteGrandTotal { get; set; }
     }
 
     public class CrmBulkAssignDto

@@ -132,7 +132,7 @@ export default function HierarchyPage() {
       <Grid container spacing={3} sx={{ height: '100%', alignItems: 'stretch' }}>
         {/* Left panel: company selector + presets (25%) */}
         <Grid item xs={12} lg={3}>
-          <Card sx={{ height: '100%', borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
+          <Card sx={{ height: '100%', borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 2 }}>Select Company</Typography>
               <TextField
@@ -161,7 +161,7 @@ export default function HierarchyPage() {
                         size="small"
                         fullWidth
                         onClick={() => applyPreset(preset)}
-                        sx={{ justifyContent: 'flex-start', textAlign: 'left', py: 1, borderRadius: 2 }}
+                        sx={{ justifyContent: 'flex-start', textAlign: 'left', py: 1, borderRadius: 1 }}
                       >
                         {preset.label}
                       </Button>
@@ -182,11 +182,11 @@ export default function HierarchyPage() {
                             <Box sx={{
                               display: 'flex', alignItems: 'center', gap: 1.5,
                               ml: i === 0 ? 0 : 1, width: '100%',
-                              px: 1.5, py: 1, borderRadius: 2,
+                              px: 1.5, py: 1, borderRadius: 1,
                               bgcolor: alpha(LEVEL_COLORS[i % LEVEL_COLORS.length], 0.08),
                               border: `1px solid ${alpha(LEVEL_COLORS[i % LEVEL_COLORS.length], 0.2)}`,
                             }}>
-                              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: LEVEL_COLORS[i % LEVEL_COLORS.length], flexShrink: 0 }} />
+                              <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: LEVEL_COLORS[i % LEVEL_COLORS.length], flexShrink: 0 }} />
                               <Typography variant="body2" sx={{ fontWeight: 700 }}>{l.levelName}</Typography>
                             </Box>
                           </Box>
@@ -202,7 +202,7 @@ export default function HierarchyPage() {
 
         {/* Right panel: level builder (75%) */}
         <Grid item xs={12} lg={9}>
-          <Card sx={{ height: '100%', borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column' }}>
+          <Card sx={{ height: '100%', borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column' }}>
             <CardContent sx={{ p: { xs: 3, md: 4 }, flexGrow: 1 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -253,7 +253,7 @@ export default function HierarchyPage() {
                         key={level.id}
                         sx={{
                           display: 'flex', alignItems: 'center', gap: 1.5,
-                          p: 2, borderRadius: 2,
+                          p: 2, borderRadius: 1,
                           border: `1px solid ${isLight ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.07)'}`,
                           bgcolor: 'background.paper',
                           transition: 'box-shadow 0.15s',

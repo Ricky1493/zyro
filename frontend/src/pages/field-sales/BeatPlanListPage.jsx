@@ -3,11 +3,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Paper, Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, TablePagination, Button, Chip, IconButton, Tooltip
+  TableHead, TableRow, TablePagination, Button, Chip, IconButton, Tooltip, Stack
 } from '@mui/material';
-import { Add, Visibility, Edit, Delete } from '@mui/icons-material';
+import { Add, Visibility, Edit, Delete, EventNote, Map as MapIcon } from '@mui/icons-material';
 import { fetchBeatPlans, deleteBeatPlan } from '../../redux/slices/beatPlanSlice';
 import { toast } from 'react-hot-toast';
+import BulkVisitPlannerModal from './BulkVisitPlannerModal';
 
 export default function BeatPlanListPage() {
   const dispatch = useDispatch();
@@ -17,6 +18,8 @@ export default function BeatPlanListPage() {
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [selectedPlanForBulk, setSelectedPlanForBulk] = useState(null);
 
   const loadData = () => {
     if (user?.companyId) {
@@ -43,19 +46,46 @@ export default function BeatPlanListPage() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800 }}>Beat Plans</Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => navigate('/ca/field-sales/beat-plans/new')}
-          sx={{ borderRadius: 2 }}
-        >
-          Create Beat Plan
-        </Button>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800 }}>Beat Plans</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Manage recurring dealer circuits and schedule bulk field visits
+          </Typography>
+        </Box>
+        <Stack direction="row" spacing={1.5}>
+          <Button
+            variant="outlined"
+            startIcon={<MapIcon />}
+            onClick={() => navigate('/ca/field-sales/map-view')}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
+          >
+            Live Operations Map
+          </Button>
+          <Button
+            variant="contained"
+            color="secondary"
+            startIcon={<EventNote />}
+            onClick={() => {
+              setSelectedPlanForBulk(null);
+              setBulkModalOpen(true);
+            }}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700 }}
+          >
+            Bulk Schedule Visits
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            onClick={() => navigate('/ca/field-sales/beat-plans/new')}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700 }}
+          >
+            Create Beat Plan
+          </Button>
+        </Stack>
       </Box>
 
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -86,6 +116,17 @@ export default function BeatPlanListPage() {
                       <Chip label={plan.status} size="small" color={plan.status === 'Active' ? 'success' : 'default'} />
                     </TableCell>
                     <TableCell align="right">
+                      <Tooltip title="Bulk Schedule Visits from this Beat">
+                        <IconButton
+                          color="secondary"
+                          onClick={() => {
+                            setSelectedPlanForBulk(plan);
+                            setBulkModalOpen(true);
+                          }}
+                        >
+                          <EventNote fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
                       <Tooltip title="Edit Plan">
                         <IconButton onClick={() => navigate(`/ca/field-sales/beat-plans/${plan.id}/edit`)}>
                           <Edit fontSize="small" />
@@ -112,6 +153,20 @@ export default function BeatPlanListPage() {
           onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
         />
       </Paper>
+
+      {/* Bulk Visit Planner Dialog */}
+      <BulkVisitPlannerModal
+        open={bulkModalOpen}
+        onClose={() => {
+          setBulkModalOpen(false);
+          setSelectedPlanForBulk(null);
+        }}
+        companyId={user?.companyId}
+        initialBeatPlan={selectedPlanForBulk}
+        onSuccess={() => {
+          loadData();
+        }}
+      />
     </Box>
   );
 }

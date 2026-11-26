@@ -119,7 +119,7 @@ export default function StorefrontProductDetailPage({ onOpenEnquiry }) {
   if (!product) {
     return (
       <Box sx={{ py: 12, textAlign: 'center', bgcolor: '#eaeded', minHeight: '100vh' }}>
-        <Paper elevation={0} sx={{ maxWidth: 500, mx: 'auto', p: 4, borderRadius: 2 }}>
+        <Paper elevation={0} sx={{ maxWidth: 500, mx: 'auto', p: 4, borderRadius: 1 }}>
           <Typography variant="h6" fontWeight={800} color="#0f172a" gutterBottom>
             Product Not Found
           </Typography>
@@ -189,7 +189,7 @@ export default function StorefrontProductDetailPage({ onOpenEnquiry }) {
                 height: { xs: 320, sm: 380, md: 420 },
                 p: 2,
                 bgcolor: '#f8fafc',
-                borderRadius: 2,
+                borderRadius: 1,
                 border: '1px solid #e2e8f0',
                 mb: 2,
                 display: 'flex',
@@ -313,7 +313,7 @@ export default function StorefrontProductDetailPage({ onOpenEnquiry }) {
             </Box>
 
             {/* Promotional Offer Box */}
-            <Paper variant="outlined" sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, mb: 3 }}>
+            <Paper variant="outlined" sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, mb: 3 }}>
               <Typography variant="subtitle2" fontWeight={800} color="#0284c7" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                 <FlashOn fontSize="small" /> Special Offers & Discounts
               </Typography>
@@ -353,7 +353,7 @@ export default function StorefrontProductDetailPage({ onOpenEnquiry }) {
                 p: 3,
                 bgcolor: '#ffffff',
                 border: '1px solid #d5d9d9',
-                borderRadius: 2,
+                borderRadius: 1,
                 position: { lg: 'sticky' },
                 top: 20
               }}

@@ -189,7 +189,7 @@ export default function CompanyAdminLoginPage() {
         }}>
           {companyConfig?.logoUrl ? (
             <Box sx={{
-              width: 80, height: 80, borderRadius: 3, mx: 'auto', mb: 2,
+              width: 80, height: 80, borderRadius: 1, mx: 'auto', mb: 2,
               bgcolor: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
@@ -206,7 +206,7 @@ export default function CompanyAdminLoginPage() {
             </Box>
           ) : (
             <Box sx={{
-              width: 72, height: 72, borderRadius: 3, mx: 'auto', mb: 2,
+              width: 72, height: 72, borderRadius: 1, mx: 'auto', mb: 2,
               bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)',
               border: '1px solid rgba(255,255,255,0.3)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -237,14 +237,14 @@ export default function CompanyAdminLoginPage() {
           )}
 
           {!hostLoading && hostError && (
-            <Alert severity="error" sx={{ borderRadius: 2 }}>{hostError}</Alert>
+            <Alert severity="error" sx={{ borderRadius: 1 }}>{hostError}</Alert>
           )}
 
           {!hostLoading && !hostError && companyConfig && (
             <>
-              {authError && view === 'LOGIN' && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{authError}</Alert>}
-              {error && view !== 'LOGIN' && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}
-              {successMsg && <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }}>{successMsg}</Alert>}
+              {authError && view === 'LOGIN' && <Alert severity="error" sx={{ mb: 3, borderRadius: 1 }}>{authError}</Alert>}
+              {error && view !== 'LOGIN' && <Alert severity="error" sx={{ mb: 3, borderRadius: 1 }}>{error}</Alert>}
+              {successMsg && <Alert severity="success" sx={{ mb: 3, borderRadius: 1 }}>{successMsg}</Alert>}
 
               {view === 'LOGIN' && (
                 <Box component="form" onSubmit={handleLoginSubmit(onLoginSubmit)} noValidate>
@@ -294,7 +294,7 @@ export default function CompanyAdminLoginPage() {
                     size="large"
                     disabled={authLoading}
                     sx={{
-                      py: 1.5, borderRadius: 2, fontWeight: 800, fontSize: '1rem', mb: 2,
+                      py: 1.5, borderRadius: 1, fontWeight: 800, fontSize: '1rem', mb: 2,
                       bgcolor: companyConfig?.themeColor || theme.palette.primary.main,
                       '&:hover': { bgcolor: alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.9) },
                       boxShadow: `0 8px 24px ${alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.3)}`
@@ -337,7 +337,7 @@ export default function CompanyAdminLoginPage() {
                     size="large"
                     disabled={loading}
                     sx={{
-                      py: 1.5, borderRadius: 2, fontWeight: 800, fontSize: '1rem', mb: 2,
+                      py: 1.5, borderRadius: 1, fontWeight: 800, fontSize: '1rem', mb: 2,
                       bgcolor: companyConfig?.themeColor || theme.palette.primary.main,
                       '&:hover': { bgcolor: alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.9) }
                     }}
@@ -378,7 +378,7 @@ export default function CompanyAdminLoginPage() {
                     size="large"
                     disabled={loading}
                     sx={{
-                      py: 1.5, borderRadius: 2, fontWeight: 800, fontSize: '1rem', mb: 2,
+                      py: 1.5, borderRadius: 1, fontWeight: 800, fontSize: '1rem', mb: 2,
                       bgcolor: companyConfig?.themeColor || theme.palette.primary.main,
                       '&:hover': { bgcolor: alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.9) }
                     }}
@@ -449,7 +449,7 @@ export default function CompanyAdminLoginPage() {
                     size="large"
                     disabled={loading}
                     sx={{
-                      py: 1.5, borderRadius: 2, fontWeight: 800, fontSize: '1rem',
+                      py: 1.5, borderRadius: 1, fontWeight: 800, fontSize: '1rem',
                       bgcolor: companyConfig?.themeColor || theme.palette.primary.main,
                       '&:hover': { bgcolor: alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.9) }
                     }}

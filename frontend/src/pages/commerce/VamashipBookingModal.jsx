@@ -120,7 +120,7 @@ export default function VamashipBookingModal({ open, onClose, order, companyId, 
               Vamaship has generated an AWB and automatically logged the dispatch record in Zyro.
             </Typography>
 
-            <Paper variant="outlined" sx={{ p: 2.5, maxWidth: 460, mx: 'auto', textAlign: 'left', mb: 3, bgcolor: '#f8fafc', borderRadius: 2 }}>
+            <Paper variant="outlined" sx={{ p: 2.5, maxWidth: 460, mx: 'auto', textAlign: 'left', mb: 3, bgcolor: '#f8fafc', borderRadius: 1 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                 <Typography variant="body2" color="text.secondary">Courier Partner:</Typography>
                 <Typography variant="body2" fontWeight={700}>{bookingResult.courierName}</Typography>
@@ -155,7 +155,7 @@ export default function VamashipBookingModal({ open, onClose, order, companyId, 
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
             {/* Destination summary */}
-            <Paper elevation={0} sx={{ p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2, mb: 2.5 }}>
+            <Paper elevation={0} sx={{ p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 1, mb: 2.5 }}>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="caption" color="text.secondary" fontWeight={700}>DELIVERY RECIPIENT</Typography>
@@ -227,7 +227,7 @@ export default function VamashipBookingModal({ open, onClose, order, companyId, 
                 </Typography>
               </Box>
             ) : (
-              <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
+              <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1 }}>
                 <Table size="small">
                   <TableHead sx={{ bgcolor: '#f8fafc' }}>
                     <TableRow>

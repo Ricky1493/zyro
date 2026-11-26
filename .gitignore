@@ -59,6 +59,14 @@ testresult_*.txt
 backend_build.log
 curl_output.txt
 
+# --- Media, Recorder & Test Artifacts ---
+Video/
+tools/
+*.png
+*.jpg
+*.jpeg
+*.pdf
+
 # --- Environment & Sensitive Configs ---
 .env
 .env.local

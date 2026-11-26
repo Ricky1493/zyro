@@ -168,7 +168,7 @@ export default function CustomerOrdersPage() {
                   color: '#0f172a',
                   textTransform: 'none',
                   fontWeight: 700,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   '&:hover': { bgcolor: '#ffffff', borderColor: '#94a3b8' }
                 }}
               >
@@ -197,7 +197,7 @@ export default function CustomerOrdersPage() {
 
         {/* If Not Authenticated */}
         {!isAuthenticated ? (
-          <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: '#ffffff', borderRadius: 2 }}>
+          <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: '#ffffff', borderRadius: 1 }}>
             <Lock sx={{ fontSize: 60, color: '#94a3b8', mb: 2 }} />
             <Typography variant="h5" fontWeight={800} color="#0f172a" gutterBottom>
               Sign In to View Your Orders
@@ -214,7 +214,7 @@ export default function CustomerOrdersPage() {
                 fontWeight: 700,
                 px: 4,
                 py: 1.2,
-                borderRadius: 2,
+                borderRadius: 1,
                 boxShadow: 'none',
                 border: '1px solid #fcd200',
                 '&:hover': { bgcolor: '#f7ca00', boxShadow: 'none' }
@@ -249,7 +249,7 @@ export default function CustomerOrdersPage() {
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Fetching your orders…</Typography>
               </Box>
             ) : filteredOrders.length === 0 ? (
-              <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: '#ffffff', borderRadius: 2 }}>
+              <Paper elevation={0} sx={{ p: 6, textAlign: 'center', bgcolor: '#ffffff', borderRadius: 1 }}>
                 <ReceiptLong sx={{ fontSize: 56, color: '#cbd5e1', mb: 1.5 }} />
                 <Typography variant="h6" fontWeight={700} color="#0f172a" gutterBottom>
                   No orders found
@@ -276,7 +276,7 @@ export default function CustomerOrdersPage() {
                       elevation={0}
                       sx={{
                         bgcolor: '#ffffff',
-                        borderRadius: 2,
+                        borderRadius: 1,
                         border: '1px solid #d5d9d9',
                         overflow: 'hidden'
                       }}
@@ -387,7 +387,7 @@ export default function CustomerOrdersPage() {
                                   size="small"
                                   variant="outlined"
                                   onClick={() => navigate(`/my-orders/${order.id}`)}
-                                  sx={{ textTransform: 'none', fontWeight: 700, borderColor: '#cbd5e1', color: '#0f172a', borderRadius: 2 }}
+                                  sx={{ textTransform: 'none', fontWeight: 700, borderColor: '#cbd5e1', color: '#0f172a', borderRadius: 1 }}
                                 >
                                   View Itemized Details
                                 </Button>

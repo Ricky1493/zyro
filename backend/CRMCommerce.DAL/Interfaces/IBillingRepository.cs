@@ -13,6 +13,14 @@ namespace CRMCommerce.DAL.Interfaces
         Task<(int Id, string InvoiceNo, string Error)> SaveSalesInvoiceAsync(int companyId, SaveSalesInvoiceDto dto, int userId);
         Task<(IEnumerable<SalesInvoiceDto> Items, int TotalCount)> GetAllSalesInvoicesAsync(int companyId, string search, string invoiceType, string paymentStatus, DateTime? fromDate, DateTime? toDate, int page, int pageSize);
         Task<SalesInvoiceDto> GetSalesInvoiceByIdAsync(int companyId, int id);
+        Task<(IEnumerable<SalesInvoiceDto> Items, int TotalCount)> GetCrmDealInvoicesAsync(int companyId, int? dealId, int? assignedToUserId, string search, string paymentStatus, string validationStatus, int page, int pageSize);
+        Task<(bool Success, string Error)> SettleInvoicePaymentAsync(int companyId, int invoiceId, SettleInvoicePaymentDto dto, int userId);
+        Task<(bool Success, string Error)> ValidateInvoiceAsync(int companyId, int invoiceId, ValidateInvoiceDto dto, int userId);
+        Task<SalesInvoiceDto> GetPublicInvoiceByTokenAsync(string publicToken);
+        Task<(bool Success, string Error)> SubmitPublicInvoicePaymentAsync(string publicToken, SettleInvoicePaymentDto dto);
+        Task<(bool Success, string Error)> SendInvoiceAsync(int companyId, int invoiceId, SendInvoiceDto dto, int userId);
+        Task<(bool Success, string Error)> CancelInvoiceAsync(int companyId, int invoiceId, string reason, int userId);
+        Task<IEnumerable<InvoiceLogDto>> GetInvoiceLogsAsync(int companyId, int invoiceId);
 
         // Purchase Bills
         Task<(int Id, string BillNo, string Error)> SavePurchaseBillAsync(int companyId, SavePurchaseBillDto dto, int userId);

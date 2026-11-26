@@ -112,7 +112,7 @@ export default function DealerPricingScreen() {
       <Box sx={{ px: { xs: 2, md: 4 }, mt: -4 }}>
         
         {/* Dealer Selector */}
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 3, boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1, boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
             <Storefront sx={{ color: '#3949ab' }} />
             <Box>
@@ -127,12 +127,12 @@ export default function DealerPricingScreen() {
             onChange={(_, value) => setSelectedDealer(value)}
             renderInput={params => <TextField {...params} size="small" placeholder="Search by dealer name or code..." />}
             loading={dealersLoading}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
           />
         </Paper>
 
         {selectedDealer && (
-          <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+          <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
             <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'rgba(255,255,255,0.9)' }}>
               <Tabs value={tabValue} onChange={(_, value) => setTabValue(value)} sx={{ px: 2, '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.95rem' } }}>
                 <Tab icon={<LocalOffer fontSize="small" sx={{ mr: 1, mb: 0 }} />} iconPosition="start" label="Configure Pricing" />
@@ -143,7 +143,7 @@ export default function DealerPricingScreen() {
             <Box sx={{ p: 3, bgcolor: 'white' }}>
               <TabPanel value={tabValue} index={0}>
                 {/* Add Rule Form */}
-                <Paper sx={{ p: 3, mb: 4, borderRadius: 3, border: '1px solid', borderColor: 'divider', bgcolor: alpha('#1a237e', 0.02) }}>
+                <Paper sx={{ p: 3, mb: 4, borderRadius: 1, border: '1px solid', borderColor: 'divider', bgcolor: alpha('#1a237e', 0.02) }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: '#1a237e' }}>Add New Pricing Rule</Typography>
                   <Grid container spacing={2}>
                     <Grid item xs={12} md={3}>
@@ -172,14 +172,14 @@ export default function DealerPricingScreen() {
                     <Grid item xs={12} md={2}><TextField fullWidth size="small" type="date" label="Start Date" InputLabelProps={{ shrink: true }} value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} /></Grid>
                     <Grid item xs={12} md={2}><TextField fullWidth size="small" type="date" label="End Date" InputLabelProps={{ shrink: true }} value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} /></Grid>
                     <Grid item xs={12} md={2}>
-                      <Button fullWidth sx={{ height: '100%', borderRadius: 2, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)' }} variant="contained" startIcon={<Save />} onClick={handleSave}>Save Rule</Button>
+                      <Button fullWidth sx={{ height: '100%', borderRadius: 1, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)' }} variant="contained" startIcon={<Save />} onClick={handleSave}>Save Rule</Button>
                     </Grid>
                   </Grid>
                 </Paper>
 
                 {/* Rules Table */}
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2 }}>Active & Scheduled Rules</Typography>
-                <Paper sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: 2 }}>
+                <Paper sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: 1 }}>
                   {loading ? (
                     <Box sx={{ p: 4, textAlign: 'center' }}><CircularProgress size={32} /></Box>
                   ) : (
@@ -211,7 +211,7 @@ export default function DealerPricingScreen() {
               </TabPanel>
 
               <TabPanel value={tabValue} index={1}>
-                <Paper sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: 2 }}>
+                <Paper sx={{ border: '1px solid', borderColor: 'divider', overflow: 'hidden', borderRadius: 1 }}>
                   <Table size="small">
                     <TableHead sx={{ bgcolor: alpha('#1a237e', 0.04) }}>
                       <TableRow>

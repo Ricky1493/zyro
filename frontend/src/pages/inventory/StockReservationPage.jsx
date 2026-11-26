@@ -82,21 +82,21 @@ export default function StockReservationPage() {
             label="Filter Status"
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            sx={{ minWidth: 160, bgcolor: 'white', '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            sx={{ minWidth: 160, bgcolor: 'white', '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
           >
             <MenuItem value="">All Reservations</MenuItem>
             <MenuItem value="Reserved">Active Reserved</MenuItem>
             <MenuItem value="Released">Released</MenuItem>
             <MenuItem value="Cancelled">Cancelled</MenuItem>
           </TextField>
-          <Button variant="contained" onClick={loadReservations} disabled={loading} startIcon={<Refresh />} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none', px: 3, height: 40 }}>
+          <Button variant="contained" onClick={loadReservations} disabled={loading} startIcon={<Refresh />} sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none', px: 3, height: 40 }}>
             Refresh
           </Button>
         </Box>
       </Box>
 
       {/* ── Data Table ── */}
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+      <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
         <TableContainer>
           <Table size="small">
             <TableHead sx={{ background: 'linear-gradient(135deg, #1a237e 0%, #283593 100%)' }}>
@@ -167,13 +167,13 @@ export default function StockReservationPage() {
           <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: '1.05rem' }}>
             Are you sure you want to release <strong>{releaseDialog?.reservedQty} units</strong> of <strong style={{ color: '#1a1a2e' }}>{releaseDialog?.productName}</strong>?
           </Typography>
-          <Typography variant="body2" sx={{ p: 2, bgcolor: alpha('#ff9800', 0.1), borderRadius: 2, color: '#e65100', fontWeight: 600 }}>
+          <Typography variant="body2" sx={{ p: 2, bgcolor: alpha('#ff9800', 0.1), borderRadius: 1, color: '#e65100', fontWeight: 600 }}>
             Order Ref: {releaseDialog?.orderNumber}
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3.5, pb: 3, gap: 1.5 }}>
-          <Button onClick={() => setReleaseDialog(null)} disabled={releasing} variant="outlined" sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3, borderColor: '#e65100', color: '#e65100' }}>Cancel</Button>
-          <Button onClick={handleRelease} disabled={releasing} variant="contained" startIcon={releasing ? <CircularProgress size={16} color="inherit" /> : <LockOpen />} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700, px: 3, background: 'linear-gradient(135deg, #e65100 0%, #ff9800 100%)', boxShadow: 'none' }}>
+          <Button onClick={() => setReleaseDialog(null)} disabled={releasing} variant="outlined" sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, px: 3, borderColor: '#e65100', color: '#e65100' }}>Cancel</Button>
+          <Button onClick={handleRelease} disabled={releasing} variant="contained" startIcon={releasing ? <CircularProgress size={16} color="inherit" /> : <LockOpen />} sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 700, px: 3, background: 'linear-gradient(135deg, #e65100 0%, #ff9800 100%)', boxShadow: 'none' }}>
             {releasing ? 'Releasing...' : 'Confirm Release'}
           </Button>
         </DialogActions>

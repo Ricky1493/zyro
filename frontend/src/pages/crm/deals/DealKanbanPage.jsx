@@ -5,24 +5,26 @@ import {
   Box, Card, CardContent, Typography, Grid, Button, IconButton,
   TextField, InputAdornment, MenuItem, Select, FormControl, InputLabel,
   Chip, Avatar, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions,
-  CircularProgress, alpha, useTheme, Divider, Paper
+  CircularProgress, alpha, useTheme, Divider, Paper, Collapse
 } from '@mui/material';
 import {
   ViewKanban, FormatListBulleted, Add, Search, FilterList,
   MonetizationOn, TrendingUp, Speed, Event, Business, Person,
   Phone, WhatsApp, CheckCircle, Cancel, Refresh, ArrowForward,
-  MoreVert, Edit, Delete
+  MoreVert, Edit, Delete, ViewSidebar, KeyboardArrowDown, KeyboardArrowUp, Replay
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import PageHeader from '../../../components/common/PageHeader';
 import { crmService } from '../../../services/crmServices';
 import DealModal from './DealModal';
+import CrmQuickViewDrawer from '../../../components/crm/CrmQuickViewDrawer';
 
 export default function DealKanbanPage() {
   const theme = useTheme();
   const navigate = useNavigate();
   const { user } = useSelector(state => state.caAuth);
   const companyId = user?.companyId || user?.company_id || 1;
+  const isManager = ['Company Admin', 'Super Admin', 'Sales Manager', 'Field Sales Manager'].includes(user?.roleName);
 
   const [loading, setLoading] = useState(true);
   const [pipelines, setPipelines] = useState([]);
@@ -48,6 +50,10 @@ export default function DealKanbanPage() {
   const [pendingDrop, setPendingDrop] = useState(null);
   const [lossReason, setLossReason] = useState('Competitor Pricing');
 
+  // Basalt UX: Quick-View Drawer & Folded Lost Deals Reopen Tray
+  const [quickViewDeal, setQuickViewDeal] = useState(null);
+  const [lostExpanded, setLostExpanded] = useState(false);
+
   // Load Pipelines
   const loadPipelines = async () => {
     try {
@@ -68,18 +74,36 @@ export default function DealKanbanPage() {
     setLoading(true);
     try {
       const params = {};
-      if (selectedOwner) params.dealOwnerId = selectedOwner;
+      const ownerFilter = !isManager && user?.id ? user.id : selectedOwner;
+      if (ownerFilter) params.dealOwnerId = ownerFilter;
       if (search.trim()) params.search = search.trim();
 
       const res = await crmService.getKanbanBoard(companyId, pipelineId, params);
-      setBoard(res.data?.data || null);
+      const rawBoard = res.data?.data || null;
+
+      // Auto-sync: Ensure deals with Won status appear in the Won column
+      if (rawBoard?.columns) {
+        const wonCol = rawBoard.columns.find(c => c.isWon);
+        if (wonCol) {
+          rawBoard.columns.forEach(col => {
+            if (!col.isWon) {
+              const wonDeals = (col.deals || []).filter(d => d.status === 'Won' || d.leadStatus === 'Won');
+              if (wonDeals.length > 0) {
+                col.deals = col.deals.filter(d => d.status !== 'Won' && d.leadStatus !== 'Won');
+                wonCol.deals = [...(wonCol.deals || []), ...wonDeals.map(d => ({ ...d, stageId: wonCol.stageId, status: 'Won', winProbability: 100 }))];
+              }
+            }
+          });
+        }
+      }
+      setBoard(rawBoard);
     } catch (err) {
       console.error(err);
       toast.error('Failed to load Deals Kanban board');
     } finally {
       setLoading(false);
     }
-  }, [companyId, selectedOwner, search]);
+  }, [companyId, selectedOwner, search, isManager, user?.id]);
 
   useEffect(() => {
     loadPipelines();
@@ -194,6 +218,12 @@ export default function DealKanbanPage() {
     setPendingDrop(null);
   };
 
+  const handleReopenDeal = async (deal) => {
+    const firstOpenCol = board?.columns?.find(c => !c.isWon && !c.isLost);
+    if (!firstOpenCol) return;
+    await executeStageMove(deal.id, firstOpenCol.stageId, null, 'Open');
+  };
+
   const handleOpenNewDeal = (stageId = null) => {
     setActiveDeal(null);
     setModalStageId(stageId);
@@ -241,7 +271,7 @@ export default function DealKanbanPage() {
 
       {/* Financial Summary Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.04), border: '1px solid', borderColor: alpha(theme.palette.primary.main, 0.15) }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
@@ -258,7 +288,7 @@ export default function DealKanbanPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2, bgcolor: alpha('#10B981', 0.04), border: '1px solid', borderColor: alpha('#10B981', 0.15) }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
@@ -275,7 +305,7 @@ export default function DealKanbanPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2, bgcolor: alpha('#6366F1', 0.04), border: '1px solid', borderColor: alpha('#6366F1', 0.15) }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
@@ -292,7 +322,7 @@ export default function DealKanbanPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid xs={12} sm={6} md={3}>
           <Card sx={{ p: 2, bgcolor: alpha('#F59E0B', 0.04), border: '1px solid', borderColor: alpha('#F59E0B', 0.15) }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
@@ -386,7 +416,7 @@ export default function DealKanbanPage() {
                   bgcolor: isHovered
                     ? alpha(col.stageColor || '#2563EB', 0.12)
                     : alpha(theme.palette.background.paper, 0.7),
-                  borderRadius: 2.5,
+                  borderRadius: 1.5,
                   p: 1.5,
                   border: '1.5px solid',
                   borderColor: isHovered ? col.stageColor : alpha(theme.palette.divider, 0.8),
@@ -405,7 +435,7 @@ export default function DealKanbanPage() {
                         sx={{
                           width: 12,
                           height: 12,
-                          borderRadius: '50%',
+                          borderRadius: '4px',
                           bgcolor: col.stageColor || '#2563EB'
                         }}
                       />
@@ -457,7 +487,7 @@ export default function DealKanbanPage() {
                         color: 'text.secondary',
                         border: '1px dashed',
                         borderColor: alpha(theme.palette.divider, 0.6),
-                        borderRadius: 2
+                        borderRadius: 1
                       }}
                     >
                       <Typography variant="caption">Drag deals here</Typography>
@@ -475,7 +505,7 @@ export default function DealKanbanPage() {
                             p: 1.8,
                             cursor: 'grab',
                             '&:active': { cursor: 'grabbing' },
-                            borderRadius: 2,
+                            borderRadius: 1,
                             boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
                             border: '1px solid',
                             borderColor: alpha(theme.palette.divider, 0.6),
@@ -491,12 +521,23 @@ export default function DealKanbanPage() {
                             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800 }}>
                               {deal.dealCode}
                             </Typography>
-                            {deal.status === 'Won' && (
-                              <Chip label="WON" size="small" color="success" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 800 }} />
-                            )}
-                            {deal.status === 'Lost' && (
-                              <Chip label="LOST" size="small" color="error" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 800 }} />
-                            )}
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                              {deal.status === 'Won' && (
+                                <Chip label="WON" size="small" color="success" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 800 }} />
+                              )}
+                              {deal.status === 'Lost' && (
+                                <Chip label="LOST" size="small" color="error" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 800 }} />
+                              )}
+                              <Tooltip title="Quick View Drawer">
+                                <IconButton
+                                  size="small"
+                                  onClick={(e) => { e.stopPropagation(); setQuickViewDeal(deal); }}
+                                  sx={{ p: 0.25, color: 'primary.main' }}
+                                >
+                                  <ViewSidebar sx={{ fontSize: 16 }} />
+                                </IconButton>
+                              </Tooltip>
+                            </Box>
                           </Box>
 
                           {/* Deal Name */}
@@ -505,12 +546,20 @@ export default function DealKanbanPage() {
                           </Typography>
 
                           {/* Customer & Contact */}
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 1 }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: deal.contactName ? 0.3 : 1 }}>
                             <Business sx={{ fontSize: 16, color: 'text.secondary' }} />
-                            <Typography variant="caption" noWrap sx={{ fontWeight: 600, color: 'text.secondary' }}>
+                            <Typography variant="caption" noWrap sx={{ fontWeight: 700, color: 'text.primary' }}>
                               {deal.customerName || 'Direct Account'}
                             </Typography>
                           </Box>
+                          {deal.contactName && (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 1 }}>
+                              <Person sx={{ fontSize: 15, color: 'primary.main' }} />
+                              <Typography variant="caption" noWrap sx={{ fontWeight: 600, color: 'primary.main' }}>
+                                {deal.contactName}
+                              </Typography>
+                            </Box>
+                          )}
 
                           <Divider sx={{ my: 1, borderStyle: 'dashed' }} />
 
@@ -570,6 +619,63 @@ export default function DealKanbanPage() {
         </Box>
       )}
 
+      {/* Basalt UX: Folded Lost Opportunities Tray with 1-Click Reopen */}
+      {(() => {
+        const lostDeals = (board?.columns || []).filter(c => c.isLost).flatMap(c => c.deals || []);
+        if (lostDeals.length === 0) return null;
+        return (
+          <Paper sx={{ mt: 3, p: 2, borderRadius: 1.5, border: '1px solid', borderColor: alpha('#ef4444', 0.25), bgcolor: alpha('#fef2f2', 0.4) }}>
+            <Box
+              onClick={() => setLostExpanded(!lostExpanded)}
+              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Cancel color="error" fontSize="small" />
+                <Typography variant="subtitle2" fontWeight={800} color="error.main">
+                  Lost Opportunities ({lostDeals.length})
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Review loss reasons or reopen a deal back into the active pipeline
+                </Typography>
+              </Box>
+              <IconButton size="small">
+                {lostExpanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+              </IconButton>
+            </Box>
+            <Collapse in={lostExpanded}>
+              <Divider sx={{ my: 1.5 }} />
+              <Grid container spacing={1.5}>
+                {lostDeals.map(ld => (
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={ld.id}>
+                    <Card variant="outlined" sx={{ p: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: '#fff' }}>
+                      <Box sx={{ minWidth: 0, pr: 1 }}>
+                        <Typography variant="body2" fontWeight={700} noWrap>{ld.dealName}</Typography>
+                        <Typography variant="caption" color="text.secondary" display="block" noWrap>
+                          {ld.customerName} • ₹{Number(ld.dealValue || 0).toLocaleString('en-IN')}
+                        </Typography>
+                        {ld.lossReason && (
+                          <Chip size="small" label={ld.lossReason} color="error" variant="outlined" sx={{ mt: 0.5, height: 18, fontSize: '0.65rem', fontWeight: 700 }} />
+                        )}
+                      </Box>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        color="warning"
+                        startIcon={<Replay />}
+                        onClick={() => handleReopenDeal(ld)}
+                        sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 700 }}
+                      >
+                        Reopen
+                      </Button>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            </Collapse>
+          </Paper>
+        );
+      })()}
+
       {/* Deal Create / Edit Modal */}
       <DealModal
         open={dealModalOpen}
@@ -617,6 +723,30 @@ export default function DealKanbanPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Quick View Slide Drawer */}
+      {(() => {
+        const allBoardDeals = (board?.columns || []).flatMap(c => c.deals || []);
+        const currentIdx = quickViewDeal ? allBoardDeals.findIndex(d => d.id === quickViewDeal.id) : -1;
+        return (
+          <CrmQuickViewDrawer
+            open={!!quickViewDeal}
+            onClose={() => setQuickViewDeal(null)}
+            entityType="deal"
+            entity={quickViewDeal}
+            companyId={companyId}
+            onRefresh={() => loadBoard(selectedPipelineId)}
+            hasPrevious={currentIdx > 0}
+            hasNext={currentIdx >= 0 && currentIdx < allBoardDeals.length - 1}
+            onNavigatePrevious={() => {
+              if (currentIdx > 0) setQuickViewDeal(allBoardDeals[currentIdx - 1]);
+            }}
+            onNavigateNext={() => {
+              if (currentIdx >= 0 && currentIdx < allBoardDeals.length - 1) setQuickViewDeal(allBoardDeals[currentIdx + 1]);
+            }}
+          />
+        );
+      })()}
     </Box>
   );
 }

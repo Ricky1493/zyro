@@ -74,7 +74,7 @@ export default function DashboardHeader({
                 bgcolor: '#ffffff',
                 color: '#334155',
                 border: '1px solid #e2e8f0',
-                borderRadius: 20,
+                borderRadius: 1,
                 px: 2,
                 py: 0.7,
                 fontSize: '0.82rem',
@@ -95,7 +95,7 @@ export default function DashboardHeader({
               onClose={handleClose}
               PaperProps={{
                 sx: {
-                  borderRadius: 3,
+                  borderRadius: 1,
                   boxShadow: '0 10px 25px rgba(0,0,0,0.08)',
                   border: '1px solid #e2e8f0',
                   minWidth: 150,
@@ -109,7 +109,7 @@ export default function DashboardHeader({
                   selected={opt.value === dateFilter}
                   onClick={() => handleSelect(opt.value)}
                   sx={{
-                    borderRadius: 2,
+                    borderRadius: 1,
                     fontSize: '0.82rem',
                     fontWeight: 600,
                     my: 0.2,
@@ -138,7 +138,7 @@ export default function DashboardHeader({
               bgcolor: '#ffffff',
               color: '#64748b',
               border: '1px solid #e2e8f0',
-              borderRadius: 20,
+              borderRadius: 1,
               px: 1.8,
               py: 0.7,
               fontSize: '0.8rem',

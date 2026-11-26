@@ -18,7 +18,7 @@ export default function LeadKPIs({ metrics, loading }) {
     { label: 'New Leads', value: metrics?.newLeads || 0, icon: <PersonAdd />, color: '#3b82f6', trend: '+8.3%', trendUp: true },
     { label: 'Contacted', value: metrics?.contactedLeads || 0, icon: <ContactPhone />, color: '#f59e0b', trend: '+4.7%', trendUp: true },
     { label: 'Qualified', value: metrics?.qualifiedLeads || 0, icon: <Assessment />, color: '#8b5cf6', trend: '+1.2%', trendUp: true },
-    { label: 'Converted', value: metrics?.convertedLeads || 0, icon: <CheckCircle />, color: '#10b981', trend: '+15.2%', trendUp: true },
+    { label: 'Convert to Deal', value: metrics?.convertedLeads || 0, icon: <CheckCircle />, color: '#10b981', trend: '+15.2%', trendUp: true },
     { label: 'Lost Leads', value: metrics?.lostLeads || 0, icon: <Cancel />, color: '#ef4444', trend: '-3.1%', trendUp: false },
     { label: 'Follow-up Due', value: metrics?.followUpDueLeads || 0, icon: <AccessTime />, color: '#f97316', trend: '+2.4%', trendUp: false },
   ];
@@ -43,7 +43,7 @@ export default function LeadKPIs({ metrics, loading }) {
             }
           }}>
             <Box sx={{ 
-              width: 64, height: 64, borderRadius: '50%', flexShrink: 0,
+              width: 64, height: 64, borderRadius: '4px', flexShrink: 0,
               bgcolor: alpha(card.color, 0.1), color: card.color,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               '& svg': { fontSize: 32 }

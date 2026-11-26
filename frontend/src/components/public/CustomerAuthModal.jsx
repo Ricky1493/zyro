@@ -94,7 +94,7 @@ export default function CustomerAuthModal() {
 
       <DialogContent sx={{ p: 3.5 }}>
         {approvalNotice && (
-          <Alert severity="info" sx={{ mb: 2.5, borderRadius: 2 }}>
+          <Alert severity="info" sx={{ mb: 2.5, borderRadius: 1 }}>
             {approvalNotice}
           </Alert>
         )}
@@ -138,7 +138,7 @@ export default function CustomerAuthModal() {
                   color: '#ffffff',
                   fontWeight: 700,
                   py: 1.2,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   boxShadow: 'none',
                   '&:hover': { bgcolor: primaryColor, filter: 'brightness(0.9)', boxShadow: 'none' }
                 }}
@@ -162,7 +162,7 @@ export default function CustomerAuthModal() {
                   variant="outlined"
                   onClick={() => setTab(1)}
                   sx={{
-                    borderRadius: 2,
+                    borderRadius: 1,
                     textTransform: 'none',
                     fontWeight: 600,
                     color: '#0f172a',
@@ -186,7 +186,7 @@ export default function CustomerAuthModal() {
             </Typography>
 
             {/* Account Type Selection (Customer vs Dealer) */}
-            <Box sx={{ bgcolor: '#f8fafc', p: 1.5, borderRadius: 2, border: '1px solid #e2e8f0', mb: 2 }}>
+            <Box sx={{ bgcolor: '#f8fafc', p: 1.5, borderRadius: 1, border: '1px solid #e2e8f0', mb: 2 }}>
               <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 0.8 }}>
                 I am registering as:
               </Typography>
@@ -277,7 +277,7 @@ export default function CustomerAuthModal() {
                   fontWeight: 700,
                   py: 1.2,
                   mt: 1,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   boxShadow: 'none',
                   '&:hover': { bgcolor: primaryColor, filter: 'brightness(0.9)', boxShadow: 'none' }
                 }}
@@ -295,7 +295,7 @@ export default function CustomerAuthModal() {
               variant="outlined"
               onClick={() => setTab(0)}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1,
                 textTransform: 'none',
                 fontWeight: 600,
                 color: '#0f172a',

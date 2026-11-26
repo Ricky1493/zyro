@@ -21,7 +21,7 @@ export default function FormsManager() {
         <Typography variant="h5" sx={{ fontWeight: 800 }}>Forms & Submissions</Typography>
       </Box>
 
-      <Paper sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }} elevation={0}>
+      <Paper sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }} elevation={0}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
           <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
             <Tab label="Recent Submissions" sx={{ fontWeight: 600 }} />

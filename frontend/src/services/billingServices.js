@@ -10,7 +10,16 @@ export const billingService = {
   getSalesInvoices: (companyId, params) => api.get(`${basePath(companyId)}/sales`, { params }),
   getSalesInvoiceById: (companyId, id) => api.get(`${basePath(companyId)}/sales/${id}`),
   createSalesInvoice: (companyId, data) => api.post(`${basePath(companyId)}/sales`, data),
+  updateSalesInvoice: (companyId, id, data) => api.put(`${basePath(companyId)}/sales/${id}`, data),
+  sendInvoice: (companyId, id, data) => api.post(`${basePath(companyId)}/sales/${id}/send`, data),
+  cancelInvoice: (companyId, id, data) => api.post(`${basePath(companyId)}/sales/${id}/cancel`, data),
+  getInvoiceLogs: (companyId, id) => api.get(`${basePath(companyId)}/sales/${id}/logs`),
   createPosSale: (companyId, data) => api.post(`${basePath(companyId)}/pos/sale`, data),
+  getCrmDealInvoices: (companyId, params) => api.get(`${basePath(companyId)}/crm-invoices`, { params }),
+  settleInvoicePayment: (companyId, id, data) => api.post(`${basePath(companyId)}/sales/${id}/settle`, data),
+  validateInvoice: (companyId, id, data) => api.patch(`${basePath(companyId)}/sales/${id}/validate`, data),
+  getPublicInvoice: (publicToken) => api.get(`/public/invoices/${publicToken}`),
+  submitPublicInvoicePayment: (publicToken, data) => api.post(`/public/invoices/${publicToken}/pay`, data),
 
   // ── Purchase Bills ────────────────────────────────────────────────────────
   getPurchaseBills: (companyId, params) => api.get(`${basePath(companyId)}/purchases`, { params }),

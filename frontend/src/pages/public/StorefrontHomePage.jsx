@@ -157,7 +157,7 @@ export default function StorefrontHomePage({ onOpenEnquiry }) {
                     fontSize: '0.95rem',
                     px: 3.5,
                     py: 1.2,
-                    borderRadius: 2,
+                    borderRadius: 1,
                     boxShadow: '0 4px 14px rgba(255,216,20,0.4)',
                     textTransform: 'none',
                     '&:hover': { bgcolor: '#f7ca00' }
@@ -176,7 +176,7 @@ export default function StorefrontHomePage({ onOpenEnquiry }) {
                     fontSize: '0.95rem',
                     px: 3,
                     py: 1.2,
-                    borderRadius: 2,
+                    borderRadius: 1,
                     textTransform: 'none',
                     bgcolor: 'rgba(0,0,0,0.3)',
                     '&:hover': { bgcolor: 'rgba(255,255,255,0.1)', borderColor: '#ffffff' }
@@ -237,7 +237,7 @@ export default function StorefrontHomePage({ onOpenEnquiry }) {
           
           {/* Card 1: Suspension & Shock Absorbers */}
           <Grid item xs={12} sm={6} lg={3}>
-            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
               <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem', mb: 2 }}>
                 Shock Absorbers | Up to 30% Off
               </Typography>
@@ -264,7 +264,7 @@ export default function StorefrontHomePage({ onOpenEnquiry }) {
 
           {/* Card 2: Brake Systems */}
           <Grid item xs={12} sm={6} lg={3}>
-            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
               <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem', mb: 2 }}>
                 Ceramic Brake Pads | Starting ₹549
               </Typography>
@@ -291,7 +291,7 @@ export default function StorefrontHomePage({ onOpenEnquiry }) {
 
           {/* Card 3: B2B Wholesale & Bulk Inquiries */}
           <Grid item xs={12} sm={6} lg={3}>
-            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
               <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem', mb: 1 }}>
                 B2B Bulk Quotations & Fleet
               </Typography>
@@ -325,7 +325,7 @@ export default function StorefrontHomePage({ onOpenEnquiry }) {
 
           {/* Card 4: Electric Vehicle Magnus Line */}
           <Grid item xs={12} sm={6} lg={3}>
-            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Paper elevation={0} sx={{ p: 2.5, bgcolor: '#ffffff', borderRadius: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
               <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontSize: '1.15rem', mb: 2 }}>
                 EV Magnus Spares | In Stock
               </Typography>
@@ -352,7 +352,7 @@ export default function StorefrontHomePage({ onOpenEnquiry }) {
 
       {/* ── 3. Trust Strip ── */}
       <Container maxWidth="xl" sx={{ mt: 4, px: { xs: 2, md: 3 } }}>
-        <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+        <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0' }}>
           <Grid container spacing={3}>
             {[
               { icon: <LocalShipping sx={{ color: '#0284c7', fontSize: 32 }} />, title: 'Free Express Delivery', desc: 'On all orders above ₹999 across 27,000+ pincodes' },
@@ -376,7 +376,7 @@ export default function StorefrontHomePage({ onOpenEnquiry }) {
 
       {/* ── 4. Today's Featured Gabriel Products (Horizontal Scroller) ── */}
       <Container maxWidth="xl" sx={{ mt: 4, px: { xs: 2, md: 3 } }}>
-        <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+        <Paper elevation={0} sx={{ p: 3, bgcolor: '#ffffff', borderRadius: 1, border: '1px solid #e2e8f0' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Typography variant="h5" fontWeight={800} color="#0f172a">

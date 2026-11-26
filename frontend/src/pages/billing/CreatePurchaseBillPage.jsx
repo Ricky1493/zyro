@@ -258,7 +258,7 @@ export default function CreatePurchaseBillPage() {
       />
 
       {/* ── SECTION 1: SUPPLIER & INWARD DETAILS ─────────────────────────── */}
-      <Card sx={{ p: 3, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 3, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Business color="primary" />
@@ -348,7 +348,7 @@ export default function CreatePurchaseBillPage() {
       </Card>
 
       {/* ── SECTION 2: INWARD LINE ITEMS ─────────────────────────────────── */}
-      <Card sx={{ p: 3, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 3, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Stack direction="row" spacing={1} alignItems="center">
             <Inventory color="primary" />
@@ -361,7 +361,7 @@ export default function CreatePurchaseBillPage() {
           </Typography>
         </Box>
 
-        <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2 }}>
+        <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 1 }}>
           <Table size="small">
             <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
               <TableRow>
@@ -490,7 +490,7 @@ export default function CreatePurchaseBillPage() {
       {/* ── SECTION 3: PAYMENT & SUMMARY ─────────────────────────────────── */}
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 7 }}>
-          <Card sx={{ p: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ p: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="h6" fontWeight={700} gutterBottom>
               Payment & Inward Reference
             </Typography>
@@ -547,7 +547,7 @@ export default function CreatePurchaseBillPage() {
         </Grid>
 
         <Grid size={{ xs: 12, md: 5 }}>
-          <Card sx={{ p: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+          <Card sx={{ p: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
             <Typography variant="h6" fontWeight={700} gutterBottom>
               Purchase Bill Summary
             </Typography>

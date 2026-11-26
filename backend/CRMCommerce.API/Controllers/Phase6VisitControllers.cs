@@ -244,6 +244,14 @@ namespace CRMCommerce.API.Controllers
             return Ok(ApiResponse<string>.Ok("Visit cancelled successfully."));
         }
 
+        [HttpPost("visits/bulk")]
+        public async Task<IActionResult> BulkCreateVisits(int companyId, [FromBody] BulkSaveVisitDto dto)
+        {
+            var (count, err) = await _svc.BulkSaveVisitsAsync(companyId, dto, GetUserId());
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<dynamic>.Ok(new { createdCount = count }, $"{count} visits scheduled successfully."));
+        }
+
         // ====================================================================
         // REVAMPED DASHBOARD V2
         // ====================================================================
@@ -303,6 +311,127 @@ namespace CRMCommerce.API.Controllers
             var err = await _svc.SaveVisitPhotoAsync(companyId, id, req.PhotoType, req.PhotoUrl, req.Description);
             if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
             return Ok(ApiResponse<string>.Ok("Photo saved successfully."));
+        }
+
+        // ====================================================================
+        // FSO SHIFT ATTENDANCE
+        // ====================================================================
+
+        [HttpPost("attendance/punch-in")]
+        public async Task<IActionResult> PunchIn(int companyId, [FromBody] FsoPunchInRequest req)
+        {
+            var (newId, err) = await _svc.PunchInAsync(companyId, GetUserId(), req);
+            if (!string.IsNullOrEmpty(err) && newId == 0) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<dynamic>.Ok(new { attendanceId = newId }, err ?? "Punched in successfully."));
+        }
+
+        [HttpPost("attendance/punch-out")]
+        public async Task<IActionResult> PunchOut(int companyId, [FromBody] FsoPunchOutRequest req)
+        {
+            var (totalKm, err) = await _svc.PunchOutAsync(companyId, GetUserId(), req);
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<dynamic>.Ok(new { totalKmTraveled = totalKm }, "Punched out successfully."));
+        }
+
+        [HttpGet("attendance/today")]
+        public async Task<IActionResult> GetTodayAttendance(int companyId)
+        {
+            var record = await _svc.GetTodayAttendanceAsync(companyId, GetUserId());
+            return Ok(ApiResponse<FsoAttendanceDto>.Ok(record));
+        }
+
+        [HttpGet("attendance/history")]
+        public async Task<IActionResult> GetAttendanceHistory(
+            int companyId,
+            [FromQuery] int employeeId = 0,
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null)
+        {
+            int targetEmpId = IsUserAdmin() ? employeeId : GetUserId();
+            var list = await _svc.GetAttendanceHistoryAsync(companyId, targetEmpId, fromDate, toDate);
+            return Ok(ApiResponse<IEnumerable<FsoAttendanceDto>>.Ok(list));
+        }
+
+        // ====================================================================
+        // FSO COLLECTIONS & IN-STORE AUDIT
+        // ====================================================================
+
+        [HttpPost("collections")]
+        public async Task<IActionResult> SaveFieldPayment(int companyId, [FromBody] SaveFieldPaymentCollectionDto dto)
+        {
+            var (newId, err) = await _svc.SaveFieldPaymentAsync(companyId, GetUserId(), dto);
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<dynamic>.Ok(new { collectionId = newId }, "Payment collection recorded successfully."));
+        }
+
+        [HttpGet("collections")]
+        public async Task<IActionResult> GetFieldPayments(
+            int companyId,
+            [FromQuery] int? employeeId = null,
+            [FromQuery] int? visitId = null,
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null)
+        {
+            int? targetEmpId = IsUserAdmin() ? employeeId : GetUserId();
+            var list = await _svc.GetFieldPaymentsAsync(companyId, targetEmpId, visitId, fromDate, toDate);
+            return Ok(ApiResponse<IEnumerable<FieldPaymentCollectionDto>>.Ok(list));
+        }
+
+        [HttpPost("visits/{id:int}/audit")]
+        public async Task<IActionResult> SaveVisitAudit(int companyId, int id, [FromBody] SaveVisitInStoreAuditDto dto)
+        {
+            var (newId, err) = await _svc.SaveVisitAuditAsync(companyId, id, dto);
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<dynamic>.Ok(new { auditId = newId }, "In-store audit saved successfully."));
+        }
+
+        [HttpGet("visits/{id:int}/audit")]
+        public async Task<IActionResult> GetVisitAudit(int companyId, int id)
+        {
+            var audit = await _svc.GetVisitAuditAsync(companyId, id);
+            return Ok(ApiResponse<VisitInStoreAuditDto>.Ok(audit));
+        }
+
+        // ====================================================================
+        // FSO EOD SCORECARD & MANAGER TELEMETRY
+        // ====================================================================
+
+        [HttpGet("reports/eod-summary")]
+        public async Task<IActionResult> GetEODSummary(int companyId, [FromQuery] int employeeId = 0, [FromQuery] DateTime? date = null)
+        {
+            int targetEmpId = (employeeId > 0 && IsUserAdmin()) ? employeeId : GetUserId();
+            var summary = await _svc.GetEODSummaryAsync(companyId, targetEmpId, date);
+            return Ok(ApiResponse<FsoEodSummaryDto>.Ok(summary));
+        }
+
+        [HttpGet("telemetry/manager")]
+        public async Task<IActionResult> GetManagerTelemetry(int companyId, [FromQuery] DateTime? date = null)
+        {
+            if (!IsUserAdmin()) return Forbid();
+            var telemetry = await _svc.GetManagerTelemetryAsync(companyId, date);
+            return Ok(ApiResponse<IEnumerable<FsoManagerTelemetryDto>>.Ok(telemetry));
+        }
+
+        // ====================================================================
+        // FIELD SALES ORDER BOOKING & APPROVAL
+        // ====================================================================
+
+        [HttpPost("field-orders")]
+        public async Task<IActionResult> CreateFieldOrder(int companyId, [FromBody] SaveFieldOrderDto dto)
+        {
+            var (orderId, orderNum, err) = await _svc.SaveFieldOrderAsync(companyId, GetUserId(), dto);
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<dynamic>.Ok(new { orderId, orderNumber = orderNum }, "Field sales order placed successfully."));
+        }
+
+        [HttpPost("field-orders/{id:int}/approve")]
+        public async Task<IActionResult> ApproveFieldOrder(int companyId, int id, [FromBody] dynamic req)
+        {
+            if (!IsUserAdmin()) return Forbid();
+            string notes = req?.notes ?? "Approved by manager";
+            var err = await _svc.ApproveFieldOrderAsync(companyId, id, GetUserId(), notes);
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Field order approved successfully."));
         }
     }
 }

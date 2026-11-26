@@ -15,7 +15,7 @@ import { Add, Delete, Save, ArrowBack, Assignment, ShoppingCart, LocationOn, Not
 import { toast } from 'react-hot-toast';
 
 const SectionCard = ({ title, icon, children, accent = '#3949ab' }) => (
-  <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
+  <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%', overflow: 'hidden' }}>
     <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha(accent, 0.04) }}>
       <Avatar sx={{ bgcolor: alpha(accent, 0.12), color: accent, width: 32, height: 32 }}>{icon}</Avatar>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>{title}</Typography>
@@ -375,13 +375,13 @@ export default function OrderFormPage() {
 
             {/* Line Items */}
             <Grid item xs={12}>
-              <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }}>
                 <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: alpha('#1a237e', 0.04) }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Avatar sx={{ bgcolor: alpha('#1a237e', 0.12), color: '#1a237e', width: 32, height: 32 }}><ShoppingCart fontSize="small" /></Avatar>
                     <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Order Line Items</Typography>
                   </Box>
-                  <Button variant="contained" size="small" startIcon={<Add />} onClick={addLineItem} sx={{ borderRadius: 2, textTransform: 'none', background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)' }}>
+                  <Button variant="contained" size="small" startIcon={<Add />} onClick={addLineItem} sx={{ borderRadius: 1, textTransform: 'none', background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)' }}>
                     Add Item
                   </Button>
                 </Box>
@@ -435,7 +435,7 @@ export default function OrderFormPage() {
 
             {/* Addresses */}
             <Grid item xs={12} md={6}>
-              <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%' }}>
                 <Box sx={{ p: 2, px: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha('#00897b', 0.04) }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Avatar sx={{ bgcolor: alpha('#00897b', 0.12), color: '#00897b', width: 32, height: 32 }}><LocationOn fontSize="small" /></Avatar>
@@ -460,7 +460,7 @@ export default function OrderFormPage() {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%' }}>
                 <Box sx={{ p: 2, px: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha('#00897b', 0.04) }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Avatar sx={{ bgcolor: alpha('#00897b', 0.12), color: '#00897b', width: 32, height: 32 }}><LocationOn fontSize="small" /></Avatar>
@@ -487,12 +487,12 @@ export default function OrderFormPage() {
             {/* Remarks & Totals */}
             <Grid item xs={12} md={7}>
               <SectionCard title="Order Remarks" icon={<Notes fontSize="small" />} accent="#f57c00">
-                <TextField multiline rows={6} fullWidth placeholder="Enter any reference, delivery guidelines, internal notes..." value={remarks} onChange={(e) => setRemarks(e.target.value)} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }} />
+                <TextField multiline rows={6} fullWidth placeholder="Enter any reference, delivery guidelines, internal notes..." value={remarks} onChange={(e) => setRemarks(e.target.value)} sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }} />
               </SectionCard>
             </Grid>
 
             <Grid item xs={12} md={5}>
-              <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+              <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', height: '100%' }}>
                 <Box sx={{ p: 2, px: 2.5, display: 'flex', alignItems: 'center', gap: 1.5, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha('#3949ab', 0.04) }}>
                   <Avatar sx={{ bgcolor: alpha('#3949ab', 0.12), color: '#3949ab', width: 32, height: 32 }}><Receipt fontSize="small" /></Avatar>
                   <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Order Summary</Typography>
@@ -515,8 +515,8 @@ export default function OrderFormPage() {
                   </Box>
 
                   <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
-                    <Button fullWidth variant="outlined" onClick={() => navigate('/ca/commerce/orders')} sx={{ textTransform: 'none', borderRadius: 2.5, fontWeight: 600, borderWidth: 2, '&:hover': { borderWidth: 2 } }}>Cancel</Button>
-                    <Button fullWidth type="submit" variant="contained" disabled={isSubmitting} startIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : <Save />} sx={{ textTransform: 'none', borderRadius: 2.5, fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
+                    <Button fullWidth variant="outlined" onClick={() => navigate('/ca/commerce/orders')} sx={{ textTransform: 'none', borderRadius: 1.5, fontWeight: 600, borderWidth: 2, '&:hover': { borderWidth: 2 } }}>Cancel</Button>
+                    <Button fullWidth type="submit" variant="contained" disabled={isSubmitting} startIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : <Save />} sx={{ textTransform: 'none', borderRadius: 1.5, fontWeight: 700, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
                       {isSubmitting ? "Saving..." : "Save Order"}
                     </Button>
                   </Box>

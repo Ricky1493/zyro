@@ -119,7 +119,7 @@ export default function PaymentGatewaysTab() {
         </Button>
       </Box>
 
-      <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #eee', borderRadius: 2 }}>
+      <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #eee', borderRadius: 1 }}>
         <Table>
           <TableHead sx={{ bgcolor: '#fafafa' }}>
             <TableRow>

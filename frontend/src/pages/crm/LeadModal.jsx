@@ -38,7 +38,7 @@ const INITIAL_STATE = {
 };
 
 const SOURCES = ['Website Enquiry', 'Product Enquiry', 'Dealer Enquiry', 'Manual', 'Excel Import', 'Referral', 'Social Media', 'Cold Call', 'Exhibition'];
-const STATUSES = ['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Won', 'Closed', 'Lost'];
+const STATUSES = ['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Convert to Deal', 'Won', 'Closed', 'Lost'];
 const PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
 const FOLLOWUP_TYPES = ['Call', 'Meeting', 'Visit', 'Reminder'];
 
@@ -48,6 +48,7 @@ const STATUS_COLORS = {
   'Interested':     '#7c3aed',
   'Follow-Up':      '#d97706',
   'Quotation Sent': '#4f46e5',
+  'Convert to Deal': '#059669',
   'Converted':      '#059669',
   'Won':            '#059669',
   'Lost':           '#dc2626',
@@ -198,7 +199,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
 
   const fieldSx = {
     '& .MuiOutlinedInput-root': {
-      borderRadius: 2,
+      borderRadius: 1,
       transition: 'all 0.2s ease',
       backgroundColor: theme.palette.mode === 'dark' ? alpha('#fff', 0.05) : '#fff',
       '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: theme.palette.primary.main },
@@ -228,7 +229,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box sx={{
-            width: 44, height: 44, borderRadius: 2.5,
+            width: 44, height: 44, borderRadius: 1.5,
             bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             border: '1px solid rgba(255,255,255,0.25)'
@@ -255,21 +256,21 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
         {/* Basic Information */}
         <SectionHeader title="Basic Information" description="Primary contact and company details" />
         <Grid container spacing={2.5}>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Lead Name" name="leadName"
               value={formData.leadName} onChange={handleChange}
               fullWidth required size="small" sx={fieldSx}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Company Name" name="companyName"
               value={formData.companyName} onChange={handleChange}
               fullWidth size="small" sx={fieldSx}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Mobile Number" name="mobile"
               value={formData.mobile} onChange={handleChange}
@@ -279,7 +280,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
               inputProps={{ maxLength: 10 }}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Alternate Mobile" name="alternateMobile"
               value={formData.alternateMobile} onChange={handleChange}
@@ -287,7 +288,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
               inputProps={{ maxLength: 10 }}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Email Address" name="email" type="email"
               value={formData.email} onChange={handleChange}
@@ -296,7 +297,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
               helperText={errors.email || ''}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Designation" name="designation"
               value={formData.designation} onChange={handleChange}
@@ -304,7 +305,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
               placeholder="e.g. CEO, Marketing Head"
             />
           </Grid>
-          <Grid item xs={12}>
+          <Grid xs={12}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Website" name="website"
               value={formData.website} onChange={handleChange}
@@ -317,7 +318,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
         {/* Lead Details */}
         <SectionHeader title="Lead Details" description="Categorization, status, and assignment" />
         <Grid container spacing={2.5}>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" sx={fieldSx}>
               <InputLabel shrink>Lead Source</InputLabel>
               <Select name="source" value={formData.source} onChange={handleChange} label="Lead Source" notched>
@@ -326,14 +327,14 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
             </FormControl>
           </Grid>
           
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" sx={fieldSx}>
               <InputLabel shrink>Lead Status</InputLabel>
               <Select name="status" value={formData.status} onChange={handleChange} label="Lead Status" notched>
                 {STATUSES.map(s => (
                   <MenuItem key={s} value={s}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: STATUS_COLORS[s] || '#6b7280' }} />
+                      <Box sx={{ width: 10, height: 10, borderRadius: '4px', bgcolor: STATUS_COLORS[s] || '#6b7280' }} />
                       {s}
                     </Box>
                   </MenuItem>
@@ -342,14 +343,14 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
             </FormControl>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" sx={fieldSx}>
               <InputLabel shrink>Lead Priority</InputLabel>
               <Select name="priority" value={formData.priority} onChange={handleChange} label="Lead Priority" notched>
                 {PRIORITIES.map(p => (
                   <MenuItem key={p} value={p}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: PRIORITY_COLORS[p] || '#6b7280' }} />
+                      <Box sx={{ width: 10, height: 10, borderRadius: '4px', bgcolor: PRIORITY_COLORS[p] || '#6b7280' }} />
                       {p}
                     </Box>
                   </MenuItem>
@@ -358,7 +359,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
             </FormControl>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" sx={fieldSx}>
               <InputLabel shrink>Assigned To</InputLabel>
               <Select name="assignedEmployeeId" value={formData.assignedEmployeeId} onChange={handleChange} label="Assigned To" displayEmpty notched>
@@ -367,7 +368,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
                   <MenuItem key={e.id} value={e.id}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Box sx={{
-                        width: 20, height: 20, borderRadius: '50%',
+                        width: 20, height: 20, borderRadius: '4px',
                         background: `linear-gradient(135deg, ${theme.palette.primary.light}, ${theme.palette.primary.main})`,
                         display: 'flex', alignItems: 'center', justifyContent: 'center'
                       }}>
@@ -383,7 +384,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
             </FormControl>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" sx={fieldSx}>
               <InputLabel shrink htmlFor="created-at-input">Lead Creation Date</InputLabel>
               <OutlinedInput
@@ -398,7 +399,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
             </FormControl>
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid xs={12}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Requirement / Interested Product" name="requirement"
               value={formData.requirement} onChange={handleChange}
@@ -406,7 +407,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
             />
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid xs={12}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Lead Description" name="remarks"
               value={formData.remarks} onChange={handleChange}
@@ -418,14 +419,14 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
         {/* Address Information */}
         <SectionHeader title="Address Information" />
         <Grid container spacing={2.5}>
-          <Grid item xs={12}>
+          <Grid xs={12}>
             <TextField InputLabelProps={{ shrink: true }}
               label="Full Address" name="address"
               value={formData.address} onChange={handleChange}
               fullWidth size="small" sx={fieldSx}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" sx={fieldSx}>
               <InputLabel shrink>State</InputLabel>
               <Select 
@@ -443,7 +444,7 @@ export default function LeadModal({ open, onClose, leadData, onSuccess, employee
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" sx={fieldSx}>
               <InputLabel shrink>City</InputLabel>
               <Select 

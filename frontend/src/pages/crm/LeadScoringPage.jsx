@@ -11,6 +11,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader';
+import CrmSubNav, { LEAD_SUB_NAV_ITEMS } from '../../components/crm/CrmSubNav';
 import { crmService } from '../../services/crmServices';
 
 export default function LeadScoringPage() {
@@ -67,9 +68,11 @@ export default function LeadScoringPage() {
         }
       />
 
+      <CrmSubNav items={LEAD_SUB_NAV_ITEMS} />
+
       {/* Grade Cards */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={4}>
+        <Grid xs={12} sm={4}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#dc2626', 0.05), border: '1px solid', borderColor: alpha('#dc2626', 0.2) }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
@@ -88,7 +91,7 @@ export default function LeadScoringPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
+        <Grid xs={12} sm={4}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#d97706', 0.05), border: '1px solid', borderColor: alpha('#d97706', 0.2) }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
@@ -107,7 +110,7 @@ export default function LeadScoringPage() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
+        <Grid xs={12} sm={4}>
           <Card sx={{ p: 2.5, bgcolor: alpha('#6b7280', 0.05), border: '1px solid', borderColor: alpha('#6b7280', 0.2) }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Box>
@@ -130,18 +133,18 @@ export default function LeadScoringPage() {
       {/* Scoring Weight Breakdown Banner */}
       <Card sx={{ mb: 3, p: 2, bgcolor: alpha(theme.palette.primary.main, 0.03), border: `1px dashed ${theme.palette.primary.main}` }}>
         <Typography variant="subtitle2" fontWeight={800} color="primary.main" sx={{ mb: 1 }}>
-          ⚙️ How Antigravity Scoring Works
+          ⚙️ How Lead Scoring Works
         </Typography>
         <Grid container spacing={2}>
-          <Grid item xs={12} sm={4}>
+          <Grid xs={12} sm={4}>
             <Typography variant="caption" fontWeight={700} display="block">Profile Completeness (+50 pts max)</Typography>
             <Typography variant="caption" color="text.secondary">Verified mobile (+15), email (+15), company (+10), requirement details (+10)</Typography>
           </Grid>
-          <Grid item xs={12} sm={4}>
+          <Grid xs={12} sm={4}>
             <Typography variant="caption" fontWeight={700} display="block">Pipeline Progression (+30 pts max)</Typography>
             <Typography variant="caption" color="text.secondary">Interested (+10), Follow-Up (+15), Quotation Sent (+20), Won (+30)</Typography>
           </Grid>
-          <Grid item xs={12} sm={4}>
+          <Grid xs={12} sm={4}>
             <Typography variant="caption" fontWeight={700} display="block">Active Touchpoints (+20 pts max)</Typography>
             <Typography variant="caption" color="text.secondary">Active next follow-up date (+10), recent timeline activity (+10)</Typography>
           </Grid>
@@ -149,7 +152,7 @@ export default function LeadScoringPage() {
       </Card>
 
       {/* Ranked Leads Table */}
-      <Card sx={{ borderRadius: 2 }}>
+      <Card sx={{ borderRadius: 1 }}>
         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography variant="h6" fontWeight={800}>
             Prioritized Leads by Buying Intent
@@ -219,9 +222,9 @@ export default function LeadScoringPage() {
                               value={score}
                               sx={{
                                 height: 6,
-                                borderRadius: 3,
+                                borderRadius: 1,
                                 bgcolor: alpha(barColor, 0.2),
-                                '& .MuiLinearProgress-bar': { bgcolor: barColor, borderRadius: 3 }
+                                '& .MuiLinearProgress-bar': { bgcolor: barColor, borderRadius: 1 }
                               }}
                             />
                           </Box>

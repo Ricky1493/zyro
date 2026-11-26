@@ -202,7 +202,7 @@ export default function CompanyFormPage() {
                   variant="outlined"
                   startIcon={<CloudUpload />}
                   fullWidth
-                  sx={{ py: 1, borderRadius: 2, fontWeight: 600 }}
+                  sx={{ py: 1, borderRadius: 1, fontWeight: 600 }}
                 >
                   Upload Logo
                   <input id="logo-upload" type="file" hidden accept="image/*" onChange={handleLogoChange} />
@@ -213,7 +213,7 @@ export default function CompanyFormPage() {
 
                 {/* Color preview */}
                 <Divider sx={{ my: 3 }} />
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2, bgcolor: alpha(themeColor || '#27B08B', 0.05), borderRadius: 2, border: `1px solid ${alpha(themeColor || '#27B08B', 0.2)}` }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2, bgcolor: alpha(themeColor || '#27B08B', 0.05), borderRadius: 1, border: `1px solid ${alpha(themeColor || '#27B08B', 0.2)}` }}>
                   <Box sx={{
                     width: 36, height: 36, borderRadius: '8px',
                     bgcolor: themeColor || '#27B08B',
@@ -335,7 +335,7 @@ export default function CompanyFormPage() {
                       <AccordionSummary
                         expandIcon={<ExpandMore />}
                         sx={{
-                          px: 3, py: 1.5, borderRadius: 3,
+                          px: 3, py: 1.5, borderRadius: 1,
                           background: setupAdmin
                             ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.07)}, ${alpha(theme.palette.info.main, 0.05)})`
                             : 'transparent',
@@ -493,7 +493,7 @@ export default function CompanyFormPage() {
                   variant="contained"
                   startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Save />}
                   disabled={loading}
-                  sx={{ minWidth: 200, py: 1.25, borderRadius: 50, fontWeight: 700, fontSize: '1rem', boxShadow: '0 8px 16px rgba(39,176,139,0.2)' }}
+                  sx={{ minWidth: 200, py: 1.25, borderRadius: '4px', fontWeight: 700, fontSize: '1rem', boxShadow: '0 8px 16px rgba(39,176,139,0.2)' }}
                 >
                   {loading ? 'Saving...' : isEdit ? 'Update Company' : 'Create Company'}
                 </Button>

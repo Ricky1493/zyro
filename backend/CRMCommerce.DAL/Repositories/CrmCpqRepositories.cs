@@ -53,7 +53,10 @@ namespace CRMCommerce.DAL.Repositories
 
             string dataSql = $@"
                 SELECT q.id AS Id, q.company_id AS CompanyId, q.deal_id AS DealId, d.deal_name AS DealName, d.deal_code AS DealCode,
-                       q.customer_id AS CustomerId, q.lead_id AS LeadId, c.customer_name AS CustomerName, c.mobile AS CustomerMobile, c.email AS CustomerEmail,
+                       q.customer_id AS CustomerId, q.lead_id AS LeadId, c.customer_name AS CustomerName,
+                       COALESCE(NULLIF(ac.full_name, ''), NULLIF(l.lead_name, ''), NULLIF(c.contact_person, '')) AS ContactPerson,
+                       COALESCE(NULLIF(ac.mobile, ''), NULLIF(l.mobile, ''), NULLIF(c.mobile, '')) AS CustomerMobile,
+                       COALESCE(NULLIF(ac.email, ''), NULLIF(l.email, ''), NULLIF(c.email, '')) AS CustomerEmail,
                        c.gst_number AS CustomerGstin, q.quote_number AS QuoteNumber, q.revision_number AS RevisionNumber,
                        q.subtotal AS Subtotal, q.discount_amount AS DiscountAmount, q.tax_amount AS TaxAmount, q.grand_total AS GrandTotal,
                        q.status AS Status, q.terms_conditions AS TermsConditions, q.public_token AS PublicToken, q.valid_until AS ValidUntil,
@@ -62,6 +65,8 @@ namespace CRMCommerce.DAL.Repositories
                 FROM crm_quotations q
                 JOIN customers c ON q.customer_id = c.id
                 JOIN crm_deals d ON q.deal_id = d.id
+                LEFT JOIN crm_account_contacts ac ON d.contact_id = ac.id
+                LEFT JOIN crm_leads l ON q.lead_id = l.id
                 LEFT JOIN company_users u ON q.created_by = u.id
                 {whereClause}
                 ORDER BY q.id DESC
@@ -87,25 +92,39 @@ namespace CRMCommerce.DAL.Repositories
         {
             using var conn = CreateConnection();
             const string quoteSql = @"
-                SELECT q.id AS Id, q.company_id AS CompanyId, comp.company_name AS CompanyName, q.deal_id AS DealId, d.deal_name AS DealName, d.deal_code AS DealCode,
-                       q.customer_id AS CustomerId, c.customer_name AS CustomerName, c.mobile AS CustomerMobile, c.email AS CustomerEmail,
+                SELECT q.id AS Id, q.company_id AS CompanyId, comp.company_name AS CompanyName,
+                       comp.logo_url AS CompanyLogo, comp.address AS CompanyAddress, comp.gstin AS CompanyGstin,
+                       comp.email AS CompanyEmail, comp.mobile AS CompanyMobile, comp.website_url AS CompanyWebsite,
+                       q.deal_id AS DealId, d.deal_name AS DealName, d.deal_code AS DealCode,
+                       q.customer_id AS CustomerId, c.customer_name AS CustomerName,
+                       COALESCE(NULLIF(ac.full_name, ''), NULLIF(l.lead_name, ''), NULLIF(c.contact_person, '')) AS ContactPerson,
+                       COALESCE(NULLIF(ac.mobile, ''), NULLIF(l.mobile, ''), NULLIF(c.mobile, '')) AS CustomerMobile,
+                       COALESCE(NULLIF(ac.email, ''), NULLIF(l.email, ''), NULLIF(c.email, '')) AS CustomerEmail,
                        c.gst_number AS CustomerGstin, q.quote_number AS QuoteNumber, q.revision_number AS RevisionNumber,
                        q.subtotal AS Subtotal, q.discount_amount AS DiscountAmount, q.tax_amount AS TaxAmount, q.grand_total AS GrandTotal,
                        q.status AS Status, q.terms_conditions AS TermsConditions, q.public_token AS PublicToken, q.valid_until AS ValidUntil,
                        q.created_by AS CreatedBy, TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS CreatedByName,
+                       u.designation AS CreatorDesignation, u.department AS CreatorDepartment,
+                       u.email AS CreatorEmail, u.mobile AS CreatorMobile,
                        q.created_at AS CreatedAt, q.updated_at AS UpdatedAt
                 FROM crm_quotations q
                 JOIN customers c ON q.customer_id = c.id
                 JOIN crm_deals d ON q.deal_id = d.id
+                LEFT JOIN crm_account_contacts ac ON d.contact_id = ac.id
+                LEFT JOIN crm_leads l ON q.lead_id = l.id
                 LEFT JOIN companies comp ON q.company_id = comp.id
                 LEFT JOIN company_users u ON q.created_by = u.id
                 WHERE q.company_id = @companyId AND q.id = @quoteId LIMIT 1;
 
-                SELECT id AS Id, quotation_id AS QuotationId, product_id AS ProductId,
-                       item_name AS ItemName, sku AS Sku, quantity AS Quantity, unit_price AS UnitPrice,
-                       discount_percent AS DiscountPercent, tax_percent AS TaxPercent, line_total AS LineTotal
-                FROM crm_quotation_items
-                WHERE quotation_id = @quoteId;
+                SELECT qi.id AS Id, qi.quotation_id AS QuotationId, qi.product_id AS ProductId,
+                       COALESCE(NULLIF(qi.item_name, ''), p.product_name, qi.sku, 'Standard Product Item') AS ItemName,
+                       COALESCE(NULLIF(qi.item_name, ''), p.product_name, qi.sku, 'Standard Product Item') AS ProductName,
+                       p.description AS Description,
+                       COALESCE(qi.sku, p.sku) AS Sku, qi.quantity AS Quantity, qi.unit_price AS UnitPrice,
+                       qi.discount_percent AS DiscountPercent, qi.tax_percent AS TaxPercent, qi.line_total AS LineTotal
+                FROM crm_quotation_items qi
+                LEFT JOIN products p ON qi.product_id = p.id OR (qi.product_id IS NULL AND qi.sku = p.sku)
+                WHERE qi.quotation_id = @quoteId;
             ";
 
             using var multi = await conn.QueryMultipleAsync(quoteSql, new { companyId, quoteId });
@@ -139,7 +158,10 @@ namespace CRMCommerce.DAL.Repositories
             const string sql = @"
                 SELECT q.quote_number AS QuoteNumber, q.revision_number AS RevisionNumber,
                        comp.company_name AS CompanyName, comp.logo_url AS CompanyLogo, comp.address AS CompanyAddress,
-                       c.customer_name AS CustomerName, c.mobile AS CustomerMobile, c.email AS CustomerEmail,
+                       c.customer_name AS CustomerName,
+                       COALESCE(NULLIF(ac.full_name, ''), NULLIF(l.lead_name, ''), NULLIF(c.contact_person, '')) AS ContactPerson,
+                       COALESCE(NULLIF(ac.mobile, ''), NULLIF(l.mobile, ''), NULLIF(c.mobile, '')) AS CustomerMobile,
+                       COALESCE(NULLIF(ac.email, ''), NULLIF(l.email, ''), NULLIF(c.email, '')) AS CustomerEmail,
                        d.deal_name AS DealName, q.subtotal AS Subtotal, q.discount_amount AS DiscountAmount,
                        q.tax_amount AS TaxAmount, q.grand_total AS GrandTotal, q.status AS Status,
                        q.valid_until AS ValidUntil, q.terms_conditions AS TermsConditions, q.id AS QuoteId
@@ -147,6 +169,8 @@ namespace CRMCommerce.DAL.Repositories
                 JOIN companies comp ON q.company_id = comp.id
                 JOIN customers c ON q.customer_id = c.id
                 JOIN crm_deals d ON q.deal_id = d.id
+                LEFT JOIN crm_account_contacts ac ON d.contact_id = ac.id
+                LEFT JOIN crm_leads l ON q.lead_id = l.id
                 WHERE q.public_token = @publicToken LIMIT 1;
             ";
 
@@ -155,11 +179,15 @@ namespace CRMCommerce.DAL.Repositories
 
             int qId = (int)quoteHeader.QuoteId;
             var items = (await conn.QueryAsync<QuotationItemDto>(@"
-                SELECT id AS Id, quotation_id AS QuotationId, product_id AS ProductId,
-                       item_name AS ItemName, sku AS Sku, quantity AS Quantity, unit_price AS UnitPrice,
-                       discount_percent AS DiscountPercent, tax_percent AS TaxPercent, line_total AS LineTotal
-                FROM crm_quotation_items
-                WHERE quotation_id = @qId;
+                SELECT qi.id AS Id, qi.quotation_id AS QuotationId, qi.product_id AS ProductId,
+                       COALESCE(NULLIF(qi.item_name, ''), p.product_name, qi.sku, 'Standard Product Item') AS ItemName,
+                       COALESCE(NULLIF(qi.item_name, ''), p.product_name, qi.sku, 'Standard Product Item') AS ProductName,
+                       p.description AS Description,
+                       COALESCE(qi.sku, p.sku) AS Sku, qi.quantity AS Quantity, qi.unit_price AS UnitPrice,
+                       qi.discount_percent AS DiscountPercent, qi.tax_percent AS TaxPercent, qi.line_total AS LineTotal
+                FROM crm_quotation_items qi
+                LEFT JOIN products p ON qi.product_id = p.id OR (qi.product_id IS NULL AND qi.sku = p.sku)
+                WHERE qi.quotation_id = @qId;
             ", new { qId })).ToList();
 
             return new PublicQuotationDto
@@ -170,6 +198,7 @@ namespace CRMCommerce.DAL.Repositories
                 CompanyLogo = quoteHeader.CompanyLogo,
                 CompanyAddress = quoteHeader.CompanyAddress,
                 CustomerName = quoteHeader.CustomerName,
+                ContactPerson = quoteHeader.ContactPerson,
                 CustomerMobile = quoteHeader.CustomerMobile,
                 CustomerEmail = quoteHeader.CustomerEmail,
                 DealName = quoteHeader.DealName,
@@ -268,11 +297,15 @@ namespace CRMCommerce.DAL.Repositories
 
                 foreach (var it in req.Items)
                 {
+                    var resolvedName = !string.IsNullOrWhiteSpace(it.ItemName)
+                        ? it.ItemName
+                        : (!string.IsNullOrWhiteSpace(it.ProductName) ? it.ProductName : (it.Sku ?? "Standard Product"));
+
                     await conn.ExecuteAsync(insertItemSql, new
                     {
                         quoteId,
                         it.ProductId,
-                        it.ItemName,
+                        ItemName = resolvedName,
                         it.Sku,
                         it.Quantity,
                         it.UnitPrice,
@@ -280,6 +313,16 @@ namespace CRMCommerce.DAL.Repositories
                         it.TaxPercent,
                         it.LineTotal
                     }, tran);
+                }
+
+                // If quotation is linked to a lead, update lead status to Quotation Sent
+                if (leadId.HasValue && leadId.Value > 0)
+                {
+                    await conn.ExecuteAsync(@"
+                        UPDATE crm_leads 
+                        SET status = 'Quotation Sent', updated_at = NOW(), updated_by = @createdBy 
+                        WHERE id = @leadId AND company_id = @companyId AND status NOT IN ('Convert to Deal', 'Converted', 'Won');
+                    ", new { leadId = leadId.Value, companyId, createdBy }, tran);
                 }
 
                 tran.Commit();
@@ -336,11 +379,11 @@ namespace CRMCommerce.DAL.Repositories
 
                 const string insertQuoteSql = @"
                     INSERT INTO crm_quotations
-                    (company_id, deal_id, customer_id, quote_number, revision_number,
+                    (company_id, deal_id, customer_id, lead_id, quote_number, revision_number,
                      subtotal, discount_amount, tax_amount, grand_total, status,
                      terms_conditions, public_token, valid_until, created_by)
                     VALUES
-                    (@companyId, @DealId, @CustomerId, @quoteNumber, @nextRev,
+                    (@companyId, @DealId, @CustomerId, @leadId, @quoteNumber, @nextRev,
                      @subtotal, @discountTotal, @taxTotal, @grandTotal, @status,
                      @TermsConditions, @publicToken, @ValidUntil, @createdBy);
                     SELECT LAST_INSERT_ID();
@@ -351,6 +394,7 @@ namespace CRMCommerce.DAL.Repositories
                     companyId,
                     parent.DealId,
                     parent.CustomerId,
+                    leadId = parent.LeadId,
                     quoteNumber = parent.QuoteNumber,
                     nextRev,
                     subtotal,
@@ -373,11 +417,15 @@ namespace CRMCommerce.DAL.Repositories
 
                 foreach (var it in req.Items)
                 {
+                    var resolvedName = !string.IsNullOrWhiteSpace(it.ItemName)
+                        ? it.ItemName
+                        : (!string.IsNullOrWhiteSpace(it.ProductName) ? it.ProductName : (it.Sku ?? "Standard Product"));
+
                     await conn.ExecuteAsync(insertItemSql, new
                     {
                         newQuoteId,
                         it.ProductId,
-                        it.ItemName,
+                        ItemName = resolvedName,
                         it.Sku,
                         it.Quantity,
                         it.UnitPrice,
@@ -406,6 +454,17 @@ namespace CRMCommerce.DAL.Repositories
                 WHERE id = @quoteId AND company_id = @companyId;
             ";
             var rows = await conn.ExecuteAsync(sql, new { quoteId, companyId, req.Status });
+
+            if (req.Status == "Sent")
+            {
+                await conn.ExecuteAsync(@"
+                    UPDATE crm_leads l
+                    JOIN crm_quotations q ON (q.lead_id = l.id OR q.customer_id IN (SELECT c.id FROM customers c WHERE c.company_id = @companyId AND (c.customer_code = CONCAT('ACC-', LPAD(l.id, 5, '0')) OR c.mobile = l.mobile)))
+                    SET l.status = 'Quotation Sent', l.updated_at = NOW(), l.updated_by = @userId
+                    WHERE q.id = @quoteId AND l.company_id = @companyId AND l.status NOT IN ('Convert to Deal', 'Converted', 'Won');
+                ", new { quoteId, companyId, userId });
+            }
+
             return rows > 0;
         }
 

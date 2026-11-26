@@ -588,5 +588,400 @@ namespace CRMCommerce.DAL.Repositories
 
             return dashboard;
         }
+
+        // ========================================================================
+        // FSO SHIFT ATTENDANCE
+        // ========================================================================
+
+        public async Task<(int Id, string Error)> PunchInAsync(int companyId, int employeeId, FsoPunchInRequest req)
+        {
+            using var conn = CreateConnection();
+            try
+            {
+                var p = new DynamicParameters();
+                p.Add("p_company_id", companyId);
+                p.Add("p_employee_id", employeeId);
+                p.Add("p_lat", req.Lat);
+                p.Add("p_lng", req.Lng);
+                p.Add("p_address", req.Address);
+                p.Add("p_start_km", req.StartOdometerKm);
+                p.Add("p_start_photo_url", req.StartOdometerPhotoUrl);
+                p.Add("p_attendance_id", dbType: DbType.Int32, direction: ParameterDirection.Output);
+                p.Add("p_err", dbType: DbType.String, size: 255, direction: ParameterDirection.Output);
+
+                await conn.ExecuteAsync("sp_FSO_PunchIn", p, commandType: CommandType.StoredProcedure);
+
+                var err = p.Get<string>("p_err");
+                var id = p.Get<int>("p_attendance_id");
+                return (id, err);
+            }
+            catch (Exception ex)
+            {
+                return (0, ex.Message);
+            }
+        }
+
+        public async Task<(decimal TotalKm, string Error)> PunchOutAsync(int companyId, int employeeId, FsoPunchOutRequest req)
+        {
+            using var conn = CreateConnection();
+            try
+            {
+                var p = new DynamicParameters();
+                p.Add("p_company_id", companyId);
+                p.Add("p_employee_id", employeeId);
+                p.Add("p_lat", req.Lat);
+                p.Add("p_lng", req.Lng);
+                p.Add("p_address", req.Address);
+                p.Add("p_end_km", req.EndOdometerKm);
+                p.Add("p_end_photo_url", req.EndOdometerPhotoUrl);
+                p.Add("p_total_km", dbType: DbType.Decimal, direction: ParameterDirection.Output);
+                p.Add("p_err", dbType: DbType.String, size: 255, direction: ParameterDirection.Output);
+
+                await conn.ExecuteAsync("sp_FSO_PunchOut", p, commandType: CommandType.StoredProcedure);
+
+                var err = p.Get<string>("p_err");
+                var totalKm = p.Get<decimal>("p_total_km");
+                return (totalKm, err);
+            }
+            catch (Exception ex)
+            {
+                return (0, ex.Message);
+            }
+        }
+
+        public async Task<FsoAttendanceDto> GetTodayAttendanceAsync(int companyId, int employeeId)
+        {
+            using var conn = CreateConnection();
+            return await conn.QueryFirstOrDefaultAsync<FsoAttendanceDto>(
+                "sp_FSO_GetTodayAttendance",
+                new { p_company_id = companyId, p_employee_id = employeeId },
+                commandType: CommandType.StoredProcedure
+            );
+        }
+
+        public async Task<IEnumerable<FsoAttendanceDto>> GetAttendanceHistoryAsync(int companyId, int employeeId, DateTime? fromDate, DateTime? toDate)
+        {
+            using var conn = CreateConnection();
+            string sql = @"
+                SELECT * FROM fso_attendance 
+                WHERE company_id = @CompanyId 
+                  AND (@EmployeeId = 0 OR employee_id = @EmployeeId)
+                  AND (@FromDate IS NULL OR attendance_date >= @FromDate)
+                  AND (@ToDate IS NULL OR attendance_date <= @ToDate)
+                ORDER BY attendance_date DESC, id DESC";
+
+            return await conn.QueryAsync<FsoAttendanceDto>(sql, new { CompanyId = companyId, EmployeeId = employeeId, FromDate = fromDate, ToDate = toDate });
+        }
+
+        // ========================================================================
+        // FSO PAYMENTS & AUDIT
+        // ========================================================================
+
+        public async Task<(int Id, string Error)> SaveFieldPaymentAsync(int companyId, int employeeId, SaveFieldPaymentCollectionDto dto)
+        {
+            using var conn = CreateConnection();
+            try
+            {
+                var p = new DynamicParameters();
+                p.Add("p_company_id", companyId);
+                p.Add("p_employee_id", employeeId);
+                p.Add("p_visit_id", dto.VisitId ?? 0);
+                p.Add("p_customer_type", dto.CustomerType ?? "Outlet");
+                p.Add("p_visit_customer_id", dto.VisitCustomerId ?? 0);
+                p.Add("p_dealer_id", dto.DealerId ?? 0);
+                p.Add("p_amount", dto.Amount);
+                p.Add("p_payment_mode", dto.PaymentMode ?? "Cash");
+                p.Add("p_reference_number", dto.ReferenceNumber);
+                p.Add("p_cheque_date", dto.ChequeDate);
+                p.Add("p_bank_name", dto.BankName);
+                p.Add("p_proof_photo_url", dto.ProofPhotoUrl);
+                p.Add("p_notes", dto.Notes);
+                p.Add("p_collection_id", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                await conn.ExecuteAsync("sp_FieldPayment_Save", p, commandType: CommandType.StoredProcedure);
+
+                var newId = p.Get<int>("p_collection_id");
+                return (newId, null);
+            }
+            catch (Exception ex)
+            {
+                return (0, ex.Message);
+            }
+        }
+
+        public async Task<IEnumerable<FieldPaymentCollectionDto>> GetFieldPaymentsAsync(int companyId, int? employeeId, int? visitId, DateTime? fromDate, DateTime? toDate)
+        {
+            using var conn = CreateConnection();
+            string sql = @"
+                SELECT 
+                    fpc.*,
+                    TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS EmployeeName,
+                    COALESCE(vc.customer_name, d.dealer_name, c.customer_name, 'Unknown') AS CustomerName
+                FROM field_payment_collections fpc
+                LEFT JOIN company_users u ON u.id = fpc.employee_id
+                LEFT JOIN visit_customers vc ON vc.id = fpc.visit_customer_id
+                LEFT JOIN dealers d ON d.id = fpc.dealer_id
+                LEFT JOIN customers c ON c.id = fpc.customer_id
+                WHERE fpc.company_id = @CompanyId
+                  AND (@EmployeeId IS NULL OR fpc.employee_id = @EmployeeId)
+                  AND (@VisitId IS NULL OR fpc.visit_id = @VisitId)
+                  AND (@FromDate IS NULL OR DATE(fpc.collection_date) >= @FromDate)
+                  AND (@ToDate IS NULL OR DATE(fpc.collection_date) <= @ToDate)
+                ORDER BY fpc.collection_date DESC";
+
+            return await conn.QueryAsync<FieldPaymentCollectionDto>(sql, new { CompanyId = companyId, EmployeeId = employeeId, VisitId = visitId, FromDate = fromDate, ToDate = toDate });
+        }
+
+        public async Task<(int Id, string Error)> SaveVisitAuditAsync(int companyId, int visitId, SaveVisitInStoreAuditDto dto)
+        {
+            using var conn = CreateConnection();
+            try
+            {
+                var p = new DynamicParameters();
+                p.Add("p_visit_id", visitId);
+                p.Add("p_company_id", companyId);
+                p.Add("p_stock_check_completed", dto.StockCheckCompleted ? 1 : 0);
+                p.Add("p_stock_units_observed", dto.StockUnitsObserved);
+                p.Add("p_shelf_display", dto.ShelfDisplayCleanliness ?? "Good");
+                p.Add("p_competitor_brand", dto.CompetitorBrandObserved);
+                p.Add("p_competitor_price", dto.CompetitorPriceNoted);
+                p.Add("p_feedback", dto.CustomerFeedback);
+                p.Add("p_photo_url", dto.AuditPhotoUrl);
+                p.Add("p_audit_id", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+                await conn.ExecuteAsync("sp_VisitAudit_Save", p, commandType: CommandType.StoredProcedure);
+
+                var newId = p.Get<int>("p_audit_id");
+                return (newId, null);
+            }
+            catch (Exception ex)
+            {
+                return (0, ex.Message);
+            }
+        }
+
+        public async Task<VisitInStoreAuditDto> GetVisitAuditAsync(int companyId, int visitId)
+        {
+            using var conn = CreateConnection();
+            string sql = "SELECT * FROM visit_in_store_audits WHERE company_id = @CompanyId AND visit_id = @VisitId ORDER BY id DESC LIMIT 1";
+            return await conn.QueryFirstOrDefaultAsync<VisitInStoreAuditDto>(sql, new { CompanyId = companyId, VisitId = visitId });
+        }
+
+        // ========================================================================
+        // FSO EOD & MANAGER TELEMETRY
+        // ========================================================================
+
+        public async Task<FsoEodSummaryDto> GetEODSummaryAsync(int companyId, int employeeId, DateTime? date)
+        {
+            using var conn = CreateConnection();
+            using var multi = await conn.QueryMultipleAsync(
+                "sp_FSO_GetEODSummary",
+                new { p_company_id = companyId, p_employee_id = employeeId, p_date = date },
+                commandType: CommandType.StoredProcedure
+            );
+
+            var summary = new FsoEodSummaryDto();
+            summary.Attendance = await multi.ReadFirstOrDefaultAsync<FsoAttendanceDto>();
+            summary.Visits = (await multi.ReadFirstOrDefaultAsync<FsoVisitsScorecardDto>()) ?? new FsoVisitsScorecardDto();
+            summary.Orders = (await multi.ReadFirstOrDefaultAsync<FsoOrdersScorecardDto>()) ?? new FsoOrdersScorecardDto();
+            summary.Collections = (await multi.ReadFirstOrDefaultAsync<FsoCollectionsScorecardDto>()) ?? new FsoCollectionsScorecardDto();
+
+            return summary;
+        }
+
+        public async Task<IEnumerable<FsoManagerTelemetryDto>> GetManagerTelemetryAsync(int companyId, DateTime? date)
+        {
+            using var conn = CreateConnection();
+            return await conn.QueryAsync<FsoManagerTelemetryDto>(
+                "sp_FSO_GetManagerTelemetry",
+                new { p_company_id = companyId, p_date = date },
+                commandType: CommandType.StoredProcedure
+            );
+        }
+
+        // ========================================================================
+        // FIELD SALES ORDER BOOKING & APPROVAL
+        // ========================================================================
+
+        public async Task<(int OrderId, string OrderNumber, string Error)> SaveFieldOrderAsync(int companyId, int employeeId, SaveFieldOrderDto dto)
+        {
+            using var conn = CreateConnection();
+            if (conn.State == ConnectionState.Closed) conn.Open();
+            using var tx = conn.BeginTransaction();
+
+            try
+            {
+                string orderNumber = $"ORD-FLD-{DateTime.UtcNow:yyyyMMdd}-{new Random().Next(1000, 9999)}";
+                decimal totalQty = dto.Items.Sum(i => i.Quantity);
+                decimal subtotal = dto.Items.Sum(i => i.Quantity * i.UnitPrice);
+                decimal discountAmt = subtotal * (dto.DiscountPercent / 100m);
+                decimal taxAmt = (subtotal - discountAmt) * 0.18m; // Default 18% GST
+                decimal netAmount = (subtotal - discountAmt) + taxAmt;
+
+                bool requiresApproval = dto.DiscountPercent > 5.0m;
+                string approvalStatus = requiresApproval ? "PendingApproval" : "AutoApproved";
+
+                string insertOrderSql = @"
+                    INSERT INTO orders (
+                        company_id, order_number, order_source, visit_id, order_date,
+                        order_type, dealer_id, customer_id, sales_executive_id,
+                        order_status, total_qty, total_amount, discount_percent,
+                        discount_amount, tax_amount, net_amount, requires_approval,
+                        approval_status, remarks, created_by, created_at
+                    ) VALUES (
+                        @CompanyId, @OrderNumber, 'FIELD_SALES', @VisitId, CURDATE(),
+                        'B2B', @DealerId, @VisitCustomerId, @EmployeeId,
+                        @OrderStatus, @TotalQty, @TotalAmount, @DiscountPercent,
+                        @DiscountAmount, @TaxAmount, @NetAmount, @RequiresApproval,
+                        @ApprovalStatus, @Remarks, @EmployeeId, NOW()
+                    );
+                    SELECT LAST_INSERT_ID();";
+
+                int orderId = await conn.ExecuteScalarAsync<int>(insertOrderSql, new
+                {
+                    CompanyId = companyId,
+                    OrderNumber = orderNumber,
+                    VisitId = dto.VisitId,
+                    DealerId = dto.DealerId,
+                    VisitCustomerId = dto.VisitCustomerId,
+                    EmployeeId = employeeId,
+                    OrderStatus = requiresApproval ? "Draft" : "Confirmed",
+                    TotalQty = totalQty,
+                    TotalAmount = subtotal,
+                    DiscountPercent = dto.DiscountPercent,
+                    DiscountAmount = discountAmt,
+                    TaxAmount = taxAmt,
+                    NetAmount = netAmount,
+                    RequiresApproval = requiresApproval ? 1 : 0,
+                    ApprovalStatus = approvalStatus,
+                    Remarks = $"[FIELD SALES SPOT ORDER] {dto.Notes}"
+                }, tx);
+
+                // Insert Items
+                string insertItemSql = @"
+                    INSERT INTO order_items (
+                        order_id, product_id, quantity, unit_price, discount_percent,
+                        discount_amount, tax_percent, tax_amount, total_price, net_price
+                    ) VALUES (
+                        @OrderId, @ProductId, @Quantity, @UnitPrice, @DiscountPercent,
+                        @DiscountAmount, @TaxPercent, @TaxAmount, @TotalPrice, @NetPrice
+                    );";
+
+                foreach (var item in dto.Items)
+                {
+                    decimal lineTotal = item.Quantity * item.UnitPrice;
+                    decimal lineDisc = lineTotal * (item.DiscountPercent / 100m);
+                    decimal lineTax = (lineTotal - lineDisc) * (item.TaxPercent / 100m);
+                    decimal lineNet = (lineTotal - lineDisc) + lineTax;
+
+                    await conn.ExecuteAsync(insertItemSql, new
+                    {
+                        OrderId = orderId,
+                        ProductId = item.ProductId,
+                        Quantity = item.Quantity,
+                        UnitPrice = item.UnitPrice,
+                        DiscountPercent = item.DiscountPercent,
+                        DiscountAmount = lineDisc,
+                        TaxPercent = item.TaxPercent,
+                        TaxAmount = lineTax,
+                        TotalPrice = lineTotal,
+                        NetPrice = lineNet
+                    }, tx);
+                }
+
+                tx.Commit();
+                return (orderId, orderNumber, null);
+            }
+            catch (Exception ex)
+            {
+                tx.Rollback();
+                return (0, null, ex.Message);
+            }
+        }
+
+        public async Task<string> ApproveFieldOrderAsync(int companyId, int orderId, int managerId, string notes)
+        {
+            using var conn = CreateConnection();
+            try
+            {
+                string sql = @"
+                    UPDATE orders SET
+                        approval_status = 'Approved',
+                        approved_by = @ManagerId,
+                        approved_at = NOW(),
+                        approval_notes = @Notes,
+                        order_status = 'Confirmed'
+                    WHERE id = @OrderId AND company_id = @CompanyId";
+
+                int affected = await conn.ExecuteAsync(sql, new { CompanyId = companyId, OrderId = orderId, ManagerId = managerId, Notes = notes });
+                return affected > 0 ? null : "Order not found or update failed.";
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
+        }
+
+        public async Task<(int CreatedCount, string Error)> BulkSaveVisitsAsync(int companyId, BulkSaveVisitDto dto, int userId)
+        {
+            if (dto == null || dto.Visits == null || !dto.Visits.Any())
+            {
+                return (0, "No visits provided.");
+            }
+
+            using var conn = CreateConnection();
+            conn.Open();
+            using var trans = conn.BeginTransaction();
+            try
+            {
+                int created = 0;
+                var random = new Random();
+
+                foreach (var item in dto.Visits)
+                {
+                    var visitNumber = $"VIS-{item.VisitDate:yyyyMMdd}-{random.Next(10000, 99999)}";
+                    var query = @"
+                        INSERT INTO visits (
+                            company_id, visit_number, employee_id, visit_date, visit_time,
+                            visit_type, lead_id, customer_id, visit_customer_id, dealer_id,
+                            route_id, purpose, priority, status, remarks, created_by, updated_by
+                        ) VALUES (
+                            @companyId, @visitNumber, @employeeId, @visitDate, @visitTime,
+                            @visitType, @leadId, @customerId, @visitCustomerId, @dealerId,
+                            @routeId, @purpose, @priority, @status, @remarks, @userId, @userId
+                        )";
+
+                    await conn.ExecuteAsync(query, new
+                    {
+                        companyId,
+                        visitNumber,
+                        employeeId = dto.EmployeeId > 0 ? dto.EmployeeId : userId,
+                        visitDate = item.VisitDate.Date,
+                        visitTime = item.VisitTime,
+                        visitType = string.IsNullOrEmpty(item.VisitType) ? "Visit Customer" : item.VisitType,
+                        leadId = item.LeadId,
+                        customerId = item.CustomerId,
+                        visitCustomerId = item.VisitCustomerId,
+                        dealerId = item.DealerId,
+                        routeId = item.RouteId,
+                        purpose = item.Purpose ?? "Order Collection & Relationship",
+                        priority = string.IsNullOrEmpty(item.Priority) ? "Medium" : item.Priority,
+                        status = string.IsNullOrEmpty(item.Status) ? "Planned" : item.Status,
+                        remarks = item.Remarks ?? "Bulk planned visit",
+                        userId
+                    }, trans);
+
+                    created++;
+                }
+
+                trans.Commit();
+                return (created, null);
+            }
+            catch (Exception ex)
+            {
+                trans.Rollback();
+                return (0, ex.Message);
+            }
+        }
     }
 }

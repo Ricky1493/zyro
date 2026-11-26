@@ -184,11 +184,11 @@ export default function BeatPlanFormPage() {
     <Box sx={{ p: 3, maxWidth: 1000, mx: 'auto' }}>
       {/* Header */}
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 4, gap: 2 }}>
-        <IconButton onClick={() => navigate('/ca/field-sales/beat-plans')} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+        <IconButton onClick={() => navigate('/ca/field-sales/beat-plans')} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
           <ArrowBack />
         </IconButton>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ p: 1, bgcolor: alpha('#8b5cf6', 0.1), borderRadius: 2, color: '#8b5cf6', display: 'flex' }}><Map /></Box>
+          <Box sx={{ p: 1, bgcolor: alpha('#8b5cf6', 0.1), borderRadius: 1, color: '#8b5cf6', display: 'flex' }}><Map /></Box>
           <Box>
             <Typography variant="h4" sx={{ fontWeight: 800 }}>{isEdit ? 'Edit Beat Plan' : 'Create Beat Plan'}</Typography>
             <Typography variant="body2" color="text.secondary">Define weekly route circuit for field sales executive</Typography>
@@ -198,16 +198,16 @@ export default function BeatPlanFormPage() {
 
       <form onSubmit={handleSubmit} id="beatPlanForm">
         {/* Basic Info */}
-        <Paper sx={{ p: 3.5, borderRadius: 3, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ p: 3.5, borderRadius: 1, mb: 3, border: '1px solid', borderColor: 'divider' }}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>Beat Plan Details</Typography>
           <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField fullWidth required label="Beat Plan Name" name="beatName" value={formData.beatName}
                 onChange={handleChange} placeholder="e.g., North Zone - Monday Circuit"
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }} />
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }} />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
-              <FormControl fullWidth required sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth required sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="sales-exec-label">Sales Executive</InputLabel>
                 <Select labelId="sales-exec-label" name="salesExecutiveId" value={formData.salesExecutiveId} onChange={handleChange} label="Sales Executive">
                   {loadingLookups ? (
@@ -226,7 +226,7 @@ export default function BeatPlanFormPage() {
               </FormControl>
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
-              <FormControl fullWidth sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="route-corridor-label">Route Corridor (Route Master)</InputLabel>
                 <Select labelId="route-corridor-label" name="routeId" value={formData.routeId} onChange={handleChange} label="Route Corridor (Route Master)">
                   <MenuItem value=""><em>-- Select Route Master --</em></MenuItem>
@@ -244,10 +244,10 @@ export default function BeatPlanFormPage() {
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField fullWidth label="Area / Zone" name="area" value={formData.area}
                 onChange={handleChange} placeholder="e.g., Andheri West / Sector 18"
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }} />
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }} />
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 6 }}>
-              <FormControl fullWidth required sx={{ minWidth: 160, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth required sx={{ minWidth: 160, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="day-of-week-label">Day of Week</InputLabel>
                 <Select labelId="day-of-week-label" name="dayOfWeek" value={formData.dayOfWeek} onChange={handleChange} label="Day of Week">
                   {DAYS.map(d => <MenuItem key={d} value={d}>{d}</MenuItem>)}
@@ -255,7 +255,7 @@ export default function BeatPlanFormPage() {
               </FormControl>
             </Grid>
             <Grid size={{ xs: 12, sm: 6, md: 6 }}>
-              <FormControl fullWidth sx={{ minWidth: 140, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}>
+              <FormControl fullWidth sx={{ minWidth: 140, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}>
                 <InputLabel id="plan-status-label">Status</InputLabel>
                 <Select labelId="plan-status-label" name="status" value={formData.status} onChange={handleChange} label="Status">
                   <MenuItem value="Active"><Chip label="Active" size="small" color="success" /></MenuItem>
@@ -267,19 +267,19 @@ export default function BeatPlanFormPage() {
         </Paper>
 
         {/* Beat Plan Items */}
-        <Paper sx={{ p: 3.5, borderRadius: 3, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ p: 3.5, borderRadius: 1, mb: 3, border: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
             <Box>
               <Typography variant="h6" sx={{ fontWeight: 700 }}>Visit Targets / Customer Outlets</Typography>
               <Typography variant="caption" color="text.secondary">{formData.items.length} target stop(s) added</Typography>
             </Box>
-            <Button startIcon={<Add />} variant="outlined" onClick={handleAddItem} sx={{ borderRadius: 2, fontWeight: 700 }}>
+            <Button startIcon={<Add />} variant="outlined" onClick={handleAddItem} sx={{ borderRadius: 1, fontWeight: 700 }}>
               Add Stop
             </Button>
           </Box>
 
           {formData.items.length === 0 ? (
-            <Box sx={{ textAlign: 'center', py: 5, border: '2px dashed', borderColor: 'divider', borderRadius: 3 }}>
+            <Box sx={{ textAlign: 'center', py: 5, border: '2px dashed', borderColor: 'divider', borderRadius: 1 }}>
               <Map sx={{ fontSize: 40, color: 'text.disabled', mb: 1 }} />
               <Typography variant="body2" color="text.secondary">No targets added yet. Click "Add Stop" to add visit customer outlets or dealers to this beat plan.</Typography>
             </Box>
@@ -303,7 +303,7 @@ export default function BeatPlanFormPage() {
                     <TableCell>
                       <Select size="small" value={item.targetType || 'Visit Customer'}
                         onChange={e => handleItemChange(index, 'targetType', e.target.value)}
-                        sx={{ borderRadius: 2, minWidth: 140 }}>
+                        sx={{ borderRadius: 1, minWidth: 140 }}>
                         <MenuItem value="Visit Customer">Visit Customer</MenuItem>
                         <MenuItem value="Dealer">Dealer</MenuItem>
                         <MenuItem value="Customer">Retail Client</MenuItem>
@@ -313,7 +313,7 @@ export default function BeatPlanFormPage() {
                       {(item.targetType || 'Visit Customer') === 'Visit Customer' ? (
                         <Select size="small" value={item.visitCustomerId || ''} displayEmpty
                           onChange={e => handleItemChange(index, 'visitCustomerId', e.target.value)}
-                          sx={{ borderRadius: 2, minWidth: 260 }}>
+                          sx={{ borderRadius: 1, minWidth: 260 }}>
                           <MenuItem value=""><em>— Select Visit Customer —</em></MenuItem>
                           {loadingLookups ? <MenuItem disabled>Loading...</MenuItem> :
                             visitCustomers.map(vc => (
@@ -329,7 +329,7 @@ export default function BeatPlanFormPage() {
                       ) : item.targetType === 'Dealer' ? (
                         <Select size="small" value={item.dealerId || ''} displayEmpty
                           onChange={e => handleItemChange(index, 'dealerId', e.target.value)}
-                          sx={{ borderRadius: 2, minWidth: 240 }}>
+                          sx={{ borderRadius: 1, minWidth: 240 }}>
                           <MenuItem value=""><em>— Select Dealer —</em></MenuItem>
                           {loadingLookups ? <MenuItem disabled>Loading...</MenuItem> :
                             dealers.map(d => (
@@ -345,7 +345,7 @@ export default function BeatPlanFormPage() {
                       ) : (
                         <Select size="small" value={item.customerId || ''} displayEmpty
                           onChange={e => handleItemChange(index, 'customerId', e.target.value)}
-                          sx={{ borderRadius: 2, minWidth: 240 }}>
+                          sx={{ borderRadius: 1, minWidth: 240 }}>
                           <MenuItem value=""><em>— Select Retail Customer —</em></MenuItem>
                           {loadingLookups ? <MenuItem disabled>Loading...</MenuItem> :
                             customers.map(c => (
@@ -363,7 +363,7 @@ export default function BeatPlanFormPage() {
                     <TableCell>
                       <Select size="small" value={item.visitFrequency || 'Weekly'}
                         onChange={e => handleItemChange(index, 'visitFrequency', e.target.value)}
-                        sx={{ borderRadius: 2, minWidth: 120 }}>
+                        sx={{ borderRadius: 1, minWidth: 120 }}>
                         {FREQUENCIES.map(f => <MenuItem key={f} value={f}>{f}</MenuItem>)}
                       </Select>
                     </TableCell>
@@ -381,9 +381,9 @@ export default function BeatPlanFormPage() {
 
         {/* Actions */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-          <Button variant="outlined" onClick={() => navigate('/ca/field-sales/beat-plans')} sx={{ borderRadius: 2, px: 3 }}>Cancel</Button>
+          <Button variant="outlined" onClick={() => navigate('/ca/field-sales/beat-plans')} sx={{ borderRadius: 1, px: 3 }}>Cancel</Button>
           <Button type="submit" form="beatPlanForm" variant="contained" startIcon={saveLoading ? <CircularProgress size={16} /> : <Save />}
-            disabled={saveLoading} sx={{ borderRadius: 2, px: 4, fontWeight: 700 }}>
+            disabled={saveLoading} sx={{ borderRadius: 1, px: 4, fontWeight: 700 }}>
             {saveLoading ? 'Saving...' : isEdit ? 'Update Beat Plan' : 'Save Beat Plan'}
           </Button>
         </Box>

@@ -54,12 +54,12 @@ export default function ForgotPasswordPage() {
       </Box>
 
       {sent ? (
-        <Alert severity="success" sx={{ borderRadius: 2 }}>
+        <Alert severity="success" sx={{ borderRadius: 1 }}>
           If this email exists in our system, a reset link has been sent. Please check your inbox.
         </Alert>
       ) : (
         <>
-          {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}
+          {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 1 }}>{error}</Alert>}
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
               <TextField

@@ -21,6 +21,7 @@ export default function DealListPage() {
   const navigate = useNavigate();
   const { user } = useSelector(state => state.caAuth);
   const companyId = user?.companyId || user?.company_id || 1;
+  const isManager = ['Company Admin', 'Super Admin', 'Sales Manager', 'Field Sales Manager'].includes(user?.roleName);
 
   const [loading, setLoading] = useState(true);
   const [deals, setDeals] = useState([]);
@@ -55,6 +56,7 @@ export default function DealListPage() {
         pageSize,
         pipelineId: selectedPipelineId || 0,
         status: statusFilter || undefined,
+        dealOwnerId: !isManager && user?.id ? user.id : undefined,
         search: search.trim() || undefined
       };
       const res = await crmService.getDealsList(companyId, params);
@@ -67,7 +69,7 @@ export default function DealListPage() {
     } finally {
       setLoading(false);
     }
-  }, [companyId, page, pageSize, selectedPipelineId, statusFilter, search]);
+  }, [companyId, page, pageSize, selectedPipelineId, statusFilter, search, isManager, user?.id]);
 
   useEffect(() => {
     loadPipelines();
@@ -168,7 +170,7 @@ export default function DealListPage() {
       </Paper>
 
       {/* Table */}
-      <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
+      <TableContainer component={Paper} sx={{ borderRadius: 1 }}>
         <Table>
           <TableHead sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}>
             <TableRow>

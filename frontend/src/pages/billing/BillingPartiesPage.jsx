@@ -224,7 +224,7 @@ export default function BillingPartiesPage() {
       />
 
       {/* Tabs & Search Card */}
-      <Card sx={{ p: 2, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 2, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={7}>
             <Tabs
@@ -258,7 +258,7 @@ export default function BillingPartiesPage() {
       </Card>
 
       {/* Parties Table */}
-      <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
         <TableContainer component={Paper} elevation={0}>
           <Table size="small">
             <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
@@ -376,7 +376,7 @@ export default function BillingPartiesPage() {
         onClose={() => setPartyModalOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ fontWeight: 800, borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>{editingParty ? 'Edit' : 'Add'} {tab === 0 ? 'Customer' : 'Supplier'}</span>
@@ -527,7 +527,7 @@ export default function BillingPartiesPage() {
         onClose={() => setLedgerModalOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid #e2e8f0' }}>
           <Box>
@@ -552,7 +552,7 @@ export default function BillingPartiesPage() {
               No transactions recorded for this party yet.
             </Typography>
           ) : (
-            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2 }}>
+            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 1 }}>
               <Table size="small">
                 <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
                   <TableRow>

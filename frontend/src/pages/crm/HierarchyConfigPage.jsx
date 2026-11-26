@@ -64,12 +64,12 @@ export default function HierarchyConfigPage() {
             Define your company's product hierarchy. This drives all catalog menus and forms.
           </Typography>
         </Box>
-        <Button variant="contained" startIcon={<Add />} onClick={() => handleOpen()} sx={{ borderRadius: 2 }}>
+        <Button variant="contained" startIcon={<Add />} onClick={() => handleOpen()} sx={{ borderRadius: 1 }}>
           Add Level
         </Button>
       </Box>
 
-      <Card sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
+      <Card sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
         <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.default' }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Hierarchy Levels</Typography>
           <Typography variant="body2" color="textSecondary">Ordered from top-level to product level. Drag to reorder.</Typography>
@@ -105,7 +105,7 @@ export default function HierarchyConfigPage() {
                       <TableCell>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                           <DragIndicator sx={{ color: 'text.disabled', cursor: 'grab' }} fontSize="small" />
-                          <Typography variant="body2" sx={{ fontWeight: 700, color: 'primary.main', width: 28, height: 28, borderRadius: '50%', bgcolor: 'primary.50', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, color: 'primary.main', width: 28, height: 28, borderRadius: '4px', bgcolor: 'primary.50', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>
                             {idx + 1}
                           </Typography>
                         </Box>

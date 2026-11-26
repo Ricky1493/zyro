@@ -183,7 +183,7 @@ export default function ProductListPage() {
             color="info"
             startIcon={<Download />}
             onClick={handleDownloadTemplate}
-            sx={{ borderRadius: 2 }}
+            sx={{ borderRadius: 1 }}
           >
             Sample Template
           </Button>
@@ -191,7 +191,7 @@ export default function ProductListPage() {
             variant="outlined"
             startIcon={<FileUpload />}
             onClick={() => setImportModalOpen(true)}
-            sx={{ borderRadius: 2 }}
+            sx={{ borderRadius: 1 }}
           >
             Bulk Import
           </Button>
@@ -200,7 +200,7 @@ export default function ProductListPage() {
             color="success"
             startIcon={<Download />}
             onClick={handleExport}
-            sx={{ borderRadius: 2 }}
+            sx={{ borderRadius: 1 }}
           >
             Export CSV
           </Button>
@@ -208,14 +208,14 @@ export default function ProductListPage() {
             variant="contained"
             startIcon={<Add />}
             onClick={() => navigate('/ca/catalog/products/new')}
-            sx={{ borderRadius: 2, fontWeight: 700 }}
+            sx={{ borderRadius: 1, fontWeight: 700 }}
           >
             Add Product
           </Button>
         </Box>
       </Box>
 
-      <Card sx={{ p: 2, mb: 3, borderRadius: 2, display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+      <Card sx={{ p: 2, mb: 3, borderRadius: 1, display: 'flex', gap: 2, flexWrap: 'wrap' }}>
         <TextField
           size="small" placeholder="Search by product name, SKU, or HSN..."
           value={searchTerm} onChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
@@ -231,7 +231,7 @@ export default function ProductListPage() {
         </FormControl>
       </Card>
 
-      <Card sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
+      <Card sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
         <TableContainer>
           <Table>
             <TableHead sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}>
@@ -260,9 +260,9 @@ export default function ProductListPage() {
                     <TableCell>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         {p.primaryImageUrl ? (
-                          <Box component="img" src={getImg(p.primaryImageUrl)} alt={p.productName} sx={{ width: 44, height: 44, borderRadius: 2, objectFit: 'cover' }} />
+                          <Box component="img" src={getImg(p.primaryImageUrl)} alt={p.productName} sx={{ width: 44, height: 44, borderRadius: 1, objectFit: 'cover' }} />
                         ) : (
-                          <Avatar sx={{ width: 44, height: 44, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main', borderRadius: 2, fontSize: '1rem', fontWeight: 700 }}>
+                          <Avatar sx={{ width: 44, height: 44, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main', borderRadius: 1, fontSize: '1rem', fontWeight: 700 }}>
                             {p.productName?.[0] || 'P'}
                           </Avatar>
                         )}
@@ -350,7 +350,7 @@ export default function ProductListPage() {
         onClose={handleCloseImportModal}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ fontWeight: 800, pb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
           <CloudUpload color="primary" />
@@ -383,7 +383,7 @@ export default function ProductListPage() {
               border: '2px dashed',
               borderColor: importFile ? 'success.main' : 'primary.main',
               bgcolor: importFile ? alpha(theme.palette.success.main, 0.04) : alpha(theme.palette.primary.main, 0.02),
-              borderRadius: 3,
+              borderRadius: 1,
               cursor: 'pointer',
               transition: 'all 0.2s',
               textAlign: 'center',
@@ -448,7 +448,7 @@ export default function ProductListPage() {
                 <Info fontSize="small" color="primary" />
                 Sheet Preview (First {previewRows.length} of {totalParsedRows} rows)
               </Typography>
-              <TableContainer sx={{ maxHeight: 200, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+              <TableContainer sx={{ maxHeight: 200, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
                 <Table size="small" stickyHeader>
                   <TableHead>
                     <TableRow>
@@ -505,7 +505,7 @@ export default function ProductListPage() {
               </Alert>
 
               {importResult.errors?.length > 0 && (
-                <Box sx={{ p: 2, bgcolor: alpha(theme.palette.error.main, 0.05), borderRadius: 2, maxHeight: 140, overflowY: 'auto' }}>
+                <Box sx={{ p: 2, bgcolor: alpha(theme.palette.error.main, 0.05), borderRadius: 1, maxHeight: 140, overflowY: 'auto' }}>
                   <Typography variant="caption" fontWeight={800} color="error.main" display="block" sx={{ mb: 0.5 }}>
                     Validation Notices ({importResult.errors.length}):
                   </Typography>

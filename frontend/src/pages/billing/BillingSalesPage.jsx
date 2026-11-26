@@ -11,7 +11,8 @@ import {
 } from '@mui/material';
 import {
   Add, Receipt, Search, Visibility, Print, Refresh, Delete,
-  Close, CheckCircle, MonetizationOn, FileDownload
+  Close, CheckCircle, MonetizationOn, FileDownload,
+  ContentCopy, Email, WhatsApp, Cancel, History, Edit
 } from '@mui/icons-material';
 import { DashboardHeader } from '../../components/dashboard';
 import { billingService } from '../../services/billingServices';
@@ -66,6 +67,142 @@ export default function BillingSalesPage() {
   const [viewInvoice, setViewInvoice] = useState(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [printModalOpen, setPrintModalOpen] = useState(false);
+
+  // Cancel & Activity Log Modal state
+  const [cancelModalInv, setCancelModalInv] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelling, setCancelling] = useState(false);
+  const [logsModalOpen, setLogsModalOpen] = useState(false);
+  const [logsModalInv, setLogsModalInv] = useState(null);
+  const [invoiceLogs, setInvoiceLogs] = useState([]);
+  const [logsLoading, setLogsLoading] = useState(false);
+
+  const handleCopyInvoiceLink = (inv) => {
+    if (!inv.publicToken) {
+      toast.error('Public link not available for this invoice.');
+      return;
+    }
+    const url = `${window.location.origin}/invoice/${inv.publicToken}`;
+    navigator.clipboard.writeText(url);
+    toast.success(`Invoice link copied for #${inv.invoiceNo}`);
+  };
+
+  const handleSendEmail = async (inv) => {
+    const url = inv.publicToken ? `${window.location.origin}/invoice/${inv.publicToken}` : '';
+    try {
+      await billingService.sendInvoice(companyId, inv.id, {
+        channel: 'Email',
+        recipient: inv.customerEmail || inv.customerName
+      });
+      const subject = encodeURIComponent(`Invoice ${inv.invoiceNo} from ${activeCompany.companyName || 'Our Company'}`);
+      const body = encodeURIComponent(`Hello ${inv.customerName},\n\nPlease find your invoice #${inv.invoiceNo} for ₹${Number(inv.grandTotal || 0).toLocaleString('en-IN')}.\n\n${url ? `View & update payment details here:\n${url}\n\n` : ''}Thank you!`);
+      window.open(`mailto:${inv.customerEmail || ''}?subject=${subject}&body=${body}`, '_blank');
+      toast.success(`Invoice #${inv.invoiceNo} marked as Sent via Email`);
+      loadInvoices();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to send invoice');
+    }
+  };
+
+  const handleSendWhatsApp = async (inv) => {
+    const url = inv.publicToken ? `${window.location.origin}/invoice/${inv.publicToken}` : '';
+    try {
+      await billingService.sendInvoice(companyId, inv.id, {
+        channel: 'WhatsApp',
+        recipient: inv.customerMobile || inv.customerName
+      });
+      const phone = (inv.customerMobile || '').replace(/\D/g, '');
+      const text = encodeURIComponent(`Hello ${inv.customerName}, please view & pay Invoice #${inv.invoiceNo} (₹${Number(inv.grandTotal || 0).toLocaleString('en-IN')})${url ? ` here: ${url}` : '.'}`);
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+      toast.success(`Invoice #${inv.invoiceNo} marked as Sent via WhatsApp`);
+      loadInvoices();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to send invoice');
+    }
+  };
+
+  const handleOpenLogs = async (inv) => {
+    setLogsModalInv(inv);
+    setLogsModalOpen(true);
+    setLogsLoading(true);
+    try {
+      const res = await billingService.getInvoiceLogs(companyId, inv.id);
+      let logs = res.data?.data || [];
+      if (logs.length === 0) {
+        const detailRes = await billingService.getSalesInvoiceById(companyId, inv.id);
+        const detail = detailRes.data?.data;
+        if (detail) {
+          logs = detail.logs?.length ? detail.logs : [
+            {
+              id: `created-${detail.id}`,
+              actionType: detail.status === 'Draft' ? 'Draft Saved' : 'Created',
+              description: `Invoice ${detail.invoiceNo} (${detail.status || 'Posted'}) for ${detail.customerName} (₹${Number(detail.grandTotal || 0).toLocaleString('en-IN')}).`,
+              actorType: 'System',
+              actorName: detail.assignedToName || 'System',
+              createdAt: detail.createdAt || detail.invoiceDate
+            },
+            ...(detail.payments || []).map((p) => ({
+              id: `pay-${p.id}`,
+              actionType: 'Payment Recorded',
+              description: `Payment of ₹${Number(p.amount || 0).toLocaleString('en-IN')} via ${p.paymentMode}${p.transactionNumber ? ` (Txn: ${p.transactionNumber})` : ''} — ${p.validationStatus}`,
+              actorType: p.submittedByType || 'CRM',
+              actorName: p.submittedByType || 'CRM',
+              createdAt: p.createdAt
+            }))
+          ];
+        }
+      }
+      setInvoiceLogs(logs);
+    } catch (err) {
+      try {
+        const detailRes = await billingService.getSalesInvoiceById(companyId, inv.id);
+        const detail = detailRes.data?.data;
+        if (detail) {
+          setInvoiceLogs([
+            {
+              id: `created-${detail.id}`,
+              actionType: detail.status === 'Draft' ? 'Draft Saved' : 'Created',
+              description: `Invoice ${detail.invoiceNo} (${detail.status || 'Posted'}) for ${detail.customerName} (₹${Number(detail.grandTotal || 0).toLocaleString('en-IN')}).`,
+              actorType: 'System',
+              actorName: 'System',
+              createdAt: detail.createdAt || detail.invoiceDate
+            },
+            ...(detail.payments || []).map((p) => ({
+              id: `pay-${p.id}`,
+              actionType: 'Payment Recorded',
+              description: `Payment of ₹${Number(p.amount || 0).toLocaleString('en-IN')} via ${p.paymentMode}${p.transactionNumber ? ` (Txn: ${p.transactionNumber})` : ''}`,
+              actorType: p.submittedByType || 'CRM',
+              actorName: p.submittedByType || 'CRM',
+              createdAt: p.createdAt
+            }))
+          ]);
+          return;
+        }
+      } catch {
+        // ignore secondary error
+      }
+      toast.error(err?.response?.data?.message || 'Failed to load invoice activity logs');
+      setInvoiceLogs([]);
+    } finally {
+      setLogsLoading(false);
+    }
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!cancelModalInv) return;
+    setCancelling(true);
+    try {
+      await billingService.cancelInvoice(companyId, cancelModalInv.id, { reason: cancelReason.trim() });
+      toast.success(`Invoice #${cancelModalInv.invoiceNo} cancelled`);
+      setCancelModalInv(null);
+      setCancelReason('');
+      loadInvoices();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to cancel invoice');
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   useEffect(() => {
     loadInvoices();
@@ -329,7 +466,7 @@ export default function BillingSalesPage() {
       />
 
       {/* Filter Bar */}
-      <Card sx={{ p: 2, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 2, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Grid container spacing={2} alignItems="center">
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
@@ -372,7 +509,7 @@ export default function BillingSalesPage() {
       </Card>
 
       {/* Invoices Table */}
-      <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
         <TableContainer component={Paper} elevation={0}>
           <Table size="small">
             <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
@@ -384,6 +521,7 @@ export default function BillingSalesPage() {
                 <TableCell align="right">Taxable (₹)</TableCell>
                 <TableCell align="right">Total GST (₹)</TableCell>
                 <TableCell align="right">Grand Total (₹)</TableCell>
+                <TableCell align="center">Status</TableCell>
                 <TableCell align="center">Payment</TableCell>
                 <TableCell align="center">Actions</TableCell>
               </TableRow>
@@ -391,13 +529,13 @@ export default function BillingSalesPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
                     <CircularProgress size={30} />
                   </TableCell>
                 </TableRow>
               ) : invoices.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} align="center" sx={{ py: 6, color: '#94a3b8' }}>
+                  <TableCell colSpan={10} align="center" sx={{ py: 6, color: '#94a3b8' }}>
                     <Receipt sx={{ fontSize: 48, color: '#cbd5e1', mb: 1, display: 'block', mx: 'auto' }} />
                     <Typography variant="body1" fontWeight={600} color="text.secondary">
                       No invoices found
@@ -462,6 +600,19 @@ export default function BillingSalesPage() {
                     </TableCell>
                     <TableCell align="center">
                       <Chip
+                        label={inv.status || 'Posted'}
+                        size="small"
+                        variant={inv.status === 'Draft' ? 'outlined' : 'filled'}
+                        color={
+                          inv.status === 'Cancelled' ? 'error' :
+                          inv.status === 'Draft' ? 'warning' :
+                          inv.status === 'Sent' ? 'info' : 'default'
+                        }
+                        sx={{ fontWeight: 700, height: 22 }}
+                      />
+                    </TableCell>
+                    <TableCell align="center">
+                      <Chip
                         label={inv.paymentStatus}
                         size="small"
                         color={
@@ -472,10 +623,47 @@ export default function BillingSalesPage() {
                       />
                     </TableCell>
                     <TableCell align="center">
-                      <Stack direction="row" spacing={0.5} justifyContent="center">
-                        <Tooltip title="View Order Details">
+                      <Stack direction="row" spacing={0.25} justifyContent="center" flexWrap="nowrap">
+                        <Tooltip title="View Details">
                           <IconButton size="small" color="info" onClick={() => handleOpenDetails(inv.id)}>
                             <Visibility fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        {inv.status !== 'Cancelled' && Number(inv.paidAmount || 0) === 0 && (
+                          <Tooltip title="Edit Invoice / Draft">
+                            <IconButton
+                              size="small"
+                              color="warning"
+                              onClick={() => navigate(`/ca/billing/sales/new?editId=${inv.id}`)}
+                            >
+                              <Edit fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        {inv.publicToken && (
+                          <Tooltip title="Copy Invoice URL">
+                            <IconButton size="small" color="primary" onClick={() => handleCopyInvoiceLink(inv)}>
+                              <ContentCopy fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        {inv.status !== 'Cancelled' && (
+                          <>
+                            <Tooltip title="Send via Email">
+                              <IconButton size="small" color="primary" onClick={() => handleSendEmail(inv)}>
+                                <Email fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Send via WhatsApp">
+                              <IconButton size="small" color="success" onClick={() => handleSendWhatsApp(inv)}>
+                                <WhatsApp fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </>
+                        )}
+                        <Tooltip title="Invoice Activity Log">
+                          <IconButton size="small" color="secondary" onClick={() => handleOpenLogs(inv)}>
+                            <History fontSize="small" />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title="Print Invoice (A4)">
@@ -483,6 +671,17 @@ export default function BillingSalesPage() {
                             <Print fontSize="small" />
                           </IconButton>
                         </Tooltip>
+                        {inv.status !== 'Cancelled' && Number(inv.paidAmount || 0) === 0 && inv.paymentStatus !== 'Paid' && (
+                          <Tooltip title="Cancel Unpaid Invoice">
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() => { setCancelModalInv(inv); setCancelReason(''); }}
+                            >
+                              <Cancel fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
                       </Stack>
                     </TableCell>
                   </TableRow>
@@ -510,7 +709,7 @@ export default function BillingSalesPage() {
         onClose={() => setCreateModalOpen(false)}
         maxWidth="lg"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ fontWeight: 800, borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>Create GST Tax Invoice</span>
@@ -579,7 +778,7 @@ export default function BillingSalesPage() {
                 INVOICE LINE ITEMS {isInterState ? '(Inter-State: IGST applies)' : '(Intra-State: CGST + SGST applies)'}
               </Typography>
 
-              <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2 }}>
+              <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 1 }}>
                 <Table size="small">
                   <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 700 } }}>
                     <TableRow>
@@ -717,7 +916,7 @@ export default function BillingSalesPage() {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+              <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
                 <Stack spacing={1}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Typography variant="body2" color="text.secondary">Taxable Amount:</Typography>
@@ -779,7 +978,7 @@ export default function BillingSalesPage() {
         onClose={() => setDetailsModalOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1, borderBottom: '1px solid #e2e8f0' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -816,7 +1015,7 @@ export default function BillingSalesPage() {
                 <Grid container spacing={2}>
                   {/* Customer Card */}
                   <Grid size={{ xs: 12, md: 5 }}>
-                    <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', height: '100%' }}>
+                    <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0', height: '100%' }}>
                       <Typography variant="caption" fontWeight={700} color="text.secondary">
                         {isB2C ? 'RETAIL BUYER / CONSUMER' : 'REGISTERED BUYER (B2B)'}
                       </Typography>
@@ -841,7 +1040,7 @@ export default function BillingSalesPage() {
 
                   {/* Order & Payment Info */}
                   <Grid size={{ xs: 12, md: 3.5 }}>
-                    <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', height: '100%' }}>
+                    <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0', height: '100%' }}>
                       <Typography variant="caption" fontWeight={700} color="text.secondary">
                         ORDER & FULFILLMENT
                       </Typography>
@@ -871,7 +1070,7 @@ export default function BillingSalesPage() {
 
                   {/* Financial KPI */}
                   <Grid size={{ xs: 12, md: 3.5 }}>
-                    <Card sx={{ p: 2, bgcolor: '#f0fdf4', borderRadius: 2, border: '1px solid #bbf7d0', height: '100%' }}>
+                    <Card sx={{ p: 2, bgcolor: '#f0fdf4', borderRadius: 1, border: '1px solid #bbf7d0', height: '100%' }}>
                       <Typography variant="caption" fontWeight={700} color="success.dark">
                         FINANCIAL TOTAL
                       </Typography>
@@ -893,7 +1092,7 @@ export default function BillingSalesPage() {
                   <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>
                     Ordered Items & Quantities
                   </Typography>
-                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #cbd5e1', borderRadius: 2 }}>
+                  <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #cbd5e1', borderRadius: 1 }}>
                     <Table size="small">
                       <TableHead sx={{ bgcolor: '#f8fafc', '& th': { fontWeight: 800 } }}>
                         {isB2C ? (
@@ -956,7 +1155,7 @@ export default function BillingSalesPage() {
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 12, md: 7 }}>
                     {viewInvoice.remarks && (
-                      <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+                      <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
                         <Typography variant="caption" fontWeight={700} color="text.secondary">
                           REMARKS / INSTRUCTIONS
                         </Typography>
@@ -965,7 +1164,7 @@ export default function BillingSalesPage() {
                     )}
                   </Grid>
                   <Grid size={{ xs: 12, md: 5 }}>
-                    <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+                    <Card sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0' }}>
                       <Stack spacing={1}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                           <Typography variant="body2">{isB2C ? 'Subtotal:' : 'Taxable Amount:'}</Typography>
@@ -1039,7 +1238,7 @@ export default function BillingSalesPage() {
         onClose={() => setPrintModalOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        PaperProps={{ sx: { borderRadius: 1 } }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
           <Typography variant="h6" fontWeight={800}>
@@ -1059,7 +1258,7 @@ export default function BillingSalesPage() {
                   p: 4,
                   bgcolor: '#ffffff',
                   border: '1px solid #cbd5e1',
-                  borderRadius: 2,
+                  borderRadius: 1,
                   fontFamily: '"Inter", sans-serif'
                 }}
               >
@@ -1104,7 +1303,7 @@ export default function BillingSalesPage() {
                 </Grid>
 
                 {/* Buyer Details */}
-                <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0', mb: 3 }}>
+                <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, border: '1px solid #e2e8f0', mb: 3 }}>
                   <Typography variant="caption" fontWeight={700} color="text.secondary">
                     {isB2C ? 'CUSTOMER / RETAIL BUYER DETAILS:' : 'BILLED TO (BUYER):'}
                   </Typography>
@@ -1191,7 +1390,7 @@ export default function BillingSalesPage() {
                 {/* Totals Breakdown */}
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 6 }}>
-                    <Box sx={{ p: 2, border: '1px dashed #cbd5e1', borderRadius: 2 }}>
+                    <Box sx={{ p: 2, border: '1px dashed #cbd5e1', borderRadius: 1 }}>
                       <Typography variant="caption" fontWeight={700} color="text.secondary">
                         PAYMENT & BANK DETAILS:
                       </Typography>
@@ -1276,6 +1475,103 @@ export default function BillingSalesPage() {
           <Button variant="contained" startIcon={<Print />} onClick={() => window.print()}>
             Print Invoice (A4)
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── CANCEL INVOICE CONFIRMATION DIALOG ────────────────────────────── */}
+      <Dialog
+        open={Boolean(cancelModalInv)}
+        onClose={() => !cancelling && setCancelModalInv(null)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 2 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 800, color: 'error.main' }}>
+          Cancel Invoice #{cancelModalInv?.invoiceNo}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Are you sure you want to cancel this unpaid invoice for <strong>{cancelModalInv?.customerName}</strong>? This action will be recorded in the invoice log.
+          </Typography>
+          <TextField
+            fullWidth
+            size="small"
+            multiline
+            rows={2}
+            label="Cancellation Reason (Optional)"
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setCancelModalInv(null)} disabled={cancelling}>Keep Invoice</Button>
+          <Button variant="contained" color="error" onClick={handleConfirmCancel} disabled={cancelling}>
+            {cancelling ? 'Cancelling...' : 'Confirm Cancel'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── INVOICE ACTIVITY LOG DIALOG ───────────────────────────────────── */}
+      <Dialog
+        open={logsModalOpen}
+        onClose={() => setLogsModalOpen(false)}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 2 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 800, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0' }}>
+          <span>Invoice Activity Log — #{logsModalInv?.invoiceNo}</span>
+          <IconButton size="small" onClick={() => setLogsModalOpen(false)}>
+            <Close />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ pt: 2 }}>
+          {logsLoading ? (
+            <Box sx={{ py: 4, textAlign: 'center' }}><CircularProgress size={28} /></Box>
+          ) : invoiceLogs.length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
+              No activity logs recorded for this invoice yet.
+            </Typography>
+          ) : (
+            <Table size="small">
+              <TableHead sx={{ bgcolor: '#f8fafc' }}>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: 700 }}>Timestamp</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Action</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Details</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>By</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {invoiceLogs.map((log) => (
+                  <TableRow key={log.id}>
+                    <TableCell sx={{ whiteSpace: 'nowrap', fontSize: '0.78rem' }}>
+                      {new Date(log.createdAt).toLocaleString()}
+                    </TableCell>
+                    <TableCell>
+                      <Chip
+                        size="small"
+                        label={log.actionType}
+                        color={
+                          log.actionType === 'Cancelled' ? 'error' :
+                          log.actionType === 'Payment Recorded' || log.actionType === 'Payment Validated' ? 'success' :
+                          log.actionType === 'Sent' ? 'info' : 'default'
+                        }
+                        sx={{ fontWeight: 700, height: 22 }}
+                      />
+                    </TableCell>
+                    <TableCell>{log.description}</TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                      {log.actorName || log.actorType || 'System'}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 2, borderTop: '1px solid #e2e8f0' }}>
+          <Button onClick={() => setLogsModalOpen(false)}>Close</Button>
         </DialogActions>
       </Dialog>
     </Box>

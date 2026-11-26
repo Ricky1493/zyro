@@ -210,7 +210,7 @@ export default function CompaniesPage() {
 
       {/* Main Table Card */}
       <Box sx={{
-        flexGrow: 1, bgcolor: 'background.paper', borderRadius: 2, 
+        flexGrow: 1, bgcolor: 'background.paper', borderRadius: 1, 
         boxShadow: '0 4px 20px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column',
         overflow: 'hidden', minHeight: 600, border: '1px solid', borderColor: 'divider',
       }}>

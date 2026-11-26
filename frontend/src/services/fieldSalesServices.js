@@ -54,6 +54,9 @@ export const fieldSalesService = {
   cancelVisit: (companyId, id) => 
     api.post(`${basePath(companyId)}/visits/${id}/cancel`),
 
+  bulkCreateVisits: (companyId, data) =>
+    api.post(`${basePath(companyId)}/visits/bulk`, data),
+
   // ── VISIT ACTIONS ──────────────────────────────────────────────────────
   checkInVisit: (companyId, id, data) => 
     api.post(`${basePath(companyId)}/visits/${id}/checkin`, data),
@@ -89,4 +92,20 @@ export const fieldSalesService = {
   // ── REVAMPED DASHBOARD V2 ──────────────────────────────────────────────
   getVisitDashboardV2: (companyId, params) =>
     api.get(`${basePath(companyId)}/visits/dashboard-v2`, { params }),
+
+  // ── FSO SHIFT ATTENDANCE, COLLECTIONS & TELEMETRY ──────────────────────
+  getManagerTelemetry: (companyId, params) =>
+    api.get(`${basePath(companyId)}/telemetry/manager`, { params }),
+
+  getEodSummary: (companyId, params) =>
+    api.get(`${basePath(companyId)}/reports/eod-summary`, { params }),
+
+  getAttendanceHistory: (companyId, params) =>
+    api.get(`${basePath(companyId)}/attendance/history`, { params }),
+
+  getFieldPayments: (companyId, params) =>
+    api.get(`${basePath(companyId)}/collections`, { params }),
+
+  approveFieldOrder: (companyId, orderId, data) =>
+    api.post(`${basePath(companyId)}/field-orders/${orderId}/approve`, data),
 };

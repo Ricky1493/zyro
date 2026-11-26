@@ -39,7 +39,9 @@ public class ModuleRepository : IModuleRepository
                 p_sa_enquiry_enabled = dto.SaEnquiryEnabled,
                 p_sa_customer_login_enabled = dto.SaCustomerLoginEnabled,
                 p_sa_dealer_login_enabled = dto.SaDealerLoginEnabled,
-                p_billing_enabled = dto.BillingEnabled
+                p_billing_enabled = dto.BillingEnabled,
+                p_field_sales_enabled = dto.FieldSalesEnabled,
+                p_inventory_enabled = dto.InventoryEnabled
             },
             commandType: CommandType.StoredProcedure);
     }

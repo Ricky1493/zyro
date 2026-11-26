@@ -24,8 +24,8 @@ const STATUS_CONFIG = {
 const StatusBadge = ({ status }) => {
   const cfg = STATUS_CONFIG[status] || { color: '#607d8b', bg: '#f5f5f5' };
   return (
-    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.2, py: 0.4, borderRadius: 20, bgcolor: cfg.bg, color: cfg.color, fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
-      <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: cfg.color }} />
+    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.2, py: 0.4, borderRadius: 1, bgcolor: cfg.bg, color: cfg.color, fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+      <Box sx={{ width: 6, height: 6, borderRadius: '4px', bgcolor: cfg.color }} />
       {status}
     </Box>
   );
@@ -120,7 +120,7 @@ export default function OrderReportsPage() {
 
       {/* Tabs */}
       <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', mb: 3 }}>
-        <Tabs value={tabIndex} onChange={handleTabChange} sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.9rem' }, '& .MuiTabs-indicator': { height: 3, borderRadius: 2 } }}>
+        <Tabs value={tabIndex} onChange={handleTabChange} sx={{ '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.9rem' }, '& .MuiTabs-indicator': { height: 3, borderRadius: 1 } }}>
           <Tab icon={<Receipt sx={{ fontSize: 18 }} />} iconPosition="start" label="Orders Audit Logs" />
           <Tab icon={<LocalShipping sx={{ fontSize: 18 }} />} iconPosition="start" label="Dispatches Audit Logs" />
           <Tab icon={<TrendingUp sx={{ fontSize: 18 }} />} iconPosition="start" label="Revenue Summary" />
@@ -128,7 +128,7 @@ export default function OrderReportsPage() {
       </Box>
 
       {/* Filter Bar */}
-      <Paper sx={{ p: 2, mb: 3, borderRadius: 3, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center', boxShadow: '0 2px 12px rgba(0,0,0,0.04)', border: '1px solid', borderColor: 'divider' }}>
+      <Paper sx={{ p: 2, mb: 3, borderRadius: 1, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center', boxShadow: '0 2px 12px rgba(0,0,0,0.04)', border: '1px solid', borderColor: 'divider' }}>
         <FilterList fontSize="small" sx={{ color: 'text.secondary' }} />
         
         <TextField type="date" size="small" label="Start Date" value={startDate} onChange={(e) => setStartDate(e.target.value)} InputLabelProps={{ shrink: true }} sx={{ minWidth: 150 }} />
@@ -163,17 +163,17 @@ export default function OrderReportsPage() {
         <Box sx={{ flexGrow: 1 }} />
 
         {tabIndex === 0 && (
-          <Button variant="contained" startIcon={<Download />} onClick={handleExportOrders} disabled={orderReport.length === 0} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
+          <Button variant="contained" startIcon={<Download />} onClick={handleExportOrders} disabled={orderReport.length === 0} sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
             Export CSV
           </Button>
         )}
         {tabIndex === 1 && (
-          <Button variant="contained" startIcon={<Download />} onClick={handleExportDispatches} disabled={dispatchReport.length === 0} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
+          <Button variant="contained" startIcon={<Download />} onClick={handleExportDispatches} disabled={dispatchReport.length === 0} sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
             Export CSV
           </Button>
         )}
         {tabIndex === 2 && (
-          <Button variant="contained" startIcon={<Download />} onClick={handleExportRevenue} disabled={revenueReport.length === 0} sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
+          <Button variant="contained" startIcon={<Download />} onClick={handleExportRevenue} disabled={revenueReport.length === 0} sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, background: 'linear-gradient(135deg, #1a237e 0%, #3949ab 100%)', boxShadow: 'none' }}>
             Export CSV
           </Button>
         )}
@@ -181,7 +181,7 @@ export default function OrderReportsPage() {
 
       {/* Reports Content */}
       {tabIndex === 0 && (
-        <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
           <TableContainer>
             <Table>
               <TableHead>
@@ -218,7 +218,7 @@ export default function OrderReportsPage() {
       )}
 
       {tabIndex === 1 && (
-        <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+        <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
           <TableContainer>
             <Table>
               <TableHead>
@@ -256,7 +256,7 @@ export default function OrderReportsPage() {
       {tabIndex === 2 && (
         <Grid container spacing={3}>
           <Grid item xs={12}>
-            <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.04)' }}>
+            <Card sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.04)' }}>
               <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, bgcolor: alpha('#1a237e', 0.03) }}>
                 <Avatar sx={{ bgcolor: alpha('#1a237e', 0.1), color: '#1a237e', width: 32, height: 32 }}><TrendingUp fontSize="small" /></Avatar>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>Revenue Timeline Trend</Typography>
@@ -294,7 +294,7 @@ export default function OrderReportsPage() {
           </Grid>
 
           <Grid item xs={12}>
-            <Paper sx={{ borderRadius: 3, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
+            <Paper sx={{ borderRadius: 1, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid', borderColor: 'divider' }}>
               <TableContainer>
                 <Table>
                   <TableHead>

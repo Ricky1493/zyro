@@ -7,7 +7,7 @@ export default function VisitManagementPage() {
       <Typography variant="h4" sx={{ fontWeight: 800, mb: 3 }}>
         Visit Management
       </Typography>
-      <Paper sx={{ p: 5, textAlign: 'center', borderRadius: 3, border: '1px dashed grey' }}>
+      <Paper sx={{ p: 5, textAlign: 'center', borderRadius: 1, border: '1px dashed grey' }}>
         <DirectionsCar sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
         <Typography variant="h6" color="text.secondary">
           Visit Management Module is under construction.

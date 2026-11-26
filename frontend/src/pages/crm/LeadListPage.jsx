@@ -4,40 +4,45 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   Box, Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Typography, Button, IconButton, CircularProgress, Tooltip, MenuItem, Select, FormControl, InputLabel,
-  Dialog, DialogContent, DialogActions, Checkbox, Collapse, alpha, useTheme, Menu, ListItemIcon, ListItemText, Divider, Pagination
+  Dialog, DialogContent, DialogActions, Checkbox, Collapse, alpha, useTheme, Menu, ListItemIcon, ListItemText, Divider, Pagination, Chip, Stack
 } from '@mui/material';
 import {
   Add, Edit, Visibility, AssignmentInd, FileUpload, Download, GetApp,
   AddComment, KeyboardArrowDown, KeyboardArrowUp, Phone, Groups, DirectionsWalk,
-  NotificationsActive, InboxOutlined, Close, MoreVert, Delete, SwapHoriz, Refresh
+  NotificationsActive, InboxOutlined, Close, MoreVert, Delete, SwapHoriz, Refresh, Receipt,
+  LocalFireDepartment, Schedule, PhoneMissed, ViewSidebar
 } from '@mui/icons-material';
 import { fetchLeads, fetchDashboardMetrics } from '../../redux/slices/crmSlice';
 import { fetchEmployees } from '../../redux/slices/employeeSlice';
 import LeadModal from './LeadModal';
 import FollowUpModal from './FollowUpModal';
+import ConvertLeadModal from './deals/ConvertLeadModal';
+import CrmQuickViewDrawer from '../../components/crm/CrmQuickViewDrawer';
 import { useNavigate } from 'react-router-dom';
 import { crmService } from '../../services/crmServices';
 import * as XLSX from 'xlsx';
 import PageHeader from '../../components/common/PageHeader';
 import LeadKPIs from '../../components/crm/LeadKPIs';
 import LeadFilters from '../../components/crm/LeadFilters';
+import CrmSubNav, { LEAD_SUB_NAV_ITEMS } from '../../components/crm/CrmSubNav';
 
 const STATUS_CONFIG = {
-  'New':            { color: '#2563eb', bg: '#eff6ff' },
-  'Contacted':      { color: '#0891b2', bg: '#ecfeff' },
-  'Interested':     { color: '#7c3aed', bg: '#f5f3ff' },
-  'Follow-Up':      { color: '#d97706', bg: '#fffbeb' },
+  'New': { color: '#2563eb', bg: '#eff6ff' },
+  'Contacted': { color: '#0891b2', bg: '#ecfeff' },
+  'Interested': { color: '#7c3aed', bg: '#f5f3ff' },
+  'Follow-Up': { color: '#d97706', bg: '#fffbeb' },
   'Quotation Sent': { color: '#4f46e5', bg: '#eef2ff' },
-  'Converted':      { color: '#059669', bg: '#ecfdf5' },
-  'Won':            { color: '#059669', bg: '#ecfdf5' },
-  'Lost':           { color: '#dc2626', bg: '#fef2f2' },
-  'Closed':         { color: '#6b7280', bg: '#f9fafb' },
+  'Convert to Deal': { color: '#059669', bg: '#ecfdf5' },
+  'Converted': { color: '#059669', bg: '#ecfdf5' },
+  'Won': { color: '#059669', bg: '#ecfdf5' },
+  'Lost': { color: '#dc2626', bg: '#fef2f2' },
+  'Closed': { color: '#6b7280', bg: '#f9fafb' },
 };
 
 const TYPE_CONFIG = {
-  'Call':     { color: '#059669', bg: '#ecfdf5', Icon: Phone },
-  'Meeting':  { color: '#2563eb', bg: '#eff6ff', Icon: Groups },
-  'Visit':    { color: '#d97706', bg: '#fffbeb', Icon: DirectionsWalk },
+  'Call': { color: '#059669', bg: '#ecfdf5', Icon: Phone },
+  'Meeting': { color: '#2563eb', bg: '#eff6ff', Icon: Groups },
+  'Visit': { color: '#d97706', bg: '#fffbeb', Icon: DirectionsWalk },
   'Reminder': { color: '#7c3aed', bg: '#f5f3ff', Icon: NotificationsActive },
 };
 
@@ -50,7 +55,7 @@ function StatusChip({ status }) {
         borderRadius: '999px', bgcolor: cfg.bg, border: `1px solid ${alpha(cfg.color, 0.3)}`,
       }}
     >
-      <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: cfg.color, mr: 0.8, flexShrink: 0 }} />
+      <Box sx={{ width: 6, height: 6, borderRadius: '4px', bgcolor: cfg.color, mr: 0.8, flexShrink: 0 }} />
       <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: cfg.color, letterSpacing: 0.3 }}>
         {status}
       </Typography>
@@ -126,14 +131,14 @@ function FollowUpTimeline({ followUps }) {
         return (
           <Box key={f.id} sx={{ display: 'flex', gap: 2, mb: idx < followUps.length - 1 ? 2 : 0, position: 'relative' }}>
             <Box sx={{
-              width: 36, height: 36, borderRadius: '50%', bgcolor: cfg.bg,
+              width: 36, height: 36, borderRadius: '4px', bgcolor: cfg.bg,
               border: `2px solid ${cfg.color}`, display: 'flex', alignItems: 'center',
               justifyContent: 'center', flexShrink: 0, zIndex: 1,
             }}>
               <Icon sx={{ fontSize: 16, color: cfg.color }} />
             </Box>
             <Box sx={{
-              flex: 1, p: 1.5, borderRadius: 2, bgcolor: alpha(cfg.color, 0.05),
+              flex: 1, p: 1.5, borderRadius: 1, bgcolor: alpha(cfg.color, 0.05),
               border: `1px solid ${alpha(cfg.color, 0.15)}`, transition: 'all 0.2s ease',
               '&:hover': { boxShadow: `0 2px 12px ${alpha(cfg.color, 0.15)}` }
             }}>
@@ -203,10 +208,39 @@ export default function LeadListPage() {
   const [actionAnchorEl, setActionAnchorEl] = useState(null);
   const [actionLead, setActionLead] = useState(null);
 
+  // Basalt UX: Triage strips, Quick-View Drawer & 1-click Convert Modal
+  const [triageFilter, setTriageFilter] = useState('ALL'); // 'ALL' | 'AWAITING_CALL' | 'DUE_TODAY' | 'HOT'
+  const [quickViewIndex, setQuickViewIndex] = useState(-1);
+  const [convertModalLead, setConvertModalLead] = useState(null);
+
+  const displayedLeads = React.useMemo(() => {
+    if (triageFilter === 'ALL') return leads;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (triageFilter === 'AWAITING_CALL') {
+      return leads.filter(l => l.status === 'New');
+    }
+    if (triageFilter === 'DUE_TODAY') {
+      return leads.filter(l => l.nextFollowUpDate && l.nextFollowUpDate.slice(0, 10) <= todayStr && l.status !== 'Convert to Deal' && l.status !== 'Converted' && l.status !== 'Won' && l.status !== 'Lost');
+    }
+    if (triageFilter === 'HOT') {
+      return leads.filter(l => (l.leadScore >= 70 || l.leadGrade === 'Hot') && l.status !== 'Convert to Deal' && l.status !== 'Converted' && l.status !== 'Lost');
+    }
+    return leads;
+  }, [leads, triageFilter]);
+
+  const triageCounts = React.useMemo(() => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    return {
+      awaiting: leads.filter(l => l.status === 'New').length,
+      dueToday: leads.filter(l => l.nextFollowUpDate && l.nextFollowUpDate.slice(0, 10) <= todayStr && l.status !== 'Convert to Deal' && l.status !== 'Converted' && l.status !== 'Won' && l.status !== 'Lost').length,
+      hot: leads.filter(l => (l.leadScore >= 70 || l.leadGrade === 'Hot') && l.status !== 'Convert to Deal' && l.status !== 'Converted' && l.status !== 'Lost').length
+    };
+  }, [leads]);
+
   const loadData = () => {
     if (user?.companyId) {
-      const isRestricted = user.roleName !== 'Company Admin';
-      const actualEmployeeId = isRestricted ? user.id : (employeeFilter || 0);
+      const isManager = user.roleName === 'Company Admin' || user.roleName === 'Sales Manager' || user.roleName === 'Super Admin';
+      const actualEmployeeId = !isManager ? user.id : (employeeFilter || 0);
 
       dispatch(fetchLeads({
         companyId: user.companyId,
@@ -218,8 +252,8 @@ export default function LeadListPage() {
 
   useEffect(() => {
     if (user?.companyId) {
-      const isRestricted = user.roleName !== 'Company Admin';
-      const actualEmployeeId = isRestricted ? user.id : (employeeFilter || 0);
+      const isManager = user.roleName === 'Company Admin' || user.roleName === 'Sales Manager' || user.roleName === 'Super Admin';
+      const actualEmployeeId = !isManager ? user.id : (employeeFilter || 0);
       dispatch(fetchEmployees({ companyId: user.companyId, params: { page: 1, pageSize: 100 } }));
       dispatch(fetchDashboardMetrics({ companyId: user.companyId, employeeId: actualEmployeeId }));
     }
@@ -328,7 +362,7 @@ export default function LeadListPage() {
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to import leads');
     }
- finally {
+    finally {
       setUploading(false);
       event.target.value = null;
     }
@@ -383,8 +417,8 @@ export default function LeadListPage() {
 
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
-      <PageHeader 
-        title="CRM Leads" 
+      <PageHeader
+        title="CRM Leads"
         description="Manage your CRM leads, assignments, and follow-ups."
         actions={
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
@@ -398,11 +432,52 @@ export default function LeadListPage() {
         }
       />
 
+      <CrmSubNav items={LEAD_SUB_NAV_ITEMS} />
+
       {/* KPIs */}
       <LeadKPIs metrics={metrics} loading={metricsLoading} />
 
+      {/* Basalt UX: Quick Action Triage Strips */}
+      <Stack direction="row" spacing={1.5} sx={{ mb: 2.5, flexWrap: 'wrap', gap: 1 }}>
+        <Chip
+          clickable
+          label={`All Leads (${leads.length})`}
+          color={triageFilter === 'ALL' ? 'primary' : 'default'}
+          variant={triageFilter === 'ALL' ? 'filled' : 'outlined'}
+          onClick={() => setTriageFilter('ALL')}
+          sx={{ fontWeight: 700, borderRadius: 1.5, px: 0.5 }}
+        />
+        <Chip
+          clickable
+          icon={<PhoneMissed fontSize="small" />}
+          label={`Awaiting First Call (${triageCounts.awaiting})`}
+          color={triageFilter === 'AWAITING_CALL' ? 'error' : 'default'}
+          variant={triageFilter === 'AWAITING_CALL' ? 'filled' : 'outlined'}
+          onClick={() => setTriageFilter(triageFilter === 'AWAITING_CALL' ? 'ALL' : 'AWAITING_CALL')}
+          sx={{ fontWeight: 700, borderRadius: 1.5, px: 0.5 }}
+        />
+        <Chip
+          clickable
+          icon={<Schedule fontSize="small" />}
+          label={`Follow-Ups Due Today (${triageCounts.dueToday})`}
+          color={triageFilter === 'DUE_TODAY' ? 'warning' : 'default'}
+          variant={triageFilter === 'DUE_TODAY' ? 'filled' : 'outlined'}
+          onClick={() => setTriageFilter(triageFilter === 'DUE_TODAY' ? 'ALL' : 'DUE_TODAY')}
+          sx={{ fontWeight: 700, borderRadius: 1.5, px: 0.5 }}
+        />
+        <Chip
+          clickable
+          icon={<LocalFireDepartment fontSize="small" />}
+          label={`Hot Leads (${triageCounts.hot})`}
+          color={triageFilter === 'HOT' ? 'success' : 'default'}
+          variant={triageFilter === 'HOT' ? 'filled' : 'outlined'}
+          onClick={() => setTriageFilter(triageFilter === 'HOT' ? 'ALL' : 'HOT')}
+          sx={{ fontWeight: 700, borderRadius: 1.5, px: 0.5 }}
+        />
+      </Stack>
+
       {/* Advanced Filters */}
-      <LeadFilters 
+      <LeadFilters
         searchTerm={searchTerm} setSearchTerm={setSearchTerm}
         statusFilter={statusFilter} setStatusFilter={setStatusFilter}
         employeeFilter={employeeFilter} setEmployeeFilter={setEmployeeFilter}
@@ -431,16 +506,18 @@ export default function LeadListPage() {
           <Table sx={{ minWidth: 1000 }}>
             <TableHead sx={{ bgcolor: '#f8fafc' }}>
               <TableRow>
-                <TableCell padding="checkbox" sx={{ borderBottom: 'none' }}>
-                  <Checkbox
-                    sx={{ color: 'rgba(255,255,255,0.7)', '&.Mui-checked': { color: '#fff' } }}
-                    checked={leads.length > 0 && selectedLeads.length === leads.length}
-                    indeterminate={selectedLeads.length > 0 && selectedLeads.length < leads.length}
-                    onChange={handleSelectAll}
-                  />
+                <TableCell sx={{ width: 56, minWidth: 56, maxWidth: 56, px: 0.75, py: 1.5, borderBottom: `1px solid ${theme.palette.divider}` }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Checkbox
+                      size="small"
+                      sx={{ p: 0.25 }}
+                      checked={leads.length > 0 && selectedLeads.length === leads.length}
+                      indeterminate={selectedLeads.length > 0 && selectedLeads.length < leads.length}
+                      onChange={handleSelectAll}
+                    />
+                  </Box>
                 </TableCell>
-                <TableCell padding="checkbox" sx={{ borderBottom: 'none' }} />
-                {['Lead Info', 'Company', 'Mobile & Email', 'Score & Age', 'Source', 'Assigned To', 'Status', 'Next Follow-Up', 'Created Date', 'Actions'].map(h => (
+                {['Lead Info', 'Company', 'Mobile & Email', 'Score & Age', 'Source', 'Assigned To', 'Status', 'Quotation', 'Next Follow-Up', 'Created Date', 'Actions'].map(h => (
                   <TableCell key={h} align={h === 'Actions' ? 'right' : 'left'} sx={{ borderBottom: `1px solid ${theme.palette.divider}`, py: 2, whiteSpace: 'nowrap', color: '#6b7280', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     {h}
                   </TableCell>
@@ -449,39 +526,42 @@ export default function LeadListPage() {
             </TableHead>
             <TableBody>
               {leadsLoading ? (
-                <TableRow><TableCell colSpan={11} align="center" sx={{ py: 8 }}><CircularProgress /></TableCell></TableRow>
-              ) : leads.length === 0 ? (
+                <TableRow><TableCell colSpan={12} align="center" sx={{ py: 8 }}><CircularProgress /></TableCell></TableRow>
+              ) : displayedLeads.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={11} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={12} align="center" sx={{ py: 8 }}>
                     <InboxOutlined sx={{ fontSize: 52, color: 'text.disabled', mb: 1 }} />
                     <Typography variant="body1" color="text.secondary">No leads found.</Typography>
                   </TableCell>
                 </TableRow>
               ) : (
-                leads.map((lead, rowIdx) => (
+                displayedLeads.map((lead, rowIdx) => (
                   <React.Fragment key={lead.id}>
                     <TableRow
-                        hover selected={selectedLeads.includes(lead.id)}
-                        sx={{
-                          transition: 'all 0.2s ease', 
-                          '& td': { borderBottom: `1px solid ${theme.palette.divider}`, py: 1.25 }
-                        }}
+                      hover selected={selectedLeads.includes(lead.id)}
+                      sx={{
+                        transition: 'all 0.2s ease',
+                        '& td': { borderBottom: `1px solid ${theme.palette.divider}`, py: 1.25 }
+                      }}
                     >
-                      <TableCell padding="checkbox">
-                        <Checkbox checked={selectedLeads.includes(lead.id)} onChange={(e) => handleSelectOne(e, lead.id)} size="small" />
+                      <TableCell sx={{ width: 56, minWidth: 56, maxWidth: 56, px: 0.5, py: 1 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.25 }}>
+                          <Checkbox checked={selectedLeads.includes(lead.id)} onChange={(e) => handleSelectOne(e, lead.id)} size="small" sx={{ p: 0.25 }} />
+                          <IconButton size="small" onClick={() => toggleRow(lead.id)} sx={{ p: 0.25, color: expandedRows[lead.id] ? 'primary.main' : 'text.secondary' }}>
+                            {expandedRows[lead.id] ? <KeyboardArrowUp sx={{ fontSize: 18 }} /> : <KeyboardArrowDown sx={{ fontSize: 18 }} />}
+                          </IconButton>
+                        </Box>
                       </TableCell>
-                      <TableCell padding="checkbox">
-                        <IconButton size="small" onClick={() => toggleRow(lead.id)}>
-                          {expandedRows[lead.id] ? <KeyboardArrowUp fontSize="small" sx={{ color: 'primary.main' }} /> : <KeyboardArrowDown fontSize="small" />}
-                        </IconButton>
-                      </TableCell>
-                      <TableCell>
+                      <TableCell
+                        onClick={() => setQuickViewIndex(rowIdx)}
+                        sx={{ cursor: 'pointer', '&:hover .lead-name-link': { color: 'primary.main', textDecoration: 'underline' } }}
+                      >
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          <Box sx={{ width: 32, height: 32, borderRadius: '50%', background: alpha(theme.palette.primary.main, 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          <Box sx={{ width: 32, height: 32, borderRadius: '4px', background: alpha(theme.palette.primary.main, 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, color: theme.palette.primary.main }}>{getInitials(lead.leadName)}</Typography>
                           </Box>
                           <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>{lead.leadName}</Typography>
+                            <Typography className="lead-name-link" variant="body2" sx={{ fontWeight: 600 }}>{lead.leadName}</Typography>
                             <Typography variant="caption" sx={{ fontWeight: 700, color: 'primary.main', fontFamily: 'monospace' }}>{lead.leadCode}</Typography>
                           </Box>
                         </Box>
@@ -512,7 +592,7 @@ export default function LeadListPage() {
                       <TableCell>
                         {lead.assignedEmployeeName ? (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Box sx={{ width: 26, height: 26, borderRadius: '50%', background: alpha(theme.palette.primary.main, 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <Box sx={{ width: 26, height: 26, borderRadius: '4px', background: alpha(theme.palette.primary.main, 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                               <Typography sx={{ fontSize: '0.6rem', fontWeight: 800, color: theme.palette.primary.main }}>{getInitials(lead.assignedEmployeeName)}</Typography>
                             </Box>
                             <Typography variant="body2" sx={{ fontSize: '0.8rem' }}>{lead.assignedEmployeeName}</Typography>
@@ -520,6 +600,116 @@ export default function LeadListPage() {
                         ) : <Typography variant="body2" color="text.disabled" sx={{ fontStyle: 'italic' }}>Unassigned</Typography>}
                       </TableCell>
                       <TableCell><StatusChip status={lead.status} /></TableCell>
+                      <TableCell sx={{ minWidth: 155 }}>
+                        {lead.latestQuoteId || lead.latestQuoteNumber || lead.quoteNumber || lead.status === 'Quotation Sent' ? (
+                          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.4, alignItems: 'flex-start' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'nowrap' }}>
+                              <Typography
+                                variant="body2"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (lead.latestQuoteId) {
+                                    navigate(`/ca/crm/quotes/${lead.latestQuoteId}`);
+                                  } else {
+                                    navigate(`/ca/crm/quotes?search=${encodeURIComponent(lead.leadName || lead.companyName || '')}`);
+                                  }
+                                }}
+                                sx={{
+                                  fontWeight: 700,
+                                  fontSize: '0.78rem',
+                                  color: 'primary.main',
+                                  cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
+                                  textDecoration: 'underline',
+                                  '&:hover': { color: 'primary.dark' }
+                                }}
+                              >
+                                {lead.latestQuoteNumber || lead.quoteNumber || 'QT-Active'}
+                              </Typography>
+                              <Chip
+                                label={`Rev ${lead.latestQuoteRevision || lead.quoteRevision || 1}`}
+                                size="small"
+                                sx={{
+                                  height: 18,
+                                  fontSize: '0.62rem',
+                                  fontWeight: 700,
+                                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                                  color: 'primary.main',
+                                  borderRadius: 0.5,
+                                  px: 0.5
+                                }}
+                              />
+                            </Box>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem', whiteSpace: 'nowrap' }}>
+                                {lead.latestQuoteDate
+                                  ? new Date(lead.latestQuoteDate).toLocaleDateString()
+                                  : (lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : '—')}
+                              </Typography>
+                              <Tooltip title="View Quotation">
+                                <IconButton
+                                  size="small"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (lead.latestQuoteId) {
+                                      navigate(`/ca/crm/quotes/${lead.latestQuoteId}`);
+                                    } else {
+                                      navigate(`/ca/crm/quotes?search=${encodeURIComponent(lead.leadName || lead.companyName || '')}`);
+                                    }
+                                  }}
+                                  sx={{
+                                    p: 0.35,
+                                    color: 'primary.main',
+                                    '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.08) }
+                                  }}
+                                >
+                                  <Visibility sx={{ fontSize: 15 }} />
+                                </IconButton>
+                              </Tooltip>
+                              <Tooltip title="Create Revision">
+                                <IconButton
+                                  size="small"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    navigate(`/ca/crm/quotes/new?leadId=${lead.id}&leadName=${encodeURIComponent(lead.leadName || '')}&companyName=${encodeURIComponent(lead.companyName || '')}&dealId=${lead.dealId || ''}&quoteId=${lead.latestQuoteId || ''}&mode=revision`);
+                                  }}
+                                  sx={{
+                                    p: 0.35,
+                                    color: 'secondary.main',
+                                    '&:hover': { bgcolor: alpha(theme.palette.secondary.main, 0.08) }
+                                  }}
+                                >
+                                  <Add sx={{ fontSize: 16 }} />
+                                </IconButton>
+                              </Tooltip>
+                            </Box>
+                          </Box>
+                        ) : (
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            color="primary"
+                            startIcon={<Receipt sx={{ fontSize: 13 }} />}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/ca/crm/quotes/new?leadId=${lead.id}&leadName=${encodeURIComponent(lead.leadName || '')}&companyName=${encodeURIComponent(lead.companyName || '')}&dealId=${lead.dealId || ''}`);
+                            }}
+                            sx={{
+                              fontSize: '0.68rem',
+                              py: 0.35,
+                              px: 1,
+                              borderRadius: 1,
+                              textTransform: 'none',
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                              borderColor: alpha(theme.palette.primary.main, 0.4),
+                              '&:hover': { borderColor: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.05) }
+                            }}
+                          >
+                            + Create Quote
+                          </Button>
+                        )}
+                      </TableCell>
                       <TableCell>
                         <Typography variant="body2" sx={{ whiteSpace: 'nowrap' }}>
                           {lead.nextFollowUpDate ? new Date(lead.nextFollowUpDate).toLocaleDateString() : <span style={{ color: theme.palette.text.disabled }}>—</span>}
@@ -532,9 +722,23 @@ export default function LeadListPage() {
                       </TableCell>
                       <TableCell align="right">
                         <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                          <Tooltip title="View Details">
+                          <Tooltip title="Quick View Drawer">
+                            <IconButton size="small" onClick={() => setQuickViewIndex(rowIdx)} sx={{ border: `1px solid ${theme.palette.divider}`, color: 'primary.main' }}>
+                              <ViewSidebar fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Open Full Details">
                             <IconButton size="small" onClick={() => navigate(`/ca/crm/leads/${lead.id}`)} sx={{ border: `1px solid ${theme.palette.divider}` }}>
                               <Visibility fontSize="small" sx={{ color: 'text.secondary' }} />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title={lead.latestQuoteId ? "Create Quotation Revision" : "Create Proposal"}>
+                            <IconButton
+                              size="small"
+                              onClick={() => navigate(`/ca/crm/quotes/new?leadId=${lead.id}&leadName=${encodeURIComponent(lead.leadName || '')}&companyName=${encodeURIComponent(lead.companyName || '')}&dealId=${lead.dealId || ''}${lead.latestQuoteId ? `&quoteId=${lead.latestQuoteId}&mode=revision` : ''}`)}
+                              sx={{ border: `1px solid ${theme.palette.divider}`, color: 'primary.main' }}
+                            >
+                              <Receipt fontSize="small" />
                             </IconButton>
                           </Tooltip>
                           <Tooltip title="Edit Lead">
@@ -551,9 +755,9 @@ export default function LeadListPage() {
                       </TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={11} sx={{ border: 'none' }}>
+                      <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={12} sx={{ border: 'none' }}>
                         <Collapse in={expandedRows[lead.id]} timeout="auto" unmountOnExit>
-                          <Box sx={{ mx: 2, my: 2, p: 2.5, borderRadius: 3, background: alpha(theme.palette.primary.main, 0.03), border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}` }}>
+                          <Box sx={{ mx: 2, my: 2, p: 2.5, borderRadius: 1, background: alpha(theme.palette.primary.main, 0.03), border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}` }}>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                               <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'primary.main' }}>Follow-Up History</Typography>
                               <Button variant="contained" size="small" startIcon={<AddComment />} onClick={() => { setSelectedLeadId(lead.id); setFollowUpModalOpen(true); }}>Add Follow-Up</Button>
@@ -597,11 +801,19 @@ export default function LeadListPage() {
           <ListItemIcon><AddComment fontSize="small" /></ListItemIcon>
           <ListItemText>Add Follow-up</ListItemText>
         </MenuItem>
+        <MenuItem onClick={() => {
+          const l = actionLead;
+          setActionAnchorEl(null);
+          navigate(`/ca/crm/quotes/new?leadId=${l?.id}&leadName=${encodeURIComponent(l?.leadName || '')}&companyName=${encodeURIComponent(l?.companyName || '')}&dealId=${l?.dealId || ''}${l?.latestQuoteId ? `&quoteId=${l.latestQuoteId}&mode=revision` : ''}`);
+        }}>
+          <ListItemIcon><Receipt fontSize="small" color="primary" /></ListItemIcon>
+          <ListItemText>{actionLead?.latestQuoteId ? 'Generate Quotation Revision' : 'Generate Quotation'}</ListItemText>
+        </MenuItem>
         <Divider />
-          <MenuItem onClick={handleSingleDelete} sx={{ color: 'error.main' }}>
-            <ListItemIcon><Delete fontSize="small" color="error" /></ListItemIcon>
-            <ListItemText>Delete</ListItemText>
-          </MenuItem>
+        <MenuItem onClick={handleSingleDelete} sx={{ color: 'error.main' }}>
+          <ListItemIcon><Delete fontSize="small" color="error" /></ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
       </Menu>
 
       {/* Modals */}
@@ -627,7 +839,7 @@ export default function LeadListPage() {
           <Button variant="contained" color="warning" onClick={handleBulkAssignSubmit}>Assign</Button>
         </DialogActions>
       </Dialog>
-      
+
       {/* Assign Single Dialog */}
       <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="xs" fullWidth>
         <Box sx={dialogHeaderSx}>
@@ -659,7 +871,7 @@ export default function LeadListPage() {
           <FormControl fullWidth size="small">
             <InputLabel>Select Status</InputLabel>
             <Select value={bulkStatus} label="Select Status" onChange={(e) => setBulkStatus(e.target.value)}>
-              {['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Won', 'Closed', 'Lost'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+              {['New', 'Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Convert to Deal', 'Won', 'Closed', 'Lost'].map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
             </Select>
           </FormControl>
         </DialogContent>
@@ -696,6 +908,31 @@ export default function LeadListPage() {
           <Button onClick={confirmSingleDelete} variant="contained" color="error">Delete</Button>
         </DialogActions>
       </Dialog>
+
+      {/* Quick View Slide Drawer */}
+      <CrmQuickViewDrawer
+        open={quickViewIndex >= 0 && quickViewIndex < displayedLeads.length}
+        onClose={() => setQuickViewIndex(-1)}
+        entityType="lead"
+        entity={displayedLeads[quickViewIndex] || null}
+        companyId={user?.companyId || 1}
+        onRefresh={loadData}
+        hasPrevious={quickViewIndex > 0}
+        hasNext={quickViewIndex >= 0 && quickViewIndex < displayedLeads.length - 1}
+        onNavigatePrevious={() => setQuickViewIndex(i => Math.max(0, i - 1))}
+        onNavigateNext={() => setQuickViewIndex(i => Math.min(displayedLeads.length - 1, i + 1))}
+        onConvertLead={(lead) => setConvertModalLead(lead)}
+      />
+
+      {/* 1-Click Convert to Deal Modal */}
+      <ConvertLeadModal
+        open={!!convertModalLead}
+        onClose={() => setConvertModalLead(null)}
+        onSuccess={() => loadData()}
+        companyId={user?.companyId || 1}
+        lead={convertModalLead}
+        employees={employees}
+      />
     </Box>
   );
 }

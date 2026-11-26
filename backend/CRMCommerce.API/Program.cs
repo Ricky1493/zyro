@@ -155,7 +155,11 @@ builder.Services.AddCors(options =>
 });
 
 // ── Controllers ───────────────────────────────────────────────────────
-builder.Services.AddControllers(options => options.Filters.Add<CompanyAccessFilter>());
+builder.Services.AddControllers(options => options.Filters.Add<CompanyAccessFilter>())
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new CRMCommerce.COMMON.Helpers.NullableDateTimeConverter());
+    });
 
 // ── Swagger ───────────────────────────────────────────────────────────
 builder.Services.AddEndpointsApiExplorer();

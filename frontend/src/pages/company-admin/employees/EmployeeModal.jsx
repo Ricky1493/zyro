@@ -101,7 +101,7 @@ export default function EmployeeModal({ open, onClose, editData }) {
 
   const fieldSx = {
     '& .MuiOutlinedInput-root': {
-      borderRadius: 2, transition: 'all 0.2s ease',
+      borderRadius: 1, transition: 'all 0.2s ease',
       backgroundColor: theme.palette.mode === 'dark' ? alpha('#fff', 0.05) : '#fff',
     }
   };
@@ -122,7 +122,7 @@ export default function EmployeeModal({ open, onClose, editData }) {
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box sx={{
-            width: 44, height: 44, borderRadius: 2.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)',
+            width: 44, height: 44, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(255,255,255,0.25)'
           }}>
             <PersonAdd sx={{ fontSize: 22, color: '#fff' }} />
@@ -199,7 +199,7 @@ export default function EmployeeModal({ open, onClose, editData }) {
           </>
         )}
 
-        <Box sx={{ mt: 4, mb: 2, p: 2, borderRadius: 2, border: `1px dashed ${theme.palette.divider}`, bgcolor: 'background.paper', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Box sx={{ mt: 4, mb: 2, p: 2, borderRadius: 1, border: `1px dashed ${theme.palette.divider}`, bgcolor: 'background.paper', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Box>
             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>Account Status</Typography>
             <Typography variant="caption" color="text.secondary">Inactive accounts cannot log into the system.</Typography>

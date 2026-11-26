@@ -63,7 +63,7 @@ export default function StoreProductCard({ product, onOpenEnquiry }) {
         flexDirection: 'column',
         bgcolor: '#ffffff',
         border: '1px solid #e2e8f0',
-        borderRadius: 2,
+        borderRadius: 1,
         cursor: 'pointer',
         transition: 'all 0.2s ease-in-out',
         position: 'relative',

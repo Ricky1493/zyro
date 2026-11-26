@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
   Button, TextField, Grid, MenuItem, Select, FormControl,
   InputLabel, Typography, Box, IconButton, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow, Paper, Chip, alpha, useTheme
+  TableCell, TableContainer, TableHead, TableRow, Paper, Chip, alpha, useTheme, CircularProgress
 } from '@mui/material';
-import { Add, Delete, Close, MonetizationOn, Business, Person, Timeline } from '@mui/icons-material';
+import { Add, Delete, Close, MonetizationOn, Business, Person, Timeline, Receipt, OpenInNew } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { crmService } from '../../../services/crmServices';
 import api from '../../../services/api';
@@ -27,11 +28,14 @@ export default function DealModal({
   employees = []
 }) {
   const theme = useTheme();
+  const navigate = useNavigate();
   const isEdit = Boolean(deal?.id);
 
   const [saving, setSaving] = useState(false);
   const [customers, setCustomers] = useState([]);
   const [contacts, setContacts] = useState([]);
+  const [linkedQuotes, setLinkedQuotes] = useState([]);
+  const [quotesLoading, setQuotesLoading] = useState(false);
 
   const [form, setForm] = useState({
     dealName: '',
@@ -46,9 +50,24 @@ export default function DealModal({
     leadSourceId: 'Manual',
     remarks: '',
     status: 'Open',
-    lossReason: '',
-    items: []
+    lossReason: ''
   });
+
+  // Load linked quotations when deal is opened
+  useEffect(() => {
+    if (open && deal?.id) {
+      setQuotesLoading(true);
+      crmService.getQuotations(companyId, { dealId: deal.id })
+        .then(res => {
+          const d = res.data?.data || res.data || [];
+          setLinkedQuotes(Array.isArray(d) ? d : (d.items || []));
+        })
+        .catch(() => setLinkedQuotes([]))
+        .finally(() => setQuotesLoading(false));
+    } else {
+      setLinkedQuotes([]);
+    }
+  }, [open, deal?.id, companyId]);
 
   // Load Customers for dropdown
   useEffect(() => {
@@ -134,51 +153,6 @@ export default function DealModal({
     }));
   };
 
-  // Line Item Handlers
-  const handleAddItem = () => {
-    setForm(prev => ({
-      ...prev,
-      items: [
-        ...prev.items,
-        {
-          itemName: 'Gabriel Shock Absorber Unit',
-          sku: 'GAB-SA-01',
-          quantity: 1,
-          unitPrice: 2500,
-          discountPercent: 0,
-          taxPercent: 18,
-          totalAmount: 2950
-        }
-      ]
-    }));
-  };
-
-  const handleUpdateItem = (index, field, value) => {
-    setForm(prev => {
-      const items = [...prev.items];
-      const it = { ...items[index], [field]: value };
-      const qty = Number(it.quantity || 1);
-      const price = Number(it.unitPrice || 0);
-      const disc = Number(it.discountPercent || 0);
-      const tax = Number(it.taxPercent || 0);
-      const taxable = qty * price * (1 - disc / 100);
-      it.totalAmount = Math.round(taxable * (1 + tax / 100) * 100) / 100;
-      items[index] = it;
-
-      // Auto update deal value
-      const sumTotal = items.reduce((acc, curr) => acc + (curr.totalAmount || 0), 0);
-      return { ...prev, items, dealValue: sumTotal > 0 ? sumTotal : prev.dealValue };
-    });
-  };
-
-  const handleRemoveItem = (index) => {
-    setForm(prev => {
-      const items = prev.items.filter((_, i) => i !== index);
-      const sumTotal = items.reduce((acc, curr) => acc + (curr.totalAmount || 0), 0);
-      return { ...prev, items, dealValue: sumTotal > 0 ? sumTotal : prev.dealValue };
-    });
-  };
-
   const handleSubmit = async () => {
     if (!form.dealName.trim()) {
       toast.error('Please enter deal name');
@@ -215,7 +189,7 @@ export default function DealModal({
   const currentPipe = pipelines.find(p => p.id === form.pipelineId) || pipelines[0];
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <MonetizationOn sx={{ color: theme.palette.primary.main }} />
@@ -229,7 +203,7 @@ export default function DealModal({
       <DialogContent dividers sx={{ p: 3 }}>
         <Grid container spacing={2}>
           {/* Deal Name */}
-          <Grid item xs={12}>
+          <Grid xs={12}>
             <TextField
               label="Deal / Opportunity Name"
               placeholder="e.g. Gabriel Gas Charged Shock Absorber Bulk Supply - Bajaj Auto"
@@ -242,7 +216,7 @@ export default function DealModal({
           </Grid>
 
           {/* Account / Customer */}
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" required>
               <InputLabel>Customer / Account</InputLabel>
               <Select
@@ -260,7 +234,7 @@ export default function DealModal({
           </Grid>
 
           {/* Primary Contact */}
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Contact Person (Stakeholder)</InputLabel>
               <Select
@@ -279,7 +253,7 @@ export default function DealModal({
           </Grid>
 
           {/* Pipeline */}
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" required>
               <InputLabel>Sales Pipeline</InputLabel>
               <Select
@@ -307,7 +281,7 @@ export default function DealModal({
           </Grid>
 
           {/* Pipeline Stage */}
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small" required>
               <InputLabel>Current Stage</InputLabel>
               <Select
@@ -318,7 +292,7 @@ export default function DealModal({
                 {(currentPipe?.stages || []).map(s => (
                   <MenuItem key={s.id} value={s.id}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: s.stageColor }} />
+                      <Box sx={{ width: 10, height: 10, borderRadius: '4px', bgcolor: s.stageColor }} />
                       <span>{s.stageName} ({s.winProbability}%)</span>
                     </Box>
                   </MenuItem>
@@ -328,7 +302,7 @@ export default function DealModal({
           </Grid>
 
           {/* Deal Value & Win Probability */}
-          <Grid item xs={12} sm={4}>
+          <Grid xs={12} sm={4}>
             <TextField
               label="Deal Value (₹)"
               type="number"
@@ -339,7 +313,7 @@ export default function DealModal({
               onChange={(e) => setForm({ ...form, dealValue: Number(e.target.value) })}
             />
           </Grid>
-          <Grid item xs={12} sm={4}>
+          <Grid xs={12} sm={4}>
             <TextField
               label="Win Probability (%)"
               type="number"
@@ -350,7 +324,7 @@ export default function DealModal({
               helperText={`Weighted: ₹${((form.dealValue * form.winProbability) / 100).toLocaleString('en-IN')}`}
             />
           </Grid>
-          <Grid item xs={12} sm={4}>
+          <Grid xs={12} sm={4}>
             <TextField
               label="Expected Close Date"
               type="date"
@@ -364,7 +338,7 @@ export default function DealModal({
           </Grid>
 
           {/* Owner & Source */}
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Deal Owner (Sales Rep)</InputLabel>
               <Select
@@ -380,7 +354,7 @@ export default function DealModal({
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid xs={12} sm={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Lead / Acquisition Source</InputLabel>
               <Select
@@ -396,7 +370,7 @@ export default function DealModal({
           </Grid>
 
           {/* Remarks */}
-          <Grid item xs={12}>
+          <Grid xs={12}>
             <TextField
               label="Commercial Terms & Notes"
               multiline
@@ -409,87 +383,103 @@ export default function DealModal({
             />
           </Grid>
 
-          {/* Line Items Section */}
-          <Grid item xs={12}>
+          {/* Linked Proposals & Quotations Section */}
+          <Grid xs={12}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, mt: 1 }}>
-              <Typography variant="subtitle2" fontWeight={700}>
-                Products & Quotation Line Items ({form.items.length})
-              </Typography>
-              <Button size="small" startIcon={<Add />} onClick={handleAddItem} variant="outlined">
-                Add Line Item
-              </Button>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Receipt color="primary" fontSize="small" />
+                <Typography variant="subtitle2" fontWeight={700}>
+                  Linked Proposals & Quotations ({linkedQuotes.length})
+                </Typography>
+              </Box>
+              {deal?.id && (
+                <Button
+                  size="small"
+                  startIcon={<Add />}
+                  variant="outlined"
+                  onClick={() => {
+                    onClose();
+                    navigate(`/ca/crm/quotes/new?dealId=${deal.id}&customerId=${form.customerId}`);
+                  }}
+                  sx={{ borderRadius: 1, textTransform: 'none' }}
+                >
+                  Create Quotation
+                </Button>
+              )}
             </Box>
 
-            {form.items.length > 0 && (
-              <TableContainer component={Paper} variant="outlined" sx={{ mb: 1 }}>
+            {quotesLoading ? (
+              <Box sx={{ py: 3, textAlign: 'center' }}>
+                <CircularProgress size={24} />
+              </Box>
+            ) : linkedQuotes.length > 0 ? (
+              <TableContainer component={Paper} variant="outlined" sx={{ mb: 1, borderRadius: 1 }}>
                 <Table size="small">
                   <TableHead sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}>
                     <TableRow>
-                      <TableCell>Item Name</TableCell>
-                      <TableCell width={90}>Qty</TableCell>
-                      <TableCell width={110}>Unit Price (₹)</TableCell>
-                      <TableCell width={80}>Disc %</TableCell>
-                      <TableCell width={80}>GST %</TableCell>
-                      <TableCell width={120}>Total (₹)</TableCell>
-                      <TableCell width={50}></TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Quote #</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Revision</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Date</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }} align="right">Value (₹)</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }} align="right">Action</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {form.items.map((it, idx) => (
-                      <TableRow key={idx}>
+                    {linkedQuotes.map((q) => (
+                      <TableRow key={q.id} hover>
+                        <TableCell sx={{ fontWeight: 800 }}>{q.quoteNumber}</TableCell>
+                        <TableCell>Rev {q.revisionNumber || 1}</TableCell>
+                        <TableCell>{new Date(q.createdAt || Date.now()).toLocaleDateString()}</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800, color: 'primary.main' }}>
+                          ₹{Number(q.grandTotal || 0).toLocaleString('en-IN')}
+                        </TableCell>
                         <TableCell>
-                          <TextField
+                          <Chip
+                            label={q.status || 'Draft'}
                             size="small"
-                            fullWidth
-                            value={it.itemName}
-                            onChange={(e) => handleUpdateItem(idx, 'itemName', e.target.value)}
+                            color={q.status === 'Accepted' ? 'success' : q.status === 'Sent' ? 'info' : q.status === 'PendingApproval' ? 'warning' : 'default'}
+                            sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700 }}
                           />
                         </TableCell>
-                        <TableCell>
-                          <TextField
+                        <TableCell align="right">
+                          <Button
                             size="small"
-                            type="number"
-                            value={it.quantity}
-                            onChange={(e) => handleUpdateItem(idx, 'quantity', e.target.value)}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <TextField
-                            size="small"
-                            type="number"
-                            value={it.unitPrice}
-                            onChange={(e) => handleUpdateItem(idx, 'unitPrice', e.target.value)}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <TextField
-                            size="small"
-                            type="number"
-                            value={it.discountPercent}
-                            onChange={(e) => handleUpdateItem(idx, 'discountPercent', e.target.value)}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <TextField
-                            size="small"
-                            type="number"
-                            value={it.taxPercent}
-                            onChange={(e) => handleUpdateItem(idx, 'taxPercent', e.target.value)}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: 700 }}>
-                          ₹{(it.totalAmount || 0).toLocaleString('en-IN')}
-                        </TableCell>
-                        <TableCell>
-                          <IconButton size="small" color="error" onClick={() => handleRemoveItem(idx)}>
-                            <Delete fontSize="small" />
-                          </IconButton>
+                            endIcon={<OpenInNew sx={{ fontSize: 13 }} />}
+                            onClick={() => {
+                              onClose();
+                              navigate(`/ca/crm/quotes/${q.id}`);
+                            }}
+                            sx={{ fontSize: '0.72rem', py: 0.2, textTransform: 'none' }}
+                          >
+                            View
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </TableContainer>
+            ) : (
+              <Box sx={{ p: 2, textAlign: 'center', bgcolor: alpha(theme.palette.primary.main, 0.03), borderRadius: 1, border: `1px dashed ${theme.palette.divider}` }}>
+                <Typography variant="body2" color="text.secondary">
+                  No commercial quotations linked to this deal yet. Pricing, discounts, and line items are managed via Quotations.
+                </Typography>
+                {deal?.id && (
+                  <Button
+                    size="small"
+                    startIcon={<Add />}
+                    variant="contained"
+                    onClick={() => {
+                      onClose();
+                      navigate(`/ca/crm/quotes/new?dealId=${deal.id}&customerId=${form.customerId}`);
+                    }}
+                    sx={{ mt: 1, borderRadius: 1, textTransform: 'none' }}
+                  >
+                    + Create First Quotation
+                  </Button>
+                )}
+              </Box>
             )}
           </Grid>
         </Grid>

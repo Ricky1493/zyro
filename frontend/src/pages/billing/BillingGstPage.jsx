@@ -108,7 +108,7 @@ export default function BillingGstPage() {
       />
 
       {/* Period Selector & Tabs */}
-      <Card sx={{ p: 2, mb: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
+      <Card sx={{ p: 2, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Grid container spacing={2} alignItems="center">
           <Grid item xs={12} md={8}>
             <Tabs
@@ -142,7 +142,7 @@ export default function BillingGstPage() {
 
       {/* ── TAB 0: GSTR-1 SUMMARY ─────────────────────────────────────────── */}
       {tab === 0 && (
-        <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+        <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
           <Box sx={{ p: 2, bgcolor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
             <Typography variant="subtitle1" fontWeight={700}>
               Rate-Wise Outward Supplies Summary (Table 4, 5, 7)
@@ -213,7 +213,7 @@ export default function BillingGstPage() {
       {tab === 1 && (
         <Grid container spacing={3}>
           <Grid item xs={12} md={4}>
-            <Card sx={{ p: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', bgcolor: '#fef2f2', border: '1px solid #fecaca' }}>
+            <Card sx={{ p: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', bgcolor: '#fef2f2', border: '1px solid #fecaca' }}>
               <Typography variant="caption" fontWeight={800} color="#991b1b">
                 SECTION 3.1: OUTWARD TAX LIABILITY
               </Typography>
@@ -227,7 +227,7 @@ export default function BillingGstPage() {
           </Grid>
 
           <Grid item xs={12} md={4}>
-            <Card sx={{ p: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', bgcolor: '#eff6ff', border: '1px solid #bfdbfe' }}>
+            <Card sx={{ p: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', bgcolor: '#eff6ff', border: '1px solid #bfdbfe' }}>
               <Typography variant="caption" fontWeight={800} color="#1e40af">
                 SECTION 4: ELIGIBLE INPUT TAX CREDIT (ITC)
               </Typography>
@@ -241,7 +241,7 @@ export default function BillingGstPage() {
           </Grid>
 
           <Grid item xs={12} md={4}>
-            <Card sx={{ p: 3, borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', bgcolor: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+            <Card sx={{ p: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', bgcolor: '#f0fdf4', border: '1px solid #bbf7d0' }}>
               <Typography variant="caption" fontWeight={800} color="#166534">
                 SECTION 6.1: NET TAX PAYABLE IN CASH
               </Typography>
@@ -258,7 +258,7 @@ export default function BillingGstPage() {
 
       {/* ── TAB 2: HSN / SAC SUMMARY ──────────────────────────────────────── */}
       {tab === 2 && (
-        <Card sx={{ borderRadius: 3, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+        <Card sx={{ borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
           <Box sx={{ p: 2, bgcolor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
             <Typography variant="subtitle1" fontWeight={700}>
               Table 12: HSN-Wise Summary of Outward Supplies

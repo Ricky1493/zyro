@@ -15,6 +15,7 @@ import * as XLSX from 'xlsx';
 import { crmService } from '../../services/crmServices';
 import { fetchEmployees } from '../../redux/slices/employeeSlice';
 import PageHeader from '../../components/common/PageHeader';
+import CrmSubNav, { REPORTS_SUB_NAV_ITEMS } from '../../components/crm/CrmSubNav';
 import {
   Download, Print, FilterList, Refresh, PictureAsPdf, Assessment,
   PieChart as PieChartIcon, BarChart as BarChartIcon, Timeline, Group,
@@ -169,7 +170,7 @@ export default function CRMReports() {
   const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4'];
 
   const renderKpiCard = (title, value, subtitle, color) => (
-    <Card sx={{ p: 2.5, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+    <Card sx={{ p: 2.5, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       <Typography variant="body2" color="text.secondary" fontWeight={600} mb={1}>{title}</Typography>
       <Typography variant="h4" fontWeight="bold" sx={{ color: color || 'primary.main' }}>{value}</Typography>
       {subtitle && <Typography variant="caption" color="text.secondary" mt={1} display="block">{subtitle}</Typography>}
@@ -182,14 +183,14 @@ export default function CRMReports() {
   const contactedLeads = leadData.find(d => d.status === 'Contacted')?.count || 0;
   const interestedLeads = leadData.find(d => d.status === 'Interested')?.count || 0;
   const quotedLeads = leadData.find(d => d.status === 'Quotation Sent')?.count || 0;
-  const convertedLeads = leadData.find(d => d.status === 'Converted')?.count || 0;
+  const convertedLeads = leadData.filter(d => d.status === 'Convert to Deal' || d.status === 'Converted').reduce((s, d) => s + (d.count || 0), 0);
 
   const funnelStages = [
     { stage: '1. New Enquiries', count: totalLeadsVolume, color: '#3b82f6' },
     { stage: '2. Contacted & Vetted', count: (contactedLeads + interestedLeads + quotedLeads + convertedLeads), color: '#06b6d4' },
     { stage: '3. Qualified & Interested', count: (interestedLeads + quotedLeads + convertedLeads), color: '#8b5cf6' },
     { stage: '4. Quotation Sent', count: (quotedLeads + convertedLeads), color: '#f59e0b' },
-    { stage: '5. Won Deals (Converted)', count: convertedLeads, color: '#10b981' },
+    { stage: '5. Won Deals (Convert to Deal)', count: convertedLeads, color: '#10b981' },
   ];
 
   const overallWinRate = totalLeadsVolume > 0 ? ((convertedLeads / totalLeadsVolume) * 100).toFixed(1) : 0;
@@ -223,9 +224,11 @@ export default function CRMReports() {
         }
       />
 
+      <CrmSubNav items={REPORTS_SUB_NAV_ITEMS} />
+
       {/* Top Level Metric Summary Banner */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.04), border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}` }}>
             <Typography variant="caption" color="primary.main" fontWeight={800}>TOTAL PIPELINE LEADS</Typography>
             <Typography variant="h4" fontWeight={900} color="primary.main" sx={{ mt: 0.5 }}>
@@ -235,7 +238,7 @@ export default function CRMReports() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card sx={{ p: 2, bgcolor: alpha('#10b981', 0.05), border: '1px solid', borderColor: alpha('#10b981', 0.2) }}>
             <Typography variant="caption" color="#059669" fontWeight={800}>CONVERTED (WON DEALS)</Typography>
             <Typography variant="h4" fontWeight={900} color="#059669" sx={{ mt: 0.5 }}>
@@ -245,7 +248,7 @@ export default function CRMReports() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card sx={{ p: 2, bgcolor: alpha('#8b5cf6', 0.05), border: '1px solid', borderColor: alpha('#8b5cf6', 0.2) }}>
             <Typography variant="caption" color="#7c3aed" fontWeight={800}>PIPELINE WIN RATE</Typography>
             <Typography variant="h4" fontWeight={900} color="#7c3aed" sx={{ mt: 0.5 }}>
@@ -255,7 +258,7 @@ export default function CRMReports() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Card sx={{ p: 2, bgcolor: alpha('#f59e0b', 0.05), border: '1px solid', borderColor: alpha('#f59e0b', 0.2) }}>
             <Typography variant="caption" color="#d97706" fontWeight={800}>ACTIVE QUOTATIONS</Typography>
             <Typography variant="h4" fontWeight={900} color="#d97706" sx={{ mt: 0.5 }}>
@@ -267,7 +270,7 @@ export default function CRMReports() {
       </Grid>
 
       {/* Main Report Container */}
-      <Box sx={{ bgcolor: '#fff', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.02)' }}>
+      <Box sx={{ bgcolor: '#fff', borderRadius: 1, border: `1px solid ${theme.palette.divider}`, overflow: 'hidden', boxShadow: 'none' }}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', px: 2 }}>
           <Tabs 
             value={tab} 
@@ -275,7 +278,7 @@ export default function CRMReports() {
             variant="scrollable" 
             scrollButtons="auto"
             sx={{
-              '& .MuiTab-root': { minHeight: 60, fontWeight: 700, textTransform: 'none', fontSize: '0.9rem' },
+              '& .MuiTab-root': { minHeight: 48, fontWeight: 700, textTransform: 'none', fontSize: '0.85rem' },
               '& .Mui-selected': { color: 'primary.main' }
             }}
           >
@@ -301,7 +304,7 @@ export default function CRMReports() {
           </Box>
         </Box>
         
-        <Box sx={{ position: 'relative', minHeight: 400 }}>
+        <Box sx={{ position: 'relative' }}>
           {loading && (
             <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: alpha(theme.palette.background.paper, 0.7), zIndex: 10 }}>
               <CircularProgress />
@@ -311,55 +314,72 @@ export default function CRMReports() {
           {/* Tab 0: Lead Status Report */}
           {tab === 0 && (
             <Box>
-              <Box sx={{ p: 3, bgcolor: '#f8fafc', borderBottom: `1px solid ${theme.palette.divider}` }}>
-                <Grid container spacing={3}>
-                  <Grid item xs={12} md={4}>
-                    <Grid container spacing={2}>
-                      <Grid item xs={12}>
-                        {renderKpiCard('Total Leads', totalLeadsVolume, 'Across all pipeline stages', theme.palette.primary.main)}
+              {leadData.length === 0 ? (
+                <Box sx={{ p: 6, textAlign: 'center' }}>
+                  <Assessment sx={{ fontSize: 56, color: 'text.disabled', mb: 1, opacity: 0.6 }} />
+                  <Typography variant="h6" fontWeight={700}>No Pipeline Leads Data</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Leads data will populate here as prospects progress through qualification gates.
+                  </Typography>
+                </Box>
+              ) : (
+                <>
+                  <Box sx={{ p: 3, bgcolor: '#f8fafc', borderBottom: `1px solid ${theme.palette.divider}` }}>
+                    <Grid container spacing={3} alignItems="stretch">
+                      <Grid size={{ xs: 12, md: 4 }}>
+                        <Grid container spacing={2} sx={{ height: '100%' }}>
+                          <Grid size={12}>
+                            {renderKpiCard('Total Leads', totalLeadsVolume, 'Across all pipeline stages', theme.palette.primary.main)}
+                          </Grid>
+                          <Grid size={12}>
+                            {renderKpiCard(
+                              'Highest Volume Stage',
+                              leadData.length > 0 ? leadData.reduce((prev, current) => (prev.count > current.count) ? prev : current).status : 'N/A',
+                              'Most populated stage',
+                              theme.palette.success.main
+                            )}
+                          </Grid>
+                        </Grid>
                       </Grid>
-                      <Grid item xs={12}>
-                        {renderKpiCard('Highest Volume Stage', leadData.length > 0 ? leadData.reduce((prev, current) => (prev.count > current.count) ? prev : current).status : 'N/A', 'Most populated stage', theme.palette.success.main)}
+                      <Grid size={{ xs: 12, md: 8 }}>
+                        <Card sx={{ p: 2, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: 260 }}>
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie data={leadData} dataKey="count" nameKey="status" cx="50%" cy="50%" outerRadius={85} label>
+                                {leadData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
+                              </Pie>
+                              <RechartsTooltip />
+                              <Legend />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </Card>
                       </Grid>
                     </Grid>
-                  </Grid>
-                  <Grid item xs={12} md={8}>
-                    <Card sx={{ p: 2, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: 260 }}>
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie data={leadData} dataKey="count" nameKey="status" cx="50%" cy="50%" outerRadius={95} label>
-                            {leadData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
-                          </Pie>
-                          <RechartsTooltip />
-                          <Legend />
-                        </PieChart>
-                      </ResponsiveContainer>
-                    </Card>
-                  </Grid>
-                </Grid>
-              </Box>
-              {renderTable(
-                ['Stage / Status', 'Lead Count', 'Distribution %'],
-                leadData,
-                (r, i) => {
-                  const pct = totalLeadsVolume > 0 ? ((r.count / totalLeadsVolume) * 100) : 0;
-                  return (
-                    <React.Fragment key={i}>
-                      <TableCell>
-                        <Box sx={{ display: 'inline-block', px: 1.5, py: 0.5, borderRadius: '8px', fontSize: '0.8rem', fontWeight: 700, bgcolor: alpha(COLORS[i % COLORS.length], 0.1), color: COLORS[i % COLORS.length] }}>
-                          {r.status}
-                        </Box>
-                      </TableCell>
-                      <TableCell sx={{ fontWeight: 800 }}>{r.count}</TableCell>
-                      <TableCell sx={{ width: '40%' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                          <Box sx={{ flexGrow: 1 }}><LinearProgress variant="determinate" value={pct} sx={{ height: 8, borderRadius: 4, '& .MuiLinearProgress-bar': { bgcolor: COLORS[i % COLORS.length] }, bgcolor: alpha(COLORS[i % COLORS.length], 0.2) }} /></Box>
-                          <Typography variant="body2" fontWeight={800} sx={{ minWidth: 45 }}>{pct.toFixed(1)}%</Typography>
-                        </Box>
-                      </TableCell>
-                    </React.Fragment>
-                  );
-                }
+                  </Box>
+                  {renderTable(
+                    ['Stage / Status', 'Lead Count', 'Distribution %'],
+                    leadData,
+                    (r, i) => {
+                      const pct = totalLeadsVolume > 0 ? ((r.count / totalLeadsVolume) * 100) : 0;
+                      return (
+                        <React.Fragment key={i}>
+                          <TableCell>
+                            <Box sx={{ display: 'inline-block', px: 1.5, py: 0.5, borderRadius: 1, fontSize: '0.8rem', fontWeight: 700, bgcolor: alpha(COLORS[i % COLORS.length], 0.1), color: COLORS[i % COLORS.length] }}>
+                              {r.status}
+                            </Box>
+                          </TableCell>
+                          <TableCell sx={{ fontWeight: 800 }}>{r.count}</TableCell>
+                          <TableCell sx={{ width: '40%' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                              <Box sx={{ flexGrow: 1 }}><LinearProgress variant="determinate" value={pct} sx={{ height: 8, borderRadius: 1, '& .MuiLinearProgress-bar': { bgcolor: COLORS[i % COLORS.length] }, bgcolor: alpha(COLORS[i % COLORS.length], 0.2) }} /></Box>
+                              <Typography variant="body2" fontWeight={800} sx={{ minWidth: 45 }}>{pct.toFixed(1)}%</Typography>
+                            </Box>
+                          </TableCell>
+                        </React.Fragment>
+                      );
+                    }
+                  )}
+                </>
               )}
             </Box>
           )}
@@ -369,18 +389,18 @@ export default function CRMReports() {
             <Box>
               <Box sx={{ p: 3, bgcolor: '#f8fafc', borderBottom: `1px solid ${theme.palette.divider}` }}>
                 <Grid container spacing={3}>
-                  <Grid item xs={12} md={4}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <Grid container spacing={2}>
-                      <Grid item xs={12}>
+                      <Grid size={12}>
                         {renderKpiCard('Top Closer', employeeData.length > 0 ? employeeData.reduce((prev, current) => (prev.convertedLeads > current.convertedLeads) ? prev : current).employeeName : 'N/A', 'Most converted deals', theme.palette.success.main)}
                       </Grid>
-                      <Grid item xs={12}>
+                      <Grid size={12}>
                         {renderKpiCard('Total Won Deals', employeeData.reduce((acc, curr) => acc + curr.convertedLeads, 0), 'By active sales reps', theme.palette.primary.main)}
                       </Grid>
                     </Grid>
                   </Grid>
-                  <Grid item xs={12} md={8}>
-                    <Card sx={{ p: 2, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: 260 }}>
+                  <Grid size={{ xs: 12, md: 8 }}>
+                    <Card sx={{ p: 2, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: 260 }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={employeeData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -431,18 +451,18 @@ export default function CRMReports() {
             <Box>
               <Box sx={{ p: 3, bgcolor: '#f8fafc', borderBottom: `1px solid ${theme.palette.divider}` }}>
                 <Grid container spacing={3}>
-                  <Grid item xs={12} md={4}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <Grid container spacing={2}>
-                      <Grid item xs={12}>
+                      <Grid size={12}>
                         {renderKpiCard('Leading Inbound Channel', sourceData.length > 0 ? sourceData.reduce((prev, current) => (prev.count > current.count) ? prev : current).source : 'N/A', 'Highest volume origin', theme.palette.secondary.main)}
                       </Grid>
-                      <Grid item xs={12}>
+                      <Grid size={12}>
                         {renderKpiCard('Total Inbound', sourceData.reduce((acc, curr) => acc + curr.count, 0), 'Attributed enquiries', theme.palette.primary.main)}
                       </Grid>
                     </Grid>
                   </Grid>
-                  <Grid item xs={12} md={8}>
-                    <Card sx={{ p: 2, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: 260 }}>
+                  <Grid size={{ xs: 12, md: 8 }}>
+                    <Card sx={{ p: 2, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: 260 }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={sourceData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }} layout="vertical">
                           <CartesianGrid strokeDasharray="3 3" horizontal={false} />
@@ -489,18 +509,18 @@ export default function CRMReports() {
             <Box>
               <Box sx={{ p: 3, bgcolor: '#f8fafc', borderBottom: `1px solid ${theme.palette.divider}` }}>
                 <Grid container spacing={3}>
-                  <Grid item xs={12} md={4}>
+                  <Grid size={{ xs: 12, md: 4 }}>
                     <Grid container spacing={2}>
-                      <Grid item xs={12}>
+                      <Grid size={12}>
                         {renderKpiCard('Peak Conversion Month', conversionData.length > 0 ? conversionData.reduce((prev, current) => (Number(prev.conversionRate) > Number(current.conversionRate)) ? prev : current).month : 'N/A', 'Month with top conversion yield', theme.palette.success.main)}
                       </Grid>
-                      <Grid item xs={12}>
+                      <Grid size={12}>
                         {renderKpiCard('Cumulative Won', conversionData.reduce((acc, curr) => acc + curr.convertedLeads, 0), 'Deals closed in period', theme.palette.primary.main)}
                       </Grid>
                     </Grid>
                   </Grid>
-                  <Grid item xs={12} md={8}>
-                    <Card sx={{ p: 2, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: 260 }}>
+                  <Grid size={{ xs: 12, md: 8 }}>
+                    <Card sx={{ p: 2, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', bgcolor: '#fff', height: 260 }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={conversionData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -552,8 +572,8 @@ export default function CRMReports() {
               </Typography>
 
               <Grid container spacing={3}>
-                <Grid item xs={12} md={7}>
-                  <Card sx={{ p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}` }}>
+                <Grid size={{ xs: 12, md: 7 }}>
+                  <Card sx={{ p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}` }}>
                     {funnelStages.map((stg, idx) => {
                       const pctOfTop = totalLeadsVolume > 0 ? ((stg.count / totalLeadsVolume) * 100) : 0;
                       return (
@@ -571,9 +591,9 @@ export default function CRMReports() {
                             value={Math.max(5, pctOfTop)}
                             sx={{
                               height: 18,
-                              borderRadius: 2,
+                              borderRadius: 1,
                               bgcolor: alpha(stg.color, 0.15),
-                              '& .MuiLinearProgress-bar': { bgcolor: stg.color, borderRadius: 2 }
+                              '& .MuiLinearProgress-bar': { bgcolor: stg.color, borderRadius: 1 }
                             }}
                           />
                         </Box>
@@ -582,19 +602,19 @@ export default function CRMReports() {
                   </Card>
                 </Grid>
 
-                <Grid item xs={12} md={5}>
-                  <Card sx={{ p: 3, borderRadius: 3, border: `1px solid ${theme.palette.divider}`, height: '100%' }}>
+                <Grid size={{ xs: 12, md: 5 }}>
+                  <Card sx={{ p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, height: '100%' }}>
                     <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 2 }}>
                       Funnel Velocity Insights
                     </Typography>
 
-                    <Box sx={{ mb: 2, p: 2, bgcolor: alpha('#10b981', 0.08), borderRadius: 2, border: '1px solid #10b981' }}>
+                    <Box sx={{ mb: 2, p: 2, bgcolor: alpha('#10b981', 0.08), borderRadius: 1, border: '1px solid #10b981' }}>
                       <Typography variant="caption" color="#059669" fontWeight={800} display="block">OVERALL CONVERSION YIELD</Typography>
                       <Typography variant="h4" fontWeight={900} color="#059669">{overallWinRate}%</Typography>
                       <Typography variant="caption" color="text.secondary">Total deals closed from created enquiries</Typography>
                     </Box>
 
-                    <Box sx={{ mb: 2, p: 2, bgcolor: alpha('#3b82f6', 0.08), borderRadius: 2, border: '1px solid #3b82f6' }}>
+                    <Box sx={{ mb: 2, p: 2, bgcolor: alpha('#3b82f6', 0.08), borderRadius: 1, border: '1px solid #3b82f6' }}>
                       <Typography variant="caption" color="primary.main" fontWeight={800} display="block">QUOTE-TO-CLOSE RATIO</Typography>
                       <Typography variant="h4" fontWeight={900} color="primary.main">
                         {quotedLeads > 0 ? ((convertedLeads / quotedLeads) * 100).toFixed(1) : 100}%
@@ -603,7 +623,7 @@ export default function CRMReports() {
                     </Box>
 
                     {agingData && (
-                      <Box sx={{ p: 2, bgcolor: alpha('#f59e0b', 0.08), borderRadius: 2, border: '1px solid #f59e0b' }}>
+                      <Box sx={{ p: 2, bgcolor: alpha('#f59e0b', 0.08), borderRadius: 1, border: '1px solid #f59e0b' }}>
                         <Typography variant="caption" color="#d97706" fontWeight={800} display="block">AGING HEALTH</Typography>
                         <Typography variant="body2" fontWeight={700} sx={{ mt: 0.5 }}>
                           🟢 {agingData.freshCount} Fresh • 🟡 {agingData.activeCount} Active • 🔴 {agingData.rottenCount} Rotten

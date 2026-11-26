@@ -219,7 +219,7 @@ export default function ShippingGatewaysTab() {
   return (
     <Box>
       {/* ── PRIORITY & AUTO-FAILOVER ENGINE CARD ──────────────────────────── */}
-      <Card sx={{ mb: 4, borderRadius: 3, border: '1px solid #c7d2fe', bgcolor: '#f5f3ff', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.08)' }}>
+      <Card sx={{ mb: 4, borderRadius: 1, border: '1px solid #c7d2fe', bgcolor: '#f5f3ff', boxShadow: '0 4px 14px rgba(124, 58, 237, 0.08)' }}>
         <CardContent sx={{ p: 3 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -358,7 +358,7 @@ export default function ShippingGatewaysTab() {
 
           <Grid container spacing={3}>
             <Grid item xs={12} md={8}>
-              <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2 }}>
+              <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1 }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
                   Environment & Credentials
                 </Typography>
@@ -523,7 +523,7 @@ export default function ShippingGatewaysTab() {
 
             {/* Sidebar Guide */}
             <Grid item xs={12} md={4}>
-              <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2, bgcolor: '#f8fafc' }}>
+              <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1, bgcolor: '#f8fafc' }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Info fontSize="small" color="primary" /> Vamaship Workflow Guide
                 </Typography>
@@ -586,7 +586,7 @@ export default function ShippingGatewaysTab() {
 
           <Grid container spacing={3}>
             <Grid item xs={12} md={8}>
-              <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2 }}>
+              <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1 }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
                   Shiprocket Credentials
                 </Typography>
@@ -721,7 +721,7 @@ export default function ShippingGatewaysTab() {
 
             {/* Sidebar Guide */}
             <Grid item xs={12} md={4}>
-              <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2, bgcolor: '#f8fafc' }}>
+              <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1, bgcolor: '#f8fafc' }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Info fontSize="small" color="primary" /> Shiprocket Integration Guide
                 </Typography>

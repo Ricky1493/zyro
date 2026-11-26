@@ -37,13 +37,13 @@ const OrderingModeCard = ({ value, selected, onChange, icon, title, description,
             {icon}
           </Box>
           <Box sx={{
-            width: 18, height: 18, borderRadius: '50%',
+            width: 18, height: 18, borderRadius: '4px',
             border: `2px solid ${isSelected ? theme.palette.primary.main : theme.palette.divider}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             flexShrink: 0,
           }}>
             {isSelected && (
-              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'primary.main' }} />
+              <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: 'primary.main' }} />
             )}
           </Box>
         </Box>
