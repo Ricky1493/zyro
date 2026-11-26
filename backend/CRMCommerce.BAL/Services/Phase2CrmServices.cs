@@ -373,5 +373,31 @@ namespace CRMCommerce.BAL.Services
         {
             return await _crmRepositories.ConvertProformaToTaxInvoiceAsync(companyId, proformaId, userId);
         }
+
+        public async Task<CustomerCrmHistoryDto> GetCustomerCrmHistoryAsync(int companyId, int customerId)
+        {
+            return await _crmRepositories.GetCustomerCrmHistoryAsync(companyId, customerId);
+        }
+
+        public Task<IEnumerable<CrmLeadFollowUpDto>> GetEntityFollowUpsAsync(int companyId, string entityType, int entityId) =>
+            _crmRepositories.GetEntityFollowUpsAsync(companyId, entityType, entityId);
+
+        public Task<string> SaveEntityFollowUpAsync(CrmLeadFollowUpDto dto, int userId) =>
+            _crmRepositories.SaveEntityFollowUpAsync(dto, userId);
+
+        public Task<IEnumerable<CrmCentralDocumentDto>> GetCentralDocumentsAsync(int companyId, string entityType, int entityId) =>
+            _crmRepositories.GetCentralDocumentsAsync(companyId, entityType, entityId);
+
+        public Task<(int Id, string Error)> SaveCentralDocumentAsync(int companyId, SaveCrmCentralDocumentRequest req, int userId, int? parentDocumentId = null) =>
+            _crmRepositories.SaveCentralDocumentAsync(companyId, req, userId, parentDocumentId);
+
+        public Task<string> ReviewCentralDocumentAsync(int companyId, int docId, ReviewCrmDocumentRequest req, int userId) =>
+            _crmRepositories.ReviewCentralDocumentAsync(companyId, docId, req, userId);
+
+        public Task<IEnumerable<CrmDocumentReviewDto>> GetDocumentReviewsAsync(int companyId, int docId) =>
+            _crmRepositories.GetDocumentReviewsAsync(companyId, docId);
+
+        public Task<string> DeleteCentralDocumentAsync(int companyId, int docId, int userId) =>
+            _crmRepositories.DeleteCentralDocumentAsync(companyId, docId, userId);
     }
 }

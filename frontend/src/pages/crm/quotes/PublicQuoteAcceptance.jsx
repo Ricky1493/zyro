@@ -3,11 +3,12 @@ import { useParams } from 'react-router-dom';
 import {
   Box, Card, CardContent, Typography, Button, TextField, Table,
   TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
-  Grid, Divider, CircularProgress, Alert, Paper, Container
+  Grid, Divider, CircularProgress, Alert, Paper, Container,
+  Dialog, DialogTitle, DialogContent, DialogActions
 } from '@mui/material';
 import {
   CheckCircle, Verified, Security, AssignmentTurnedIn, Print,
-  Storefront, MonetizationOn
+  Storefront, MonetizationOn, Cancel
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
 import { crmService } from '../../../services/crmServices';
@@ -20,11 +21,15 @@ export default function PublicQuoteAcceptance() {
   const [quote, setQuote] = useState(null);
   const [error, setError] = useState(null);
 
-  // Digital Acceptance Form
+  // Digital Acceptance / Rejection Form
   const [signerName, setSignerName] = useState('');
   const [signerTitle, setSignerTitle] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [orderResult, setOrderResult] = useState(null);
+  const [rejectedResult, setRejectedResult] = useState(null);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [rejecting, setRejecting] = useState(false);
 
   useEffect(() => {
     loadPublicQuote();
@@ -42,6 +47,12 @@ export default function PublicQuoteAcceptance() {
         setOrderResult({
           message: 'This proposal was digitally accepted and confirmed.',
           orderNumber: 'CONFIRMED'
+        });
+      } else if (data.status === 'Rejected') {
+        setRejectedResult({
+          message: 'This proposal was rejected.',
+          rejectionReason: data.rejectionReason,
+          rejectedByName: data.rejectedByName
         });
       }
     } catch (err) {
@@ -76,6 +87,32 @@ export default function PublicQuoteAcceptance() {
       toast.error(err.response?.data?.message || 'Failed to accept proposal');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleRejectProposal = async () => {
+    if (!rejectionReason.trim()) {
+      toast.error('Please enter a reason for rejecting this proposal');
+      return;
+    }
+    setRejecting(true);
+    try {
+      const res = await crmService.rejectPublicQuotation(publicToken, {
+        signerName: signerName.trim() || undefined,
+        rejectionReason: rejectionReason.trim()
+      });
+      const data = res.data?.data || res.data || {};
+      setRejectedResult({
+        message: data.message || 'Proposal rejected.',
+        rejectionReason: data.rejectionReason || rejectionReason.trim(),
+        rejectedByName: signerName.trim() || 'Client'
+      });
+      setRejectOpen(false);
+      toast.success('Rejection recorded');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to reject proposal');
+    } finally {
+      setRejecting(false);
     }
   };
 
@@ -230,7 +267,7 @@ export default function PublicQuoteAcceptance() {
           </Box>
         </Paper>
 
-        {/* Digital Signature & Acceptance Portal Card */}
+        {/* Digital Signature & Acceptance / Rejection Portal Card */}
         {orderResult ? (
           <Paper elevation={0} sx={{ p: 4, borderRadius: 1, bgcolor: '#ecfdf5', border: '1px solid #10b981', textAlign: 'center' }}>
             <CheckCircle sx={{ fontSize: 60, color: '#059669', mb: 1 }} />
@@ -251,6 +288,26 @@ export default function PublicQuoteAcceptance() {
               A copy of the confirmed sales order and quotation agreement has been registered in the system.
             </Typography>
           </Paper>
+        ) : rejectedResult ? (
+          <Paper elevation={0} sx={{ p: 4, borderRadius: 1, bgcolor: '#fef2f2', border: '1px solid #ef4444', textAlign: 'center' }}>
+            <Cancel sx={{ fontSize: 60, color: '#dc2626', mb: 1 }} />
+            <Typography variant="h4" fontWeight={900} color="#991b1b">
+              Quotation Rejected
+            </Typography>
+            <Typography variant="body1" sx={{ mt: 1, color: '#b91c1c' }}>
+              {rejectedResult.message || 'This proposal was rejected by the client.'}
+            </Typography>
+            {rejectedResult.rejectionReason && (
+              <Box sx={{ mt: 2, p: 2, mx: 'auto', maxWidth: 540, bgcolor: '#fff', borderRadius: 1, border: '1px solid #fecaca', textAlign: 'left' }}>
+                <Typography variant="caption" fontWeight={800} color="error.main">
+                  REJECTION REASON {rejectedResult.rejectedByName ? `(${rejectedResult.rejectedByName})` : ''}
+                </Typography>
+                <Typography variant="body2" sx={{ mt: 0.5, color: 'text.primary' }}>
+                  {rejectedResult.rejectionReason}
+                </Typography>
+              </Box>
+            )}
+          </Paper>
         ) : (
           <Paper elevation={0} sx={{ p: 4, borderRadius: 1, border: '1px solid #e5e7eb' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
@@ -260,7 +317,7 @@ export default function PublicQuoteAcceptance() {
               </Typography>
             </Box>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              By signing below and clicking Accept, you confirm authorization to approve this quotation and initiate the sales order.
+              By signing below and clicking Accept, you confirm authorization to approve this quotation and initiate the sales order. Or you may reject the proposal with a reason.
             </Typography>
 
             <Grid container spacing={2}>
@@ -284,7 +341,7 @@ export default function PublicQuoteAcceptance() {
                   onChange={(e) => setSignerTitle(e.target.value)}
                 />
               </Grid>
-              <Grid xs={12}>
+              <Grid xs={12} sm={8}>
                 <Button
                   fullWidth
                   variant="contained"
@@ -297,9 +354,56 @@ export default function PublicQuoteAcceptance() {
                   {submitting ? 'Confirming Acceptance...' : `Accept Proposal & Confirm Order (₹${Number(quote.grandTotal).toLocaleString('en-IN')})`}
                 </Button>
               </Grid>
+              <Grid xs={12} sm={4}>
+                <Button
+                  fullWidth
+                  variant="outlined"
+                  color="error"
+                  size="large"
+                  startIcon={<Cancel />}
+                  onClick={() => setRejectOpen(true)}
+                  disabled={submitting}
+                  sx={{ py: 1.5, fontWeight: 800, fontSize: '1rem' }}
+                >
+                  Reject Proposal
+                </Button>
+              </Grid>
             </Grid>
           </Paper>
         )}
+
+        {/* Rejection Reason Dialog */}
+        <Dialog open={rejectOpen} onClose={() => !rejecting && setRejectOpen(false)} maxWidth="sm" fullWidth>
+          <DialogTitle sx={{ fontWeight: 800 }}>Reject Commercial Proposal</DialogTitle>
+          <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+            <Typography variant="body2" color="text.secondary">
+              Please share your reason for rejecting Quotation #{quote.quoteNumber} so our sales team can revise or assist you.
+            </Typography>
+            <TextField
+              label="Your Name (Optional)"
+              size="small"
+              fullWidth
+              value={signerName}
+              onChange={(e) => setSignerName(e.target.value)}
+            />
+            <TextField
+              label="Rejection Reason *"
+              multiline
+              rows={3}
+              fullWidth
+              size="small"
+              placeholder="e.g. Pricing exceeds budget / Delivery timeline too long / Specification mismatch"
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+            />
+          </DialogContent>
+          <DialogActions sx={{ p: 2 }}>
+            <Button onClick={() => setRejectOpen(false)} disabled={rejecting}>Cancel</Button>
+            <Button variant="contained" color="error" onClick={handleRejectProposal} disabled={rejecting}>
+              {rejecting ? 'Submitting...' : 'Confirm Rejection'}
+            </Button>
+          </DialogActions>
+        </Dialog>
       </Container>
     </Box>
   );

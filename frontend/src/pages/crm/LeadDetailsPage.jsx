@@ -29,6 +29,8 @@ import toast from 'react-hot-toast';
 import { getFullAssetUrl } from '../../services/api';
 
 // ─── Config ─────────────────────────────────────────────────────────────────
+import DocumentChecklistPanel from '../../components/crm/DocumentChecklistPanel';
+
 const STATUS_CONFIG = {
   'New':            { color: '#2563eb', bg: '#eff6ff' },
   'Contacted':      { color: '#0891b2', bg: '#ecfeff' },
@@ -1041,159 +1043,12 @@ export default function LeadDetailsPage() {
 {/* ── Tab 4: Documents (Dynamic) ── */}
       <TabPanel value={tabValue} index={4}>
         <Card sx={{ p: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Description sx={{ color: 'primary.main' }} /> Documents & Attachments
-            </Typography>
-            <Button
-              variant="outlined"
-              size="small"
-              startIcon={docLoading ? <CircularProgress size={14} /> : <FileUpload />}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={docLoading}
-              sx={{ borderRadius: 999 }}
-            >
-              {docLoading ? 'Uploading…' : 'Upload File'}
-            </Button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              hidden
-              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.txt"
-              onChange={handleFileSelect}
-            />
-          </Box>
-
-          {docLoading && <LinearProgress sx={{ mb: 2, borderRadius: 999 }} />}
-
-          {/* Drop Zone */}
-          <Box
-            onClick={() => fileInputRef.current?.click()}
-            sx={{
-              mb: 3, py: 4, px: 3,
-              border: `2px dashed ${alpha(theme.palette.primary.main, 0.3)}`,
-              borderRadius: 1,
-              bgcolor: alpha(theme.palette.primary.main, 0.02),
-              textAlign: 'center',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                bgcolor: alpha(theme.palette.primary.main, 0.05),
-                borderColor: theme.palette.primary.main,
-              }
-            }}
-          >
-            <FileUpload sx={{ fontSize: 36, color: 'primary.main', opacity: 0.6, mb: 1 }} />
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-              Click to select files
-            </Typography>
-            <Typography variant="caption" color="text.disabled">
-              PDF, Word, Excel, Images — Max 10 MB
-            </Typography>
-          </Box>
-
-          {/* Documents List */}
-          {documents.length === 0 ? (
-            <Box sx={{ textAlign: 'center', py: 4 }}>
-              <InsertDriveFile sx={{ fontSize: 48, color: 'text.disabled', mb: 1.5 }} />
-              <Typography variant="body2" color="text.secondary">No documents uploaded yet.</Typography>
-            </Box>
-          ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              {documents.map((doc) => {
-                const FileIconComp = getFileIcon(doc.fileType);
-                const fileColor = getFileColor(doc.fileType);
-                return (
-                  <Card
-                    key={doc.id}
-                    variant="outlined"
-                    sx={{
-                      p: 2, borderRadius: 1.5,
-                      border: `1px solid ${theme.palette.divider}`,
-                      transition: 'box-shadow 0.2s ease',
-                      '&:hover': { boxShadow: '0 4px 16px rgba(0,0,0,0.07)' }
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      {/* File Icon */}
-                      <Box sx={{
-                        width: 44, height: 44, borderRadius: 1, flexShrink: 0,
-                        bgcolor: alpha(fileColor, 0.1),
-                        display: 'flex', alignItems: 'center', justifyContent: 'center'
-                      }}>
-                        <FileIconComp sx={{ color: fileColor, fontSize: 22 }} />
-                      </Box>
-
-                      {/* Info */}
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {doc.fileName}
-                        </Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.25 }}>
-                          <Chip
-                            label={(doc.fileType || 'file').toUpperCase()}
-                            size="small"
-                            sx={{ height: 18, fontSize: '0.6rem', fontWeight: 700, bgcolor: alpha(fileColor, 0.12), color: fileColor }}
-                          />
-                          <Typography variant="caption" color="text.disabled">{formatFileSize(doc.fileSize)}</Typography>
-                          {doc.uploadedByName && (
-                            <>
-                              <Typography variant="caption" color="text.disabled">•</Typography>
-                              <Typography variant="caption" color="text.secondary">{doc.uploadedByName}</Typography>
-                            </>
-                          )}
-                          <Typography variant="caption" color="text.disabled">•</Typography>
-                          <Typography variant="caption" color="text.secondary">{dayjs(doc.createdAt).format('MMM D, YYYY')}</Typography>
-                        </Box>
-                      </Box>
-
-                      {/* Actions */}
-                      <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
-                        {isPreviewable(doc.fileType) && (
-                          <Tooltip title="Preview">
-                            <IconButton
-                              size="small"
-                              onClick={() => setPreviewDoc(doc)}
-                              sx={{
-                                color: 'primary.main',
-                                '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.1) }
-                              }}
-                            >
-                              <Visibility fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                        <Tooltip title="Download">
-                          <IconButton
-                            size="small"
-                            component="a"
-                            href={getFullAssetUrl(doc.fileUrl)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}
-                          >
-                            <Download fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton
-                            size="small"
-                            onClick={() => confirmDelete('doc', doc.id, doc.fileName)}
-                            sx={{
-                              color: 'text.disabled',
-                              '&:hover': { color: 'error.main', bgcolor: alpha(theme.palette.error.main, 0.08) }
-                            }}
-                          >
-                            <DeleteOutlined fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </Box>
-                    </Box>
-                  </Card>
-                );
-              })}
-            </Box>
-          )}
+          <DocumentChecklistPanel
+            companyId={user?.companyId || 1}
+            entityType="Lead"
+            entityId={id}
+            customerId={lead?.convertedAccountId}
+          />
         </Card>
       </TabPanel>
 

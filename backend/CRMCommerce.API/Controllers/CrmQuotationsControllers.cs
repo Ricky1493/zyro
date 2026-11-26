@@ -90,6 +90,46 @@ namespace CRMCommerce.API.Controllers
             if (!ok) return NotFound(ApiResponse<string>.Fail("Quotation not found"));
             return Ok(ApiResponse<string>.Ok("Quotation status updated"));
         }
+
+        [HttpPost("{id:int}/submit-review")]
+        public async Task<IActionResult> SubmitForReview(int companyId, int id)
+        {
+            var (ok, err) = await _cpqSvc.SubmitForReviewAsync(companyId, id, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Quotation submitted for internal review."));
+        }
+
+        [HttpPost("{id:int}/review")]
+        public async Task<IActionResult> ReviewQuotation(int companyId, int id, [FromBody] ReviewQuotationRequest req)
+        {
+            string userName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? "Manager";
+            var (ok, err) = await _cpqSvc.ReviewQuotationAsync(companyId, id, req, GetUserId(), userName);
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok($"Quotation marked as {req.ReviewStatus}."));
+        }
+
+        [HttpPost("{id:int}/send")]
+        public async Task<IActionResult> SendQuotation(int companyId, int id, [FromBody] RecordQuotationCommunicationRequest req)
+        {
+            var (ok, err) = await _cpqSvc.SendQuotationAsync(companyId, id, req, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Quotation sent and communication logged."));
+        }
+
+        [HttpPost("{id:int}/communications")]
+        public async Task<IActionResult> RecordCommunication(int companyId, int id, [FromBody] RecordQuotationCommunicationRequest req)
+        {
+            var (ok, err) = await _cpqSvc.RecordCommunicationAsync(companyId, id, req, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Customer communication logged."));
+        }
+
+        [HttpGet("{id:int}/workflow")]
+        public async Task<IActionResult> GetWorkflowDetails(int companyId, int id)
+        {
+            var data = await _cpqSvc.GetQuotationWorkflowDetailsAsync(companyId, id);
+            return Ok(ApiResponse<QuotationWorkflowDetailsDto>.Ok(data));
+        }
     }
 
     [ApiController]
@@ -120,6 +160,21 @@ namespace CRMCommerce.API.Controllers
             {
                 var res = await _cpqSvc.AcceptQuotationPublicAsync(publicToken, req);
                 return Ok(ApiResponse<AcceptQuotationResponse>.Ok(res));
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ApiResponse<string>.Fail(ex.Message));
+            }
+        }
+
+        [HttpPost("{publicToken}/reject")]
+        public async Task<IActionResult> RejectProposal(string publicToken, [FromBody] RejectQuotationRequest req)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            try
+            {
+                var res = await _cpqSvc.RejectQuotationPublicAsync(publicToken, req);
+                return Ok(ApiResponse<RejectQuotationResponse>.Ok(res));
             }
             catch (Exception ex)
             {

@@ -49,6 +49,18 @@ namespace CRMCommerce.MODEL.DTOs
         public string? LatestQuoteStatus { get; set; }
         public DateTime? LatestQuoteDate { get; set; }
         public decimal? LatestQuoteGrandTotal { get; set; }
+
+        // Lead Qualification & Conversion Tracking
+        public decimal? BudgetAmount { get; set; }
+        public string? PurchaseTimeline { get; set; }
+        public string? DecisionMakerName { get; set; }
+        public string? DecisionMakerRole { get; set; }
+        public string? ProductInterests { get; set; }
+        public int? ConvertedAccountId { get; set; }
+        public int? ConvertedContactId { get; set; }
+        public int? ConvertedDealId { get; set; }
+        public DateTime? ConvertedAt { get; set; }
+        public int? ConvertedBy { get; set; }
     }
 
     public class CrmBulkAssignDto
@@ -83,6 +95,20 @@ namespace CRMCommerce.MODEL.DTOs
         public string? LeadStatus { get; set; }
         public int? AssignedEmployeeId { get; set; }
         public string? AssignedEmployeeName { get; set; }
+
+        // Multi-Entity & Execution Tracking
+        public string? FollowUpNumber { get; set; }
+        public string EntityType { get; set; } = "Lead";
+        public int? EntityId { get; set; }
+        public int? CustomerId { get; set; }
+        public string? Purpose { get; set; }
+        public string? ExpectedOutcome { get; set; }
+        public string? CustomerResponse { get; set; }
+        public string? DiscussionSummary { get; set; }
+        public string? InterestLevel { get; set; }
+        public string? AgreedNextAction { get; set; }
+        public string? Status { get; set; } = "Scheduled";
+        public string? EntityTitle { get; set; }
     }
 
     public class FollowUpSummaryDto
@@ -104,12 +130,71 @@ namespace CRMCommerce.MODEL.DTOs
     public class UpdateFollowUpOutcomeDto
     {
         public string OutcomeStatus { get; set; } = "Completed";
-        public string OutcomeRemarks { get; set; }
-        public string LeadStatus { get; set; }
+        public string? OutcomeRemarks { get; set; }
+        public string? LeadStatus { get; set; }
+        public string? CustomerResponse { get; set; }
+        public string? DiscussionSummary { get; set; }
+        public string? InterestLevel { get; set; }
+        public string? AgreedNextAction { get; set; }
         public bool ScheduleNext { get; set; }
         public string NextFollowUpType { get; set; } = "Call";
         public DateTime? NextFollowUpDate { get; set; }
-        public string NextRemarks { get; set; }
+        public string? NextRemarks { get; set; }
+    }
+
+    public class CrmCentralDocumentDto
+    {
+        public int Id { get; set; }
+        public int CompanyId { get; set; }
+        public string DocumentNumber { get; set; } = string.Empty;
+        public string EntityType { get; set; } = "Lead";
+        public int EntityId { get; set; }
+        public int? CustomerId { get; set; }
+        public string DocumentName { get; set; } = string.Empty;
+        public string Category { get; set; } = "Other Supporting Documents";
+        public string? FileUrl { get; set; }
+        public string? FileType { get; set; }
+        public int FileSize { get; set; }
+        public string DocumentStatus { get; set; } = "Received";
+        public DateTime? ExpiryDate { get; set; }
+        public int Version { get; set; } = 1;
+        public int? ParentDocumentId { get; set; }
+        public string? Remarks { get; set; }
+        public int? UploadedBy { get; set; }
+        public string? UploadedByName { get; set; }
+        public DateTime UploadedAt { get; set; }
+    }
+
+    public class SaveCrmCentralDocumentRequest
+    {
+        public string EntityType { get; set; } = "Lead";
+        public int EntityId { get; set; }
+        public int? CustomerId { get; set; }
+        public string DocumentName { get; set; } = string.Empty;
+        public string Category { get; set; } = "Other Supporting Documents";
+        public string? FileUrl { get; set; }
+        public string? FileType { get; set; }
+        public int FileSize { get; set; }
+        public string DocumentStatus { get; set; } = "Received";
+        public DateTime? ExpiryDate { get; set; }
+        public string? Remarks { get; set; }
+    }
+
+    public class ReviewCrmDocumentRequest
+    {
+        public string ReviewStatus { get; set; } = "Approved";
+        public string? ReviewRemarks { get; set; }
+    }
+
+    public class CrmDocumentReviewDto
+    {
+        public int Id { get; set; }
+        public int DocumentId { get; set; }
+        public string ReviewStatus { get; set; } = string.Empty;
+        public string? ReviewRemarks { get; set; }
+        public int? ReviewedBy { get; set; }
+        public string? ReviewedByName { get; set; }
+        public DateTime ReviewedAt { get; set; }
     }
 
     public class LeadAgingSummaryDto
@@ -303,5 +388,130 @@ namespace CRMCommerce.MODEL.DTOs
         public int TotalNewLeads { get; set; }
         public List<CrmSalesTargetDto> RepAchievements { get; set; } = new List<CrmSalesTargetDto>();
         public List<ChartDataDto> TrendChart { get; set; } = new List<ChartDataDto>();
+    }
+
+    public class CustomerCrmHistoryDto
+    {
+        public int CustomerId { get; set; }
+        public decimal TotalWonDealValue { get; set; }
+        public decimal TotalInvoicedAmount { get; set; }
+        public decimal TotalPaidAmount { get; set; }
+        public decimal OutstandingReceivables { get; set; }
+        public List<CustomerContactHistoryDto> Contacts { get; set; } = new();
+        public List<CustomerLeadHistoryDto> Leads { get; set; } = new();
+        public List<CustomerDealHistoryDto> Deals { get; set; } = new();
+        public List<CustomerFollowUpHistoryDto> FollowUps { get; set; } = new();
+        public List<CustomerQuotationHistoryDto> Quotations { get; set; } = new();
+        public List<CustomerDocumentHistoryDto> Documents { get; set; } = new();
+        public List<CustomerInvoiceHistoryDto> Invoices { get; set; } = new();
+        public List<CustomerPaymentHistoryDto> Payments { get; set; } = new();
+    }
+
+    public class CustomerContactHistoryDto
+    {
+        public int Id { get; set; }
+        public string? FullName { get; set; }
+        public string? Email { get; set; }
+        public string? Mobile { get; set; }
+        public string? Designation { get; set; }
+        public string? Department { get; set; }
+        public bool IsPrimary { get; set; }
+    }
+
+    public class CustomerLeadHistoryDto
+    {
+        public int Id { get; set; }
+        public string? LeadCode { get; set; }
+        public string? LeadName { get; set; }
+        public string? Status { get; set; }
+        public string? Source { get; set; }
+        public decimal? BudgetAmount { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? ConvertedAt { get; set; }
+        public int? ConvertedDealId { get; set; }
+        public string? AssignedToName { get; set; }
+    }
+
+    public class CustomerDealHistoryDto
+    {
+        public int Id { get; set; }
+        public string? DealCode { get; set; }
+        public string? DealName { get; set; }
+        public decimal DealValue { get; set; }
+        public string? Status { get; set; }
+        public int WinProbability { get; set; }
+        public DateTime? ExpectedCloseDate { get; set; }
+        public string? StageName { get; set; }
+        public string? PipelineName { get; set; }
+        public string? OwnerName { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class CustomerFollowUpHistoryDto
+    {
+        public int Id { get; set; }
+        public int? LeadId { get; set; }
+        public string? FollowUpType { get; set; }
+        public DateTime? FollowUpDate { get; set; }
+        public DateTime? NextFollowUpDate { get; set; }
+        public string? OutcomeStatus { get; set; }
+        public string? Remarks { get; set; }
+        public string? LeadName { get; set; }
+        public string? LeadCode { get; set; }
+    }
+
+    public class CustomerQuotationHistoryDto
+    {
+        public int Id { get; set; }
+        public string? QuoteNumber { get; set; }
+        public int RevisionNumber { get; set; }
+        public int DealId { get; set; }
+        public string? DealName { get; set; }
+        public string? DealCode { get; set; }
+        public decimal GrandTotal { get; set; }
+        public string? Status { get; set; }
+        public DateTime? ValidUntil { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class CustomerDocumentHistoryDto
+    {
+        public int Id { get; set; }
+        public int? LeadId { get; set; }
+        public string? FileName { get; set; }
+        public string? FileUrl { get; set; }
+        public string? FileType { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class CustomerInvoiceHistoryDto
+    {
+        public int Id { get; set; }
+        public string? InvoiceNo { get; set; }
+        public string? InvoiceType { get; set; }
+        public DateTime InvoiceDate { get; set; }
+        public DateTime? DueDate { get; set; }
+        public decimal GrandTotal { get; set; }
+        public decimal PaidAmount { get; set; }
+        public decimal BalanceAmount { get; set; }
+        public string? Status { get; set; }
+        public string? PaymentStatus { get; set; }
+        public string? ValidationStatus { get; set; }
+        public int? DealId { get; set; }
+        public int? QuoteId { get; set; }
+        public string? PublicToken { get; set; }
+    }
+
+    public class CustomerPaymentHistoryDto
+    {
+        public int Id { get; set; }
+        public int InvoiceId { get; set; }
+        public string? InvoiceNo { get; set; }
+        public decimal Amount { get; set; }
+        public string? PaymentMode { get; set; }
+        public string? TransactionNumber { get; set; }
+        public string? ValidationStatus { get; set; }
+        public string? Remarks { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

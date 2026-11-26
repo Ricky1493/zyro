@@ -360,7 +360,7 @@ namespace CRMCommerce.DAL.Repositories
                        d.deal_value AS DealValue, d.win_probability AS WinProbability, d.weighted_value AS WeightedValue,
                        d.expected_close_date AS ExpectedCloseDate, d.deal_owner_id AS DealOwnerId,
                        TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS DealOwnerName,
-                       d.lead_source_id AS LeadSourceId, d.status AS Status, d.loss_reason AS LossReason,
+                       d.lead_source_id AS LeadSourceId, l.id AS LeadId, d.status AS Status, d.loss_reason AS LossReason,
                        d.won_order_id AS WonOrderId, d.custom_fields AS CustomFields, d.remarks AS Remarks,
                        d.created_at AS CreatedAt, d.updated_at AS UpdatedAt
                 FROM crm_deals d
@@ -369,6 +369,7 @@ namespace CRMCommerce.DAL.Repositories
                 JOIN customers c ON d.customer_id = c.id
                 LEFT JOIN crm_account_contacts ac ON d.contact_id = ac.id
                 LEFT JOIN company_users u ON d.deal_owner_id = u.id
+                LEFT JOIN crm_leads l ON l.converted_deal_id = d.id AND l.company_id = d.company_id
                 WHERE d.company_id = @companyId AND d.id = @dealId LIMIT 1;
 
                 SELECT id AS Id, deal_id AS DealId, product_id AS ProductId, item_name AS ItemName,
@@ -678,6 +679,8 @@ namespace CRMCommerce.DAL.Repositories
             p.Add("p_deal_owner_id", req.DealOwnerId > 0 ? req.DealOwnerId : userId, DbType.Int32);
             p.Add("p_pipeline_id", req.PipelineId > 0 ? req.PipelineId : 1, DbType.Int32);
             p.Add("p_user_id", userId, DbType.Int32);
+            p.Add("p_existing_customer_id", req.ExistingCustomerId ?? 0, DbType.Int32);
+            p.Add("p_existing_contact_id", req.ExistingContactId ?? 0, DbType.Int32);
             p.Add("p_customer_id", dbType: DbType.Int32, direction: ParameterDirection.Output);
             p.Add("p_deal_id", dbType: DbType.Int32, direction: ParameterDirection.Output);
             p.Add("p_error", dbType: DbType.String, direction: ParameterDirection.Output, size: 255);
@@ -813,6 +816,427 @@ namespace CRMCommerce.DAL.Repositories
             using var conn = CreateConnection();
             var rows = await conn.ExecuteAsync("DELETE FROM crm_account_contacts WHERE id = @contactId AND company_id = @companyId", new { contactId, companyId });
             return rows > 0;
+        }
+
+        #endregion
+
+        #region Deal Products
+
+        public async Task<List<DealProductDto>> GetDealProductsAsync(int companyId, int dealId)
+        {
+            using var conn = CreateConnection();
+            const string sql = @"
+                SELECT id AS Id, deal_id AS DealId, product_id AS ProductId, item_name AS ItemName,
+                       sku AS Sku, expected_quantity AS ExpectedQuantity, unit AS Unit,
+                       target_price AS TargetPrice, notes AS Notes
+                FROM crm_deal_products
+                WHERE company_id = @companyId AND deal_id = @dealId
+                ORDER BY id DESC";
+            var list = (await conn.QueryAsync<DealProductDto>(sql, new { companyId, dealId })).ToList();
+
+            var seenKeys = new HashSet<string>(
+                list.Select(x => x.ProductId.HasValue ? $"P:{x.ProductId}" : $"N:{x.ItemName?.Trim().ToLowerInvariant()}")
+            );
+
+            // Auto-link products from this deal's quotations
+            var quoteItems = await conn.QueryAsync<DealProductDto>(@"
+                SELECT 0 AS Id, @dealId AS DealId, qi.product_id AS ProductId,
+                       COALESCE(NULLIF(qi.item_name, ''), p.product_name, qi.sku, 'Product Item') AS ItemName,
+                       COALESCE(qi.sku, p.sku) AS Sku,
+                       qi.quantity AS ExpectedQuantity,
+                       COALESCE(NULLIF(qi.unit, ''), 'Nos') AS Unit,
+                       qi.unit_price AS TargetPrice,
+                       CONCAT('From Quotation ', q.quote_number) AS Notes
+                FROM crm_quotation_items qi
+                JOIN crm_quotations q ON qi.quotation_id = q.id
+                LEFT JOIN products p ON qi.product_id = p.id
+                WHERE q.company_id = @companyId AND q.deal_id = @dealId
+                ORDER BY q.id DESC, qi.id ASC", new { companyId, dealId });
+
+            foreach (var qi in quoteItems)
+            {
+                var key = qi.ProductId.HasValue ? $"P:{qi.ProductId}" : $"N:{qi.ItemName?.Trim().ToLowerInvariant()}";
+                if (seenKeys.Add(key))
+                    list.Add(qi);
+            }
+
+            // Auto-link interested product(s) from the originating Lead (by product_id, requirement, or product_interests)
+            var leadProducts = (await conn.QueryAsync<DealProductDto>(@"
+                SELECT 0 AS Id, @dealId AS DealId, p.id AS ProductId,
+                       p.product_name AS ItemName,
+                       p.sku AS Sku,
+                       1 AS ExpectedQuantity,
+                       'Nos' AS Unit,
+                       COALESCE(p.selling_price, 0) AS TargetPrice,
+                       'From originating Lead' AS Notes
+                FROM crm_leads l
+                JOIN products p ON (p.company_id = @companyId OR p.company_id = 0 OR p.company_id IS NULL) AND p.is_deleted = 0
+                  AND (
+                    (l.product_id IS NOT NULL AND l.product_id = p.id)
+                    OR (NULLIF(TRIM(l.requirement), '') IS NOT NULL AND (
+                        LOWER(TRIM(l.requirement)) = LOWER(TRIM(p.product_name))
+                        OR LOWER(TRIM(l.requirement)) LIKE CONCAT('%', LOWER(TRIM(p.product_name)), '%')
+                        OR (NULLIF(TRIM(p.sku), '') IS NOT NULL AND LOWER(TRIM(l.requirement)) LIKE CONCAT('%', LOWER(TRIM(p.sku)), '%'))
+                    ))
+                    OR (NULLIF(TRIM(l.product_interests), '') IS NOT NULL AND (
+                        LOWER(TRIM(l.product_interests)) LIKE CONCAT('%', LOWER(TRIM(p.product_name)), '%')
+                    ))
+                  )
+                WHERE l.company_id = @companyId AND l.converted_deal_id = @dealId",
+                new { companyId, dealId })).ToList();
+
+            foreach (var lp in leadProducts)
+            {
+                var key = lp.ProductId.HasValue ? $"P:{lp.ProductId}" : $"N:{lp.ItemName?.Trim().ToLowerInvariant()}";
+                if (seenKeys.Add(key))
+                    list.Add(lp);
+            }
+
+            // Fallback: if Lead has a requirement text that didn't match a catalog product row, still show it
+            if (list.Count == 0)
+            {
+                var fallbackReqs = await conn.QueryAsync<DealProductDto>(@"
+                    SELECT 0 AS Id, @dealId AS DealId, NULL AS ProductId,
+                           TRIM(l.requirement) AS ItemName,
+                           '' AS Sku,
+                           1 AS ExpectedQuantity,
+                           'Nos' AS Unit,
+                           COALESCE(d.deal_value, 0) AS TargetPrice,
+                           'From originating Lead requirement' AS Notes
+                    FROM crm_leads l
+                    JOIN crm_deals d ON d.id = @dealId
+                    WHERE l.company_id = @companyId AND l.converted_deal_id = @dealId
+                      AND NULLIF(TRIM(l.requirement), '') IS NOT NULL",
+                    new { companyId, dealId });
+                foreach (var fr in fallbackReqs)
+                {
+                    var key = $"N:{fr.ItemName?.Trim().ToLowerInvariant()}";
+                    if (seenKeys.Add(key))
+                        list.Add(fr);
+                }
+            }
+
+            return list;
+        }
+
+        public async Task<int> SaveDealProductAsync(int companyId, int dealId, DealProductDto req)
+        {
+            using var conn = CreateConnection();
+            const string sql = @"
+                INSERT INTO crm_deal_products (company_id, deal_id, product_id, item_name, sku, expected_quantity, unit, target_price, notes)
+                VALUES (@companyId, @dealId, @ProductId, @ItemName, @Sku, @ExpectedQuantity, @Unit, @TargetPrice, @Notes);
+                SELECT LAST_INSERT_ID();";
+            return await conn.ExecuteScalarAsync<int>(sql, new
+            {
+                companyId,
+                dealId,
+                req.ProductId,
+                req.ItemName,
+                req.Sku,
+                req.ExpectedQuantity,
+                Unit = string.IsNullOrWhiteSpace(req.Unit) ? "Nos" : req.Unit,
+                req.TargetPrice,
+                req.Notes
+            });
+        }
+
+        public async Task<bool> DeleteDealProductAsync(int companyId, int rowId)
+        {
+            using var conn = CreateConnection();
+            var rows = await conn.ExecuteAsync("DELETE FROM crm_deal_products WHERE id = @rowId AND company_id = @companyId", new { rowId, companyId });
+            return rows > 0;
+        }
+
+        #endregion
+
+        #region Advance Payments, Adjustments & Financial Summary
+
+        public async Task<DealFinancialSummaryDto> GetDealFinancialSummaryAsync(int companyId, int dealId)
+        {
+            using var conn = CreateConnection();
+            var deal = await conn.QueryFirstOrDefaultAsync<dynamic>(
+                "SELECT id, deal_value, status FROM crm_deals WHERE id = @dealId AND company_id = @companyId",
+                new { dealId, companyId });
+
+            var summary = new DealFinancialSummaryDto
+            {
+                DealId = dealId,
+                DealStatus = deal != null ? (string)(deal.status ?? "Open") : "Open",
+                ExpectedDealValue = deal != null ? Convert.ToDecimal(deal.deal_value ?? 0m) : 0m
+            };
+
+            summary.AcceptedQuotationValue = await conn.ExecuteScalarAsync<decimal>(@"
+                SELECT COALESCE(MAX(grand_total), 0)
+                FROM crm_quotations
+                WHERE company_id = @companyId AND deal_id = @dealId AND status = 'Accepted'",
+                new { companyId, dealId });
+
+            var invTotals = await conn.QueryFirstOrDefaultAsync<dynamic>(@"
+                SELECT COALESCE(SUM(grand_total), 0) AS TotalInvoiced,
+                       COALESCE(SUM(paid_amount), 0) AS TotalPaid,
+                       COALESCE(SUM(balance_amount), 0) AS TotalBalance,
+                       COALESCE(SUM(advance_adjusted_amount), 0) AS TotalAdvAdjusted
+                FROM bill_sales_invoices
+                WHERE company_id = @companyId AND deal_id = @dealId
+                  AND status != 'Cancelled' AND invoice_type != 'Proforma Invoice'",
+                new { companyId, dealId });
+
+            if (invTotals != null)
+            {
+                summary.TotalInvoicedAmount = Convert.ToDecimal(invTotals.TotalInvoiced ?? 0m);
+                summary.TotalOutstanding = Convert.ToDecimal(invTotals.TotalBalance ?? 0m);
+                summary.TotalPaymentsReceived = Convert.ToDecimal(invTotals.TotalPaid ?? 0m);
+            }
+
+            summary.AdvancePayments = (await conn.QueryAsync<CrmAdvancePaymentDto>(@"
+                SELECT a.id AS Id, a.company_id AS CompanyId, a.receipt_number AS ReceiptNumber,
+                       a.customer_id AS CustomerId, a.deal_id AS DealId, a.quotation_id AS QuotationId,
+                       a.invoice_id AS InvoiceId, a.payment_date AS PaymentDate,
+                       a.expected_amount AS ExpectedAmount, a.advance_amount AS AdvanceAmount,
+                       a.adjusted_amount AS AdjustedAmount, a.payment_mode AS PaymentMode,
+                       a.transaction_reference AS TransactionReference, a.bank_details AS BankDetails,
+                       a.payment_proof_url AS PaymentProofUrl, a.status AS Status,
+                       a.verified_at AS VerifiedAt, a.remarks AS Remarks, a.created_at AS CreatedAt,
+                       TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS VerifiedByName
+                FROM crm_advance_payments a
+                LEFT JOIN company_users u ON a.verified_by = u.id
+                WHERE a.company_id = @companyId AND a.deal_id = @dealId
+                ORDER BY a.id DESC", new { companyId, dealId })).ToList();
+
+            summary.AdvanceExpected = summary.AdvancePayments.Sum(a => a.ExpectedAmount);
+            summary.AdvanceReceived = summary.AdvancePayments.Where(a => a.Status == "Received" || a.Status == "Verified" || a.Status == "Adjusted").Sum(a => a.AdvanceAmount);
+            summary.AdvanceAdjusted = summary.AdvancePayments.Sum(a => a.AdjustedAmount);
+
+            summary.Adjustments = (await conn.QueryAsync<dynamic>(@"
+                SELECT adj.id AS Id, adj.advance_payment_id AS AdvancePaymentId, adj.invoice_id AS InvoiceId,
+                       i.invoice_no AS InvoiceNo, a.receipt_number AS ReceiptNumber,
+                       adj.adjusted_amount AS AdjustedAmount, adj.adjusted_at AS AdjustedAt, adj.remarks AS Remarks
+                FROM crm_advance_adjustments adj
+                JOIN crm_advance_payments a ON adj.advance_payment_id = a.id
+                JOIN bill_sales_invoices i ON adj.invoice_id = i.id
+                WHERE adj.company_id = @companyId AND adj.deal_id = @dealId
+                ORDER BY adj.id DESC", new { companyId, dealId })).ToList();
+
+            summary.InvoicePayments = (await conn.QueryAsync<dynamic>(@"
+                SELECT p.id AS Id, p.invoice_id AS InvoiceId, i.invoice_no AS InvoiceNo,
+                       p.receipt_number AS ReceiptNumber, p.amount AS Amount, p.payment_mode AS PaymentMode,
+                       p.transaction_number AS TransactionNumber, p.payment_type AS PaymentType,
+                       p.validation_status AS ValidationStatus, p.remarks AS Remarks, p.created_at AS CreatedAt
+                FROM bill_invoice_payments p
+                JOIN bill_sales_invoices i ON p.invoice_id = i.id
+                WHERE p.company_id = @companyId AND i.deal_id = @dealId
+                ORDER BY p.id DESC", new { companyId, dealId })).ToList();
+
+            if (summary.TotalInvoicedAmount > 0)
+            {
+                summary.PaymentSettlementStatus = summary.TotalOutstanding <= 0
+                    ? "Fully Settled"
+                    : (summary.TotalPaymentsReceived > 0 ? "Partially Settled" : "Pending");
+            }
+            else if (summary.AdvanceReceived > 0)
+            {
+                summary.PaymentSettlementStatus = "Advance Collected";
+            }
+
+            return summary;
+        }
+
+        public async Task<(int Id, string Error)> RecordAdvancePaymentAsync(int companyId, int dealId, RecordAdvancePaymentRequest req, int userId)
+        {
+            if (req.AdvanceAmount <= 0) return (0, "Advance amount must be greater than zero.");
+            using var conn = CreateConnection();
+
+            if (!string.IsNullOrWhiteSpace(req.TransactionReference))
+            {
+                var dup = await conn.ExecuteScalarAsync<int>(
+                    "SELECT COUNT(1) FROM crm_advance_payments WHERE company_id = @companyId AND transaction_reference = @TransactionReference AND status != 'Rejected'",
+                    new { companyId, req.TransactionReference });
+                if (dup > 0) return (0, $"Duplicate transaction reference '{req.TransactionReference}' already exists.");
+            }
+
+            string receiptNo = $"ADV-{DateTime.UtcNow:yyMM}-{Random.Shared.Next(1000, 9999)}";
+            const string sql = @"
+                INSERT INTO crm_advance_payments (
+                    company_id, receipt_number, customer_id, deal_id, quotation_id, invoice_id,
+                    payment_date, expected_amount, advance_amount, adjusted_amount, payment_mode,
+                    transaction_reference, bank_details, payment_proof_url, received_by, status, remarks
+                ) VALUES (
+                    @companyId, @receiptNo, @CustomerId, @dealId, @QuotationId, @InvoiceId,
+                    @PaymentDate, @ExpectedAmount, @AdvanceAmount, 0.00, @PaymentMode,
+                    @TransactionReference, @BankDetails, @PaymentProofUrl, @userId, 'Pending', @Remarks
+                );
+                SELECT LAST_INSERT_ID();";
+
+            int id = await conn.ExecuteScalarAsync<int>(sql, new
+            {
+                companyId,
+                receiptNo,
+                req.CustomerId,
+                dealId,
+                req.QuotationId,
+                req.InvoiceId,
+                req.PaymentDate,
+                req.ExpectedAmount,
+                req.AdvanceAmount,
+                req.PaymentMode,
+                req.TransactionReference,
+                req.BankDetails,
+                req.PaymentProofUrl,
+                userId,
+                req.Remarks
+            });
+            return (id, string.Empty);
+        }
+
+        public async Task<(bool Ok, string Error)> VerifyAdvancePaymentAsync(int companyId, int advanceId, VerifyAdvancePaymentRequest req, int userId)
+        {
+            using var conn = CreateConnection();
+            var rows = await conn.ExecuteAsync(@"
+                UPDATE crm_advance_payments
+                SET status = @Status,
+                    verified_by = @userId,
+                    verified_at = NOW(),
+                    remarks = COALESCE(NULLIF(@Remarks, ''), remarks)
+                WHERE id = @advanceId AND company_id = @companyId",
+                new { req.Status, userId, req.Remarks, advanceId, companyId });
+            if (rows == 0) return (false, "Advance payment record not found.");
+            return (true, string.Empty);
+        }
+
+        public async Task<(bool Ok, string Error)> AdjustAdvanceAgainstInvoiceAsync(int companyId, int advanceId, AdjustAdvanceRequest req, int userId)
+        {
+            if (req.AdjustedAmount <= 0) return (false, "Adjustment amount must be greater than zero.");
+            using var conn = CreateConnection();
+            conn.Open();
+            using var tran = conn.BeginTransaction();
+            try
+            {
+                var adv = await conn.QueryFirstOrDefaultAsync<CrmAdvancePaymentDto>(
+                    "SELECT id AS Id, deal_id AS DealId, advance_amount AS AdvanceAmount, adjusted_amount AS AdjustedAmount, status AS Status FROM crm_advance_payments WHERE id = @advanceId AND company_id = @companyId FOR UPDATE",
+                    new { advanceId, companyId }, tran);
+                if (adv == null) return (false, "Advance payment not found.");
+                if (adv.Status != "Verified" && adv.Status != "Adjusted")
+                    return (false, $"Advance payment must be Verified before adjustment (current status: {adv.Status}).");
+
+                decimal avail = adv.AdvanceAmount - adv.AdjustedAmount;
+                if (req.AdjustedAmount > avail)
+                    return (false, $"Adjustment ₹{req.AdjustedAmount} exceeds available unadjusted advance balance ₹{avail}.");
+
+                var inv = await conn.QueryFirstOrDefaultAsync<dynamic>(
+                    "SELECT id, grand_total, paid_amount, balance_amount, invoice_type, status FROM bill_sales_invoices WHERE id = @InvoiceId AND company_id = @companyId FOR UPDATE",
+                    new { req.InvoiceId, companyId }, tran);
+                if (inv == null) return (false, "Target invoice not found.");
+                if ((string)inv.status == "Cancelled" || (string)inv.invoice_type == "Proforma Invoice")
+                    return (false, "Cannot adjust advance against Cancelled or Proforma invoices.");
+
+                decimal invBalance = Convert.ToDecimal(inv.balance_amount ?? 0m);
+                if (req.AdjustedAmount > invBalance)
+                    return (false, $"Adjustment ₹{req.AdjustedAmount} exceeds invoice remaining balance ₹{invBalance}.");
+
+                await conn.ExecuteAsync(@"
+                    INSERT INTO crm_advance_adjustments (company_id, advance_payment_id, invoice_id, deal_id, adjusted_amount, adjusted_by, remarks)
+                    VALUES (@companyId, @advanceId, @InvoiceId, @DealId, @AdjustedAmount, @userId, @Remarks)",
+                    new { companyId, advanceId, req.InvoiceId, adv.DealId, req.AdjustedAmount, userId, req.Remarks }, tran);
+
+                decimal newAdjTotal = adv.AdjustedAmount + req.AdjustedAmount;
+                string newAdvStatus = newAdjTotal >= adv.AdvanceAmount ? "Adjusted" : "Verified";
+                await conn.ExecuteAsync(
+                    "UPDATE crm_advance_payments SET adjusted_amount = @newAdjTotal, status = @newAdvStatus WHERE id = @advanceId",
+                    new { newAdjTotal, newAdvStatus, advanceId }, tran);
+
+                decimal newInvPaid = Convert.ToDecimal(inv.paid_amount ?? 0m) + req.AdjustedAmount;
+                decimal newInvBalance = Math.Max(0m, invBalance - req.AdjustedAmount);
+                string newPayStatus = newInvBalance <= 0 ? "Paid" : "Partial";
+                string newSettleStatus = newInvBalance <= 0 ? "Fully Settled" : "Partially Settled";
+
+                await conn.ExecuteAsync(@"
+                    UPDATE bill_sales_invoices
+                    SET paid_amount = @newInvPaid,
+                        balance_amount = @newInvBalance,
+                        advance_adjusted_amount = advance_adjusted_amount + @AdjustedAmount,
+                        payment_status = @newPayStatus,
+                        settlement_status = @newSettleStatus,
+                        settled_at = CASE WHEN @newInvBalance <= 0 THEN NOW() ELSE settled_at END
+                    WHERE id = @InvoiceId",
+                    new { newInvPaid, newInvBalance, req.AdjustedAmount, newPayStatus, newSettleStatus, req.InvoiceId }, tran);
+
+                tran.Commit();
+                return (true, string.Empty);
+            }
+            catch
+            {
+                tran.Rollback();
+                throw;
+            }
+        }
+
+        public async Task<(bool Ok, string Error)> ReverseOrRefundPaymentAsync(int companyId, int dealId, int paymentId, ReversePaymentRequest req, int userId)
+        {
+            using var conn = CreateConnection();
+            conn.Open();
+            using var tran = conn.BeginTransaction();
+            try
+            {
+                var pay = await conn.QueryFirstOrDefaultAsync<dynamic>(
+                    "SELECT id, invoice_id, amount, payment_mode, transaction_number FROM bill_invoice_payments WHERE id = @paymentId AND company_id = @companyId FOR UPDATE",
+                    new { paymentId, companyId }, tran);
+                if (pay == null) return (false, "Payment record not found.");
+
+                decimal amt = Convert.ToDecimal(pay.amount);
+                if (amt <= 0) return (false, "Cannot reverse a non-positive payment entry.");
+
+                int invoiceId = Convert.ToInt32(pay.invoice_id);
+                string receiptNo = $"REV-{DateTime.UtcNow:yyMM}-{Random.Shared.Next(1000, 9999)}";
+                await conn.ExecuteAsync(@"
+                    INSERT INTO bill_invoice_payments (
+                        company_id, invoice_id, deal_id, receipt_number, amount, payment_mode,
+                        transaction_number, payment_type, parent_payment_id, authorized_by,
+                        validation_status, validated_by, validated_at, remarks
+                    ) VALUES (
+                        @companyId, @invoiceId, @dealId, @receiptNo, @NegAmt, @Mode,
+                        @TxNo, @ActionType, @paymentId, @userId,
+                        'Verified', @userId, NOW(), @Reason
+                    )",
+                    new
+                    {
+                        companyId,
+                        invoiceId,
+                        dealId,
+                        receiptNo,
+                        NegAmt = -amt,
+                        Mode = (string)pay.payment_mode,
+                        TxNo = $"REV-{(string?)pay.transaction_number ?? paymentId.ToString()}",
+                        req.ActionType,
+                        paymentId,
+                        userId,
+                        req.Reason
+                    }, tran);
+
+                var inv = await conn.QueryFirstOrDefaultAsync<dynamic>(
+                    "SELECT grand_total, paid_amount FROM bill_sales_invoices WHERE id = @invoiceId FOR UPDATE",
+                    new { invoiceId }, tran);
+                if (inv != null)
+                {
+                    decimal grand = Convert.ToDecimal(inv.grand_total);
+                    decimal newPaid = Math.Max(0m, Convert.ToDecimal(inv.paid_amount) - amt);
+                    decimal newBal = Math.Max(0m, grand - newPaid);
+                    string pStat = newPaid <= 0 ? "Unpaid" : (newBal <= 0 ? "Paid" : "Partial");
+                    string sStat = req.ActionType == "Refund" ? "Refunded" : "Reversed";
+                    await conn.ExecuteAsync(@"
+                        UPDATE bill_sales_invoices
+                        SET paid_amount = @newPaid, balance_amount = @newBal, payment_status = @pStat, settlement_status = @sStat
+                        WHERE id = @invoiceId",
+                        new { newPaid, newBal, pStat, sStat, invoiceId }, tran);
+                }
+
+                tran.Commit();
+                return (true, string.Empty);
+            }
+            catch
+            {
+                tran.Rollback();
+                throw;
+            }
         }
 
         #endregion

@@ -13,6 +13,7 @@ export const billingService = {
   updateSalesInvoice: (companyId, id, data) => api.put(`${basePath(companyId)}/sales/${id}`, data),
   sendInvoice: (companyId, id, data) => api.post(`${basePath(companyId)}/sales/${id}/send`, data),
   cancelInvoice: (companyId, id, data) => api.post(`${basePath(companyId)}/sales/${id}/cancel`, data),
+  deleteSalesInvoice: (companyId, id) => api.delete(`${basePath(companyId)}/sales/${id}`),
   getInvoiceLogs: (companyId, id) => api.get(`${basePath(companyId)}/sales/${id}/logs`),
   createPosSale: (companyId, data) => api.post(`${basePath(companyId)}/pos/sale`, data),
   getCrmDealInvoices: (companyId, params) => api.get(`${basePath(companyId)}/crm-invoices`, { params }),

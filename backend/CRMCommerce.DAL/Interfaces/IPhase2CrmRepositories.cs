@@ -42,5 +42,15 @@ namespace CRMCommerce.DAL.Interfaces
         Task<(int Id, string Error)> SaveSalesTargetAsync(int companyId, SaveSalesTargetDto dto, int userId);
         Task<PerformanceTrackingSummaryDto> GetPerformanceTrackingSummaryAsync(int companyId, string periodKey);
         Task<(int Id, string InvoiceNo, string Error)> ConvertProformaToTaxInvoiceAsync(int companyId, int proformaId, int userId);
+        Task<CustomerCrmHistoryDto> GetCustomerCrmHistoryAsync(int companyId, int customerId);
+
+        // Centralized Multi-Entity Follow-ups & Documents
+        Task<IEnumerable<CrmLeadFollowUpDto>> GetEntityFollowUpsAsync(int companyId, string entityType, int entityId);
+        Task<string> SaveEntityFollowUpAsync(CrmLeadFollowUpDto dto, int userId);
+        Task<IEnumerable<CrmCentralDocumentDto>> GetCentralDocumentsAsync(int companyId, string entityType, int entityId);
+        Task<(int Id, string Error)> SaveCentralDocumentAsync(int companyId, SaveCrmCentralDocumentRequest req, int userId, int? parentDocumentId = null);
+        Task<string> ReviewCentralDocumentAsync(int companyId, int docId, ReviewCrmDocumentRequest req, int userId);
+        Task<IEnumerable<CrmDocumentReviewDto>> GetDocumentReviewsAsync(int companyId, int docId);
+        Task<string> DeleteCentralDocumentAsync(int companyId, int docId, int userId);
     }
 }

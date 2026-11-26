@@ -20,6 +20,7 @@ namespace CRMCommerce.BAL.Interfaces
         Task<(bool Success, string Error)> SubmitPublicInvoicePaymentAsync(string publicToken, SettleInvoicePaymentDto dto);
         Task<(bool Success, string Error)> SendInvoiceAsync(int companyId, int invoiceId, SendInvoiceDto dto, int userId);
         Task<(bool Success, string Error)> CancelInvoiceAsync(int companyId, int invoiceId, string reason, int userId);
+        Task<(bool Success, string Error)> DeleteSalesInvoiceAsync(int companyId, int invoiceId, int userId);
         Task<IEnumerable<InvoiceLogDto>> GetInvoiceLogsAsync(int companyId, int invoiceId);
 
         // Purchase Bills

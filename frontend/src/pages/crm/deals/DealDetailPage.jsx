@@ -6,7 +6,7 @@ import {
   Chip, Divider, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, CircularProgress, Dialog, DialogTitle,
   DialogContent, DialogActions, TextField, MenuItem, Select, FormControl,
-  InputLabel, alpha, useTheme
+  InputLabel, Tabs, Tab, alpha, useTheme
 } from '@mui/material';
 import {
   ArrowBack, Edit, Delete, MonetizationOn, TrendingUp, Speed,
@@ -19,6 +19,9 @@ import PageHeader from '../../../components/common/PageHeader';
 import { crmService } from '../../../services/crmServices';
 import { billingService } from '../../../services/billingServices';
 import DealModal from './DealModal';
+import CentralFollowUpPanel from '../../../components/crm/CentralFollowUpPanel';
+import DocumentChecklistPanel from '../../../components/crm/DocumentChecklistPanel';
+import DealFinancialSummaryPanel from '../../../components/crm/DealFinancialSummaryPanel';
 
 export default function DealDetailPage() {
   const theme = useTheme();
@@ -34,6 +37,12 @@ export default function DealDetailPage() {
   const [linkedQuotes, setLinkedQuotes] = useState([]);
   const [linkedInvoices, setLinkedInvoices] = useState([]);
   const [advancePayments, setAdvancePayments] = useState([]);
+  const [dealTab, setDealTab] = useState(0);
+  const [financialSummary, setFinancialSummary] = useState(null);
+  const [dealProducts, setDealProducts] = useState([]);
+  const [accountContacts, setAccountContacts] = useState([]);
+  const [prodOpen, setProdOpen] = useState(false);
+  const [prodForm, setProdForm] = useState({ itemName: '', sku: '', expectedQuantity: 1, unit: 'Nos', targetPrice: 0, notes: '' });
 
   // Advance Payment Modal
   const [advanceModalOpen, setAdvanceModalOpen] = useState(false);
@@ -54,17 +63,24 @@ export default function DealDetailPage() {
   const [lossModalOpen, setLossModalOpen] = useState(false);
   const [lossReason, setLossReason] = useState('Competitor Price Lower');
 
+  // Synced Notes & Timeline from linked Lead
+  const [leadNotes, setLeadNotes] = useState([]);
+  const [leadTimeline, setLeadTimeline] = useState([]);
+  const [newNoteText, setNewNoteText] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
+
   const loadDeal = async () => {
     setLoading(true);
     try {
       const [dealRes, pipeRes] = await Promise.all([
         crmService.getDealById(companyId, id),
-        crmService.getPipelines(companyId)
+        crmService.getPipelines(companyId).catch(() => ({ data: { data: [] } }))
       ]);
-      setDeal(dealRes.data?.data || null);
+      const dealObj = dealRes.data?.data || null;
+      setDeal(dealObj);
       setPipelines(pipeRes.data?.data || []);
-      if (dealRes.data?.data) {
-        setSelectedStageId(dealRes.data.data.stageId);
+      if (dealObj) {
+        setSelectedStageId(dealObj.stageId);
       }
 
       // Load linked quotations
@@ -76,7 +92,6 @@ export default function DealDetailPage() {
         .catch(() => setLinkedQuotes([]));
 
       // Load linked deal invoices (with fallback by customer name if invoice was created directly)
-      const dealObj = dealRes.data?.data || null;
       billingService.getCrmDealInvoices(companyId, { dealId: id })
         .then(async (res) => {
           const d = res.data?.data || {};
@@ -103,45 +118,78 @@ export default function DealDetailPage() {
         })
         .catch(() => setLinkedInvoices([]));
 
-      // Load advance payments from localStorage
-      const savedAdv = localStorage.getItem(`deal_advances_${id}`);
-      if (savedAdv) {
-        try { setAdvancePayments(JSON.parse(savedAdv)); } catch {}
+      // Load Deal Financial Summary, Products, and Account Contacts
+      crmService.getDealFinancialSummary(companyId, id)
+        .then(res => {
+          const fs = res.data?.data || res.data || null;
+          setFinancialSummary(fs);
+          const list = fs?.advancePayments || fs?.advances || [];
+          setAdvancePayments(list.filter(a => a.status !== 'Rejected'));
+        })
+        .catch(() => {});
+      crmService.getDealProducts(companyId, id)
+        .then(res => setDealProducts(res.data?.data || res.data || []))
+        .catch(() => setDealProducts([]));
+      if (dealObj?.customerId) {
+        crmService.getAccountContacts(companyId, dealObj.customerId)
+          .then(res => setAccountContacts(res.data?.data || res.data || []))
+          .catch(() => setAccountContacts([]));
       }
+      if (dealObj?.leadId) {
+        crmService.getLeadById(companyId, dealObj.leadId)
+          .then(res => {
+            setLeadNotes(res.data?.data?.notes || []);
+            setLeadTimeline(res.data?.data?.timeline || []);
+          })
+          .catch(() => {
+            setLeadNotes([]);
+            setLeadTimeline([]);
+          });
+      } else {
+        setLeadNotes([]);
+        setLeadTimeline([]);
+      }
+
+      // Clear stale localStorage advance cache; real advances come from financialSummary.advances
+      localStorage.removeItem(`deal_advances_${id}`);
     } catch (err) {
-      console.error(err);
-      toast.error('Failed to load deal details');
+      console.error('loadDeal error:', err);
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to load deal details');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSaveAdvancePayment = () => {
+  const handleSaveAdvancePayment = async () => {
     if (!advanceForm.amount || Number(advanceForm.amount) <= 0) {
       toast.error('Please enter a valid advance payment amount');
       return;
     }
-    const newRecord = {
-      id: Date.now(),
-      amount: Number(advanceForm.amount),
-      paymentDate: advanceForm.paymentDate,
-      paymentMode: advanceForm.paymentMode,
-      referenceNumber: advanceForm.referenceNumber || `TXN-${Math.floor(100000 + Math.random() * 900000)}`,
-      notes: advanceForm.notes,
-      recordedAt: new Date().toISOString()
-    };
-    const updated = [newRecord, ...advancePayments];
-    setAdvancePayments(updated);
-    localStorage.setItem(`deal_advances_${id}`, JSON.stringify(updated));
-    toast.success(`Advance payment of ₹${Number(advanceForm.amount).toLocaleString('en-IN')} recorded! 💵`);
-    setAdvanceModalOpen(false);
-    setAdvanceForm({
-      amount: '',
-      paymentDate: new Date().toISOString().split('T')[0],
-      paymentMode: 'Bank Transfer (NEFT/RTGS)',
-      referenceNumber: '',
-      notes: 'Advance booking deposit'
-    });
+    try {
+      const acceptedQ = linkedQuotes.find(q => q.status === 'Accepted');
+      await crmService.recordAdvancePayment(companyId, id, {
+        customerId: deal.customerId,
+        quotationId: acceptedQ?.id || null,
+        paymentDate: advanceForm.paymentDate,
+        expectedAmount: Number(advanceForm.amount),
+        advanceAmount: Number(advanceForm.amount),
+        paymentMode: advanceForm.paymentMode,
+        transactionReference: advanceForm.referenceNumber || null,
+        remarks: advanceForm.notes || null
+      });
+      toast.success(`Advance payment of ₹${Number(advanceForm.amount).toLocaleString('en-IN')} recorded!`);
+      setAdvanceModalOpen(false);
+      setAdvanceForm({
+        amount: '',
+        paymentDate: new Date().toISOString().split('T')[0],
+        paymentMode: 'Bank Transfer (NEFT/RTGS)',
+        referenceNumber: '',
+        notes: 'Advance booking deposit'
+      });
+      loadDeal();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to record advance payment');
+    }
   };
 
   useEffect(() => {
@@ -270,7 +318,7 @@ export default function DealDetailPage() {
   }
 
   const currentPipe = pipelines.find(p => p.id === deal.pipelineId);
-  const totalAdvancePaid = advancePayments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const totalAdvancePaid = advancePayments.reduce((sum, p) => sum + Number(p.advanceAmount ?? p.amount ?? 0), 0);
   const outstandingBalance = Math.max(0, Number(deal.dealValue || 0) - totalAdvancePaid);
 
   return (
@@ -506,7 +554,312 @@ export default function DealDetailPage() {
         </Grid>
       </Grid>
 
-      {/* Main Grid: Details, Line Items, and Audit History */}
+      {/* 11-Tab Lead-to-Cash Navigation */}
+      <Paper sx={{ mb: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+        <Tabs value={dealTab} onChange={(_, v) => setDealTab(v)} variant="scrollable" scrollButtons="auto" sx={{ px: 1 }}>
+          <Tab label="Overview" />
+          <Tab label="Activities" />
+          <Tab label="Follow-ups" />
+          <Tab label={`Products (${dealProducts.length})`} />
+          <Tab label={`Quotations (${linkedQuotes.length})`} />
+          <Tab label="Documents" />
+          <Tab label={`Invoices (${linkedInvoices.length})`} />
+          <Tab label="Payments" />
+          <Tab label="Financial Summary" />
+          <Tab label={`Contacts (${accountContacts.length})`} />
+          <Tab label="History" />
+          <Tab label={`Notes (${leadNotes.length})`} />
+        </Tabs>
+      </Paper>
+
+      {dealTab === 2 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <CentralFollowUpPanel companyId={companyId} entityType="Deal" entityId={id} customerId={deal.customerId} />
+        </Paper>
+      )}
+
+      {dealTab === 3 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Typography variant="subtitle1" fontWeight={800}>Expected Deal Products & Quantities ({dealProducts.length})</Typography>
+            <Button size="small" variant="contained" startIcon={<Add />} onClick={() => setProdOpen(true)} sx={{ borderRadius: 999 }}>Add Product</Button>
+          </Box>
+          <TableContainer component={Paper} variant="outlined">
+            <Table size="small">
+              <TableHead sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: 700 }}>Item / Product</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>SKU</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 700 }}>Expected Qty</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 700 }}>Target Price (₹)</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 700 }}>Action</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {dealProducts.length === 0 ? (
+                  <TableRow><TableCell colSpan={5} align="center">No expected products added to this deal yet.</TableCell></TableRow>
+                ) : dealProducts.map(p => (
+                  <TableRow key={p.id} hover>
+                    <TableCell sx={{ fontWeight: 700 }}>{p.itemName}</TableCell>
+                    <TableCell>{p.sku || '—'}</TableCell>
+                    <TableCell align="right">{p.expectedQuantity} {p.unit}</TableCell>
+                    <TableCell align="right">₹{Number(p.targetPrice || 0).toLocaleString('en-IN')}</TableCell>
+                    <TableCell align="right">
+                      {p.id > 0 ? (
+                        <IconButton size="small" color="error" onClick={async () => { await crmService.deleteDealProduct(companyId, id, p.id); loadDeal(); }}>
+                          <Delete fontSize="small" />
+                        </IconButton>
+                      ) : (
+                        <Chip label={p.notes || 'Auto-linked'} size="small" variant="outlined" color="primary" sx={{ fontSize: '0.68rem' }} />
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <Dialog open={prodOpen} onClose={() => setProdOpen(false)} maxWidth="xs" fullWidth>
+            <DialogTitle sx={{ fontWeight: 800 }}>Add Expected Deal Product</DialogTitle>
+            <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+              <TextField label="Product / Item Name *" size="small" fullWidth value={prodForm.itemName} onChange={e => setProdForm(p => ({ ...p, itemName: e.target.value }))} />
+              <TextField label="SKU" size="small" fullWidth value={prodForm.sku} onChange={e => setProdForm(p => ({ ...p, sku: e.target.value }))} />
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                <TextField label="Expected Qty" type="number" size="small" value={prodForm.expectedQuantity} onChange={e => setProdForm(p => ({ ...p, expectedQuantity: e.target.value }))} />
+                <TextField label="Target Price (₹)" type="number" size="small" value={prodForm.targetPrice} onChange={e => setProdForm(p => ({ ...p, targetPrice: e.target.value }))} />
+              </Box>
+            </DialogContent>
+            <DialogActions sx={{ p: 2 }}>
+              <Button onClick={() => setProdOpen(false)}>Cancel</Button>
+              <Button variant="contained" onClick={async () => {
+                if (!prodForm.itemName.trim()) { toast.error('Item name required'); return; }
+                await crmService.saveDealProduct(companyId, id, { ...prodForm, expectedQuantity: Number(prodForm.expectedQuantity) || 1, targetPrice: Number(prodForm.targetPrice) || 0 });
+                toast.success('Product added');
+                setProdOpen(false);
+                setProdForm({ itemName: '', sku: '', expectedQuantity: 1, unit: 'Nos', targetPrice: 0, notes: '' });
+                loadDeal();
+              }}>Save</Button>
+            </DialogActions>
+          </Dialog>
+        </Paper>
+      )}
+
+      {dealTab === 5 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <DocumentChecklistPanel companyId={companyId} entityType="Deal" entityId={id} customerId={deal.customerId} />
+        </Paper>
+      )}
+
+      {dealTab === 7 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <DealFinancialSummaryPanel
+            companyId={companyId}
+            deal={deal}
+            financialSummary={financialSummary}
+            linkedQuotes={linkedQuotes}
+            linkedInvoices={linkedInvoices}
+            mode="payments"
+            onRefresh={loadDeal}
+          />
+        </Paper>
+      )}
+
+      {dealTab === 8 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <DealFinancialSummaryPanel
+            companyId={companyId}
+            deal={deal}
+            financialSummary={financialSummary}
+            linkedQuotes={linkedQuotes}
+            linkedInvoices={linkedInvoices}
+            mode="summary"
+            onRefresh={loadDeal}
+          />
+        </Paper>
+      )}
+
+      {dealTab === 9 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 2 }}>Account Contacts ({accountContacts.length})</Typography>
+          <TableContainer component={Paper} variant="outlined">
+            <Table size="small">
+              <TableHead sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Designation</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Mobile</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {accountContacts.length === 0 ? (
+                  <TableRow><TableCell colSpan={5} align="center">No contacts on this account.</TableCell></TableRow>
+                ) : accountContacts.map(c => (
+                  <TableRow key={c.id} hover>
+                    <TableCell sx={{ fontWeight: 700 }}>{c.fullName}</TableCell>
+                    <TableCell>{c.designation || '—'}</TableCell>
+                    <TableCell>{c.mobile || '—'}</TableCell>
+                    <TableCell>{c.email || '—'}</TableCell>
+                    <TableCell>{c.isPrimary ? <Chip label="Primary" size="small" color="primary" /> : 'Contact'}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Paper>
+      )}
+
+      {dealTab === 11 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>
+            Deal & Lead Notes ({leadNotes.length})
+          </Typography>
+          <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
+            {deal.leadId
+              ? 'Synced with the originating Lead — notes added here or on the Lead appear in both places.'
+              : 'No linked Lead on this deal.'}
+          </Typography>
+          {deal.leadId && (
+            <Box sx={{ display: 'flex', gap: 1.5, mb: 2.5 }}>
+              <TextField
+                size="small"
+                fullWidth
+                placeholder="Add a note synced with this deal & lead..."
+                value={newNoteText}
+                onChange={(e) => setNewNoteText(e.target.value)}
+              />
+              <Button
+                variant="contained"
+                disabled={savingNote || !newNoteText.trim()}
+                onClick={async () => {
+                  setSavingNote(true);
+                  try {
+                    await crmService.addLeadNote(companyId, deal.leadId, { noteText: newNoteText.trim(), isPinned: false });
+                    setNewNoteText('');
+                    toast.success('Note added');
+                    const res = await crmService.getLeadById(companyId, deal.leadId);
+                    setLeadNotes(res.data?.data?.notes || []);
+                  } catch {
+                    toast.error('Failed to add note');
+                  } finally {
+                    setSavingNote(false);
+                  }
+                }}
+              >
+                {savingNote ? 'Saving...' : 'Add Note'}
+              </Button>
+            </Box>
+          )}
+          {leadNotes.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              No notes recorded yet.
+            </Typography>
+          ) : (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              {leadNotes.map((n) => (
+                <Paper key={n.id} variant="outlined" sx={{ p: 2, borderRadius: 1.5 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Typography variant="caption" fontWeight={700} color="primary.main">
+                      {n.createdByName || 'Team Member'}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
+                    </Typography>
+                  </Box>
+                  <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+                    {n.noteText}
+                  </Typography>
+                </Paper>
+              ))}
+            </Box>
+          )}
+        </Paper>
+      )}
+
+      {dealTab === 1 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>
+            Activities & Timeline ({leadTimeline.length + (deal.stageHistory?.length || 0)})
+          </Typography>
+          <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
+            Synced activities from the originating Lead and Deal pipeline progression.
+          </Typography>
+          {leadTimeline.length === 0 && (!deal.stageHistory || deal.stageHistory.length === 0) ? (
+            <Typography variant="body2" color="text.secondary">
+              No activities recorded yet.
+            </Typography>
+          ) : (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              {(deal.stageHistory || []).map((h, idx) => (
+                <Paper key={`st-${idx}`} variant="outlined" sx={{ p: 2, borderRadius: 1.5, borderLeft: `4px solid ${theme.palette.primary.main}` }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Chip label="Stage Transition" size="small" color="primary" variant="outlined" sx={{ fontSize: '0.68rem', fontWeight: 700 }} />
+                    <Typography variant="caption" color="text.secondary">
+                      {h.createdAt ? new Date(h.createdAt).toLocaleString() : ''} • {h.changedByName || 'System'}
+                    </Typography>
+                  </Box>
+                  <Typography variant="body2" fontWeight={700}>
+                    {h.fromStageName ? `${h.fromStageName} ➔ ` : ''}{h.toStageName}
+                  </Typography>
+                  {h.remarks && <Typography variant="caption" color="text.secondary">{h.remarks}</Typography>}
+                </Paper>
+              ))}
+              {leadTimeline.map((t, idx) => (
+                <Paper key={`tl-${t.id || idx}`} variant="outlined" sx={{ p: 2, borderRadius: 1.5, borderLeft: '4px solid #10B981' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+                    <Chip label={t.activityType || t.eventType || 'Lead Activity'} size="small" color="success" variant="outlined" sx={{ fontSize: '0.68rem', fontWeight: 700 }} />
+                    <Typography variant="caption" color="text.secondary">
+                      {t.createdAt ? new Date(t.createdAt).toLocaleString() : ''} {t.performedByName ? `• ${t.performedByName}` : ''}
+                    </Typography>
+                  </Box>
+                  <Typography variant="body2" fontWeight={600}>
+                    {t.description || t.remarks || t.title || 'Activity logged'}
+                  </Typography>
+                </Paper>
+              ))}
+            </Box>
+          )}
+        </Paper>
+      )}
+
+      {dealTab === 10 && (
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
+          <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <History color="primary" /> Deal History & Audit Trail
+          </Typography>
+          <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
+            Created {deal.createdAt ? new Date(deal.createdAt).toLocaleString() : '—'}
+            {deal.leadId ? ` • Converted from Lead #${deal.leadId}` : ''}
+            {deal.wonOrderId ? ` • Won Order #${deal.wonOrderId}` : ''}
+          </Typography>
+          {deal.stageHistory && deal.stageHistory.length > 0 ? (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              {deal.stageHistory.map((h, idx) => (
+                <Paper key={idx} variant="outlined" sx={{ p: 2, borderRadius: 1.5, borderLeft: `4px solid ${theme.palette.primary.main}` }}>
+                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                    {h.createdAt ? new Date(h.createdAt).toLocaleString() : ''} • By {h.changedByName || 'System'}
+                  </Typography>
+                  <Typography variant="body2" fontWeight={700} sx={{ mt: 0.5 }}>
+                    {h.fromStageName ? `${h.fromStageName} ➔ ` : ''}{h.toStageName}
+                  </Typography>
+                  {h.remarks && (
+                    <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                      Note: {h.remarks}
+                    </Typography>
+                  )}
+                </Paper>
+              ))}
+            </Box>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              No stage transitions recorded yet.
+            </Typography>
+          )}
+        </Paper>
+      )}
+
+      {/* Main Grid: Overview (0), Quotations (4), Invoices (6) */}
+      {[0, 4, 6].includes(dealTab) && (
       <Grid container spacing={3}>
         {/* Left Col: Account & Line items */}
         <Grid xs={12} md={7}>
@@ -647,9 +1000,11 @@ export default function DealDetailPage() {
                 <Table size="small">
                   <TableHead sx={{ bgcolor: alpha('#10B981', 0.05) }}>
                     <TableRow>
+                      <TableCell sx={{ fontWeight: 700 }}>Receipt #</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Date</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Mode</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Reference / UTR</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
                       <TableCell sx={{ fontWeight: 700 }} align="right">Amount (₹)</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Notes</TableCell>
                     </TableRow>
@@ -657,15 +1012,24 @@ export default function DealDetailPage() {
                   <TableBody>
                     {advancePayments.map((adv) => (
                       <TableRow key={adv.id} hover>
-                        <TableCell sx={{ fontWeight: 600 }}>{adv.paymentDate}</TableCell>
+                        <TableCell sx={{ fontWeight: 700 }}>{adv.receiptNumber || `ADV-${adv.id}`}</TableCell>
+                        <TableCell sx={{ fontWeight: 600 }}>{adv.paymentDate ? new Date(adv.paymentDate).toLocaleDateString() : '—'}</TableCell>
                         <TableCell>
                           <Chip label={adv.paymentMode} size="small" variant="outlined" sx={{ fontSize: '0.68rem', fontWeight: 600 }} />
                         </TableCell>
-                        <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{adv.referenceNumber}</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 800, color: '#059669' }}>
-                          ₹{Number(adv.amount).toLocaleString('en-IN')}
+                        <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{adv.transactionReference || adv.referenceNumber || '—'}</TableCell>
+                        <TableCell>
+                          <Chip
+                            label={adv.status || 'Pending'}
+                            size="small"
+                            color={adv.status === 'Verified' || adv.status === 'Adjusted' ? 'success' : 'warning'}
+                            sx={{ fontSize: '0.68rem', fontWeight: 700 }}
+                          />
                         </TableCell>
-                        <TableCell sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>{adv.notes || '—'}</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800, color: '#059669' }}>
+                          ₹{Number(adv.advanceAmount ?? adv.amount ?? 0).toLocaleString('en-IN')}
+                        </TableCell>
+                        <TableCell sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>{adv.remarks || adv.notes || '—'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -760,15 +1124,34 @@ export default function DealDetailPage() {
                           <Chip size="small" variant="outlined" label={inv.validationStatus || 'Pending Verification'} color={inv.validationStatus === 'Verified' ? 'success' : 'warning'} sx={{ fontSize: '0.68rem', fontWeight: 700 }} />
                         </TableCell>
                         <TableCell align="right">
-                          {inv.publicToken ? (
-                            <IconButton size="small" title="Open Client Invoice Link & Print" onClick={() => window.open(`/invoice/${inv.publicToken}`, '_blank')}>
-                              <OpenInNew fontSize="small" />
+                          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                            {inv.publicToken ? (
+                              <IconButton size="small" title="Open Client Invoice Link & Print" onClick={() => window.open(`/invoice/${inv.publicToken}`, '_blank')}>
+                                <OpenInNew fontSize="small" />
+                              </IconButton>
+                            ) : (
+                              <IconButton size="small" title="View in Sales Invoices" onClick={() => navigate('/ca/billing/sales')}>
+                                <OpenInNew fontSize="small" />
+                              </IconButton>
+                            )}
+                            <IconButton
+                              size="small"
+                              color="error"
+                              title="Delete Invoice"
+                              onClick={async () => {
+                                if (!window.confirm(`Delete invoice #${inv.invoiceNo}?`)) return;
+                                try {
+                                  await billingService.deleteSalesInvoice(companyId, inv.id);
+                                  toast.success(`Invoice #${inv.invoiceNo} deleted`);
+                                  loadDeal();
+                                } catch (err) {
+                                  toast.error(err.response?.data?.message || 'Failed to delete invoice');
+                                }
+                              }}
+                            >
+                              <Delete fontSize="small" />
                             </IconButton>
-                          ) : (
-                            <IconButton size="small" title="View in Sales Invoices" onClick={() => navigate('/ca/billing/sales')}>
-                              <OpenInNew fontSize="small" />
-                            </IconButton>
-                          )}
+                          </Box>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -825,6 +1208,7 @@ export default function DealDetailPage() {
           </Paper>
         </Grid>
       </Grid>
+      )}
 
       {/* Stage Move Dialog */}
       <Dialog open={stageModalOpen} onClose={() => setStageModalOpen(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 1 } }}>

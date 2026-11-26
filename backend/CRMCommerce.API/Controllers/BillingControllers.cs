@@ -106,6 +106,14 @@ namespace CRMCommerce.API.Controllers
             return Ok(ApiResponse<string>.Ok("Invoice cancelled successfully."));
         }
 
+        [HttpDelete("sales/{id:int}")]
+        public async Task<IActionResult> DeleteSalesInvoice(int companyId, int id)
+        {
+            var (ok, err) = await _svc.DeleteSalesInvoiceAsync(companyId, id, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Invoice deleted successfully."));
+        }
+
         [HttpGet("sales/{id:int}/logs")]
         public async Task<IActionResult> GetInvoiceLogs(int companyId, int id)
         {

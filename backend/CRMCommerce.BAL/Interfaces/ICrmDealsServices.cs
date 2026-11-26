@@ -23,5 +23,15 @@ namespace CRMCommerce.BAL.Interfaces
         Task<List<AccountContactDto>> GetAccountContactsAsync(int companyId, int customerId);
         Task<int> SaveAccountContactAsync(int companyId, SaveAccountContactRequest req, int contactId = 0);
         Task<bool> DeleteAccountContactAsync(int companyId, int contactId);
+
+        Task<List<DealProductDto>> GetDealProductsAsync(int companyId, int dealId);
+        Task<int> SaveDealProductAsync(int companyId, int dealId, DealProductDto req);
+        Task<bool> DeleteDealProductAsync(int companyId, int rowId);
+
+        Task<DealFinancialSummaryDto> GetDealFinancialSummaryAsync(int companyId, int dealId);
+        Task<(int Id, string Error)> RecordAdvancePaymentAsync(int companyId, int dealId, RecordAdvancePaymentRequest req, int userId);
+        Task<(bool Ok, string Error)> VerifyAdvancePaymentAsync(int companyId, int advanceId, VerifyAdvancePaymentRequest req, int userId);
+        Task<(bool Ok, string Error)> AdjustAdvanceAgainstInvoiceAsync(int companyId, int advanceId, AdjustAdvanceRequest req, int userId);
+        Task<(bool Ok, string Error)> ReverseOrRefundPaymentAsync(int companyId, int dealId, int paymentId, ReversePaymentRequest req, int userId);
     }
 }

@@ -72,6 +72,10 @@ export default function BillingSalesPage() {
   const [cancelModalInv, setCancelModalInv] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelling, setCancelling] = useState(false);
+
+  // Delete Invoice Modal state
+  const [deleteModalInv, setDeleteModalInv] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [logsModalOpen, setLogsModalOpen] = useState(false);
   const [logsModalInv, setLogsModalInv] = useState(null);
   const [invoiceLogs, setInvoiceLogs] = useState([]);
@@ -201,6 +205,21 @@ export default function BillingSalesPage() {
       toast.error(err?.response?.data?.message || 'Failed to cancel invoice');
     } finally {
       setCancelling(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteModalInv) return;
+    setDeleting(true);
+    try {
+      await billingService.deleteSalesInvoice(companyId, deleteModalInv.id);
+      toast.success(`Invoice #${deleteModalInv.invoiceNo} deleted`);
+      setDeleteModalInv(null);
+      loadInvoices();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete invoice');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -682,6 +701,15 @@ export default function BillingSalesPage() {
                             </IconButton>
                           </Tooltip>
                         )}
+                        <Tooltip title="Delete Invoice">
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={() => setDeleteModalInv(inv)}
+                          >
+                            <Delete fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
                       </Stack>
                     </TableCell>
                   </TableRow>
@@ -1507,6 +1535,22 @@ export default function BillingSalesPage() {
           <Button onClick={() => setCancelModalInv(null)} disabled={cancelling}>Keep Invoice</Button>
           <Button variant="contained" color="error" onClick={handleConfirmCancel} disabled={cancelling}>
             {cancelling ? 'Cancelling...' : 'Confirm Cancel'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── DELETE INVOICE CONFIRMATION MODAL ─────────────────────────────── */}
+      <Dialog open={Boolean(deleteModalInv)} onClose={() => !deleting && setDeleteModalInv(null)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ fontWeight: 800 }}>Delete Invoice #{deleteModalInv?.invoiceNo}?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary">
+            Are you sure you want to permanently delete this invoice for <strong>{deleteModalInv?.customerName}</strong>? Any linked advance adjustments and payments on this invoice will also be removed.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setDeleteModalInv(null)} disabled={deleting}>Cancel</Button>
+          <Button variant="contained" color="error" onClick={handleConfirmDelete} disabled={deleting}>
+            {deleting ? 'Deleting...' : 'Delete Invoice'}
           </Button>
         </DialogActions>
       </Dialog>

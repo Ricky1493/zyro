@@ -31,6 +31,11 @@ const INITIAL_STATE = {
   priority: 'Medium',
   assignedEmployeeId: '',
   estimatedDealValue: '',
+  budgetAmount: '',
+  purchaseTimeline: '',
+  decisionMakerName: '',
+  decisionMakerRole: '',
+  productInterests: '',
   requirement: '',
   remarks: '',
   address: '',
@@ -49,8 +54,8 @@ const SOURCES = [
 ];
 
 const STATUSES = [
-  'New', 'Contacted', 'Interested', 'Follow-Up',
-  'Quotation Sent', 'Convert to Deal', 'Won', 'Closed', 'Lost'
+  'New', 'Contacted', 'In Progress', 'Qualified', 'Unqualified',
+  'Interested', 'Follow-Up', 'Quotation Sent', 'Converted', 'Won', 'Closed', 'Lost', 'Junk'
 ];
 
 const PRIORITIES = [
@@ -146,6 +151,11 @@ export default function LeadFormPage() {
           priority: lead.priority || 'Medium',
           assignedEmployeeId: lead.assignedEmployeeId != null ? String(lead.assignedEmployeeId) : '',
           estimatedDealValue: lead.estimatedDealValue != null ? String(lead.estimatedDealValue) : '',
+          budgetAmount: lead.budgetAmount != null ? String(lead.budgetAmount) : '',
+          purchaseTimeline: lead.purchaseTimeline || '',
+          decisionMakerName: lead.decisionMakerName || '',
+          decisionMakerRole: lead.decisionMakerRole || '',
+          productInterests: lead.productInterests || '',
           requirement: lead.requirement || '',
           remarks: lead.remarks || '',
           address: lead.address || '',
@@ -178,6 +188,22 @@ export default function LeadFormPage() {
     }
   }, [formData.state, masterStates, companyId]);
 
+  const getLocalDateTimeStr = (daysAhead, hour) => {
+    const d = new Date();
+    d.setDate(d.getDate() + daysAhead);
+    d.setHours(hour, 0, 0, 0);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
+
+  const handleToggleFollowUp = (next) => {
+    setFormData(p => ({
+      ...p,
+      scheduleFollowUp: next,
+      followUpDate: next && !p.followUpDate ? getLocalDateTimeStr(1, 11) : p.followUpDate
+    }));
+    if (!next && errors.followUpDate) setErrors(prev => ({ ...prev, followUpDate: '' }));
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
@@ -196,6 +222,9 @@ export default function LeadFormPage() {
     }
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       errs.email = 'Enter a valid email address';
+    }
+    if (!isEdit && formData.scheduleFollowUp && !formData.followUpDate) {
+      errs.followUpDate = 'Please select a scheduled date and time';
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -230,25 +259,34 @@ export default function LeadFormPage() {
         status: isDraft ? 'New' : (formData.status || 'New'),
         priority: isDraft ? 'Low' : (formData.priority || 'Medium'),
         assignedEmployeeId: formData.assignedEmployeeId ? parseInt(formData.assignedEmployeeId, 10) : null,
+        budgetAmount: formData.budgetAmount ? parseFloat(formData.budgetAmount) : null,
+        purchaseTimeline: formData.purchaseTimeline?.trim() || '',
+        decisionMakerName: formData.decisionMakerName?.trim() || '',
+        decisionMakerRole: formData.decisionMakerRole?.trim() || '',
+        productInterests: formData.productInterests?.trim() || '',
         remarks: formData.remarks?.trim() || ''
       };
 
       const res = await crmService.saveLead(companyId, isEdit ? parseInt(id, 10) : 0, payload);
-      const savedLeadId = res.data?.data?.id || res.data?.id || id;
+      const rawData = res.data?.data;
+      const savedLeadId = (typeof rawData === 'number' || typeof rawData === 'string')
+        ? rawData
+        : (rawData?.id || res.data?.id || id);
 
       // Optional initial follow-up creation
-      if (formData.scheduleFollowUp && formData.followUpDate && savedLeadId) {
+      if (!isEdit && formData.scheduleFollowUp && formData.followUpDate && savedLeadId) {
         try {
           await crmService.saveFollowUp(companyId, parseInt(savedLeadId, 10), {
             followUpType: formData.followUpType || 'Call',
             followUpDate: new Date().toISOString(),
             nextFollowUpDate: new Date(formData.followUpDate).toISOString(),
-            remarks: formData.followUpNotes || 'Initial lead follow-up scheduled.',
+            remarks: formData.followUpNotes?.trim() || 'Initial lead follow-up scheduled.',
             outcomeStatus: 'Pending',
             priority: 'Medium'
           });
         } catch (fErr) {
           console.error('Initial follow-up failed to save', fErr);
+          toast.error('Lead saved, but failed to schedule the initial follow-up');
         }
       }
 
@@ -549,6 +587,62 @@ export default function LeadFormPage() {
           />
         </Box>
 
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+          gap: 2.5,
+          mb: 2.5
+        }}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Budget Amount (₹)"
+            name="budgetAmount"
+            type="number"
+            value={formData.budgetAmount}
+            onChange={handleChange}
+            placeholder="e.g. 500000"
+            InputProps={{
+              startAdornment: <InputAdornment position="start">₹</InputAdornment>
+            }}
+          />
+
+          <FormControl fullWidth size="small">
+            <InputLabel>Purchase Timeline</InputLabel>
+            <Select
+              value={formData.purchaseTimeline || ''}
+              name="purchaseTimeline"
+              label="Purchase Timeline"
+              onChange={handleChange}
+            >
+              <MenuItem value=""><em>-- Select Timeline --</em></MenuItem>
+              {['Immediate', 'Within 15 Days', 'Within 30 Days', 'This Quarter', 'Next Quarter', '6+ Months'].map(t => (
+                <MenuItem key={t} value={t}>{t}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Decision Maker Name"
+            name="decisionMakerName"
+            value={formData.decisionMakerName}
+            onChange={handleChange}
+            placeholder="e.g. Rajiv Sharma"
+          />
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Decision Maker Role"
+            name="decisionMakerRole"
+            value={formData.decisionMakerRole}
+            onChange={handleChange}
+            placeholder="e.g. VP Procurement"
+          />
+        </Box>
+
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', pt: 1 }}>
           <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.secondary' }}>
             Lead Priority Level:
@@ -704,74 +798,107 @@ export default function LeadFormPage() {
             placeholder="e.g. Plot No 42, MIDC Industrial Area, Phase II"
           />
 
-          <FormControl fullWidth size="small">
-            <InputLabel>State</InputLabel>
-            <Select
-              value={formData.state || ''}
-              name="state"
-              label="State"
-              onChange={handleChange}
-            >
-              <MenuItem value=""><em>-- Select State --</em></MenuItem>
-              {masterStates.map(st => (
-                <MenuItem key={st.id || st.stateName} value={st.stateName}>
-                  {st.stateName}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Autocomplete
+            freeSolo
+            autoHighlight
+            size="small"
+            options={masterStates.map(st => st.stateName).filter(Boolean)}
+            value={formData.state || null}
+            inputValue={formData.state || ''}
+            onInputChange={(_, newInputValue) => {
+              setFormData(prev => ({
+                ...prev,
+                state: newInputValue,
+                city: newInputValue !== prev.state ? '' : prev.city
+              }));
+            }}
+            onChange={(_, newValue) => {
+              const val = newValue || '';
+              setFormData(prev => ({
+                ...prev,
+                state: val,
+                city: val !== prev.state ? '' : prev.city
+              }));
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="State"
+                placeholder="Search or select state"
+              />
+            )}
+          />
 
-          {masterCities.length > 0 ? (
-            <FormControl fullWidth size="small">
-              <InputLabel>City</InputLabel>
-              <Select
-                value={formData.city || ''}
-                name="city"
+          <Autocomplete
+            freeSolo
+            autoHighlight
+            size="small"
+            options={masterCities.map(c => c.cityName).filter(Boolean)}
+            value={formData.city || null}
+            inputValue={formData.city || ''}
+            noOptionsText={formData.state ? 'No matching city — type to enter' : 'Select a state first'}
+            onInputChange={(_, newInputValue) => {
+              setFormData(prev => ({ ...prev, city: newInputValue }));
+            }}
+            onChange={(_, newValue) => {
+              setFormData(prev => ({ ...prev, city: newValue || '' }));
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
                 label="City"
-                onChange={handleChange}
-              >
-                <MenuItem value=""><em>-- Select City --</em></MenuItem>
-                {masterCities.map(c => (
-                  <MenuItem key={c.id || c.cityName} value={c.cityName}>
-                    {c.cityName}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          ) : (
-            <TextField
-              fullWidth
-              size="small"
-              label="City"
-              name="city"
-              value={formData.city}
-              onChange={handleChange}
-              placeholder="Enter city"
-            />
-          )}
+                placeholder={masterCities.length > 0 ? 'Search or select city' : 'Select state or type city'}
+              />
+            )}
+          />
         </Box>
       </Card>
 
       {/* ── CARD 5: INITIAL FOLLOW-UP CADENCE (OPTIONAL) ───────────── */}
       {!isEdit && (
-        <Card sx={{ ...cardStyle, border: `1px solid ${alpha(theme.palette.warning.main, 0.4)}`, bgcolor: alpha(theme.palette.warning.main, 0.015) }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Card sx={{
+          ...cardStyle,
+          border: `1px solid ${formData.scheduleFollowUp ? alpha(theme.palette.warning.main, 0.55) : theme.palette.divider}`,
+          bgcolor: formData.scheduleFollowUp ? alpha(theme.palette.warning.main, 0.02) : 'background.paper',
+          transition: 'all 0.2s ease'
+        }}>
+          <Box
+            onClick={() => handleToggleFollowUp(!formData.scheduleFollowUp)}
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 2,
+              cursor: 'pointer',
+              mb: formData.scheduleFollowUp ? 2.5 : 0
+            }}
+          >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.warning.main, 0.15), color: 'warning.main', display: 'flex' }}>
+              <Box sx={{ p: 1, borderRadius: 1, bgcolor: alpha(theme.palette.warning.main, 0.14), color: 'warning.main', display: 'flex' }}>
                 <Event />
               </Box>
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                  5. Schedule Initial Follow-Up (Optional)
-                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                    5. Schedule Initial Follow-Up
+                  </Typography>
+                  <Chip
+                    label={formData.scheduleFollowUp ? 'Scheduled' : 'Optional'}
+                    size="small"
+                    color={formData.scheduleFollowUp ? 'warning' : 'default'}
+                    variant={formData.scheduleFollowUp ? 'filled' : 'outlined'}
+                    sx={{ height: 22, fontSize: '0.7rem', fontWeight: 700 }}
+                  />
+                </Box>
                 <Typography variant="caption" color="text.secondary">
-                  Automatically create a calendar activity and alert notification for the sales rep upon lead creation
+                  Automatically create a calendar activity and reminder for the assigned sales rep upon lead creation
                 </Typography>
               </Box>
             </Box>
             <Switch
               checked={formData.scheduleFollowUp}
-              onChange={e => setFormData(p => ({ ...p, scheduleFollowUp: e.target.checked }))}
+              onClick={e => e.stopPropagation()}
+              onChange={e => handleToggleFollowUp(e.target.checked)}
               color="warning"
             />
           </Box>
@@ -779,10 +906,10 @@ export default function LeadFormPage() {
           {formData.scheduleFollowUp && (
             <Box sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: '1fr 1fr 2fr' },
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
               gap: 2.5,
-              pt: 1.5,
-              borderTop: `1px dashed ${alpha(theme.palette.divider, 0.8)}`
+              pt: 2.5,
+              borderTop: `1px dashed ${alpha(theme.palette.divider, 0.9)}`
             }}>
               <FormControl fullWidth size="small">
                 <InputLabel>Follow-Up Type</InputLabel>
@@ -798,26 +925,60 @@ export default function LeadFormPage() {
                 </Select>
               </FormControl>
 
-              <TextField
-                fullWidth
-                size="small"
-                type="datetime-local"
-                label="Scheduled Date & Time"
-                name="followUpDate"
-                value={formData.followUpDate}
-                onChange={handleChange}
-                InputLabelProps={{ shrink: true }}
-              />
+              <Box>
+                <TextField
+                  fullWidth
+                  required
+                  size="small"
+                  type="datetime-local"
+                  label="Scheduled Date & Time"
+                  name="followUpDate"
+                  value={formData.followUpDate}
+                  onChange={handleChange}
+                  error={Boolean(errors.followUpDate)}
+                  helperText={errors.followUpDate}
+                  InputLabelProps={{ shrink: true }}
+                />
+                <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: 'wrap', gap: 0.75 }}>
+                  {[
+                    { label: 'Tomorrow 11 AM', days: 1, hour: 11 },
+                    { label: 'In 2 Days', days: 2, hour: 11 },
+                    { label: 'Next Week', days: 7, hour: 10 }
+                  ].map(preset => (
+                    <Chip
+                      key={preset.label}
+                      label={preset.label}
+                      size="small"
+                      variant="outlined"
+                      onClick={() => {
+                        setFormData(p => ({ ...p, followUpDate: getLocalDateTimeStr(preset.days, preset.hour) }));
+                        if (errors.followUpDate) setErrors(prev => ({ ...prev, followUpDate: '' }));
+                      }}
+                      sx={{
+                        height: 22,
+                        fontSize: '0.7rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        '&:hover': { bgcolor: alpha(theme.palette.warning.main, 0.1), borderColor: 'warning.main' }
+                      }}
+                    />
+                  ))}
+                </Stack>
+              </Box>
 
-              <TextField
-                fullWidth
-                size="small"
-                label="Follow-Up Agenda & Goals"
-                name="followUpNotes"
-                value={formData.followUpNotes}
-                onChange={handleChange}
-                placeholder="e.g. Intro discovery call to understand monthly requirements and price expectations..."
-              />
+              <Box sx={{ gridColumn: '1 / -1' }}>
+                <TextField
+                  fullWidth
+                  multiline
+                  rows={2}
+                  size="small"
+                  label="Follow-Up Agenda & Goals"
+                  name="followUpNotes"
+                  value={formData.followUpNotes}
+                  onChange={handleChange}
+                  placeholder="e.g. Intro discovery call to understand monthly requirements and price expectations..."
+                />
+              </Box>
             </Box>
           )}
         </Card>

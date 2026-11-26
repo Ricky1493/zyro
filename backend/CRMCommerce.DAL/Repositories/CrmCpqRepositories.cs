@@ -106,6 +106,13 @@ namespace CRMCommerce.DAL.Repositories
                        q.created_by AS CreatedBy, TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS CreatedByName,
                        u.designation AS CreatorDesignation, u.department AS CreatorDepartment,
                        u.email AS CreatorEmail, u.mobile AS CreatorMobile,
+                       q.quote_date AS QuoteDate, q.currency AS Currency, q.payment_terms AS PaymentTerms,
+                       q.delivery_terms AS DeliveryTerms, q.warranty_terms AS WarrantyTerms,
+                       q.billing_address AS BillingAddress, q.shipping_address AS ShippingAddress,
+                       q.additional_discount AS AdditionalDiscount, q.shipping_charges AS ShippingCharges,
+                       q.other_charges AS OtherCharges, q.revision_reason AS RevisionReason,
+                       q.parent_quote_id AS ParentQuoteId, q.is_locked AS IsLocked,
+                       q.accepted_at AS AcceptedAt, q.accepted_by_name AS AcceptedByName,
                        q.created_at AS CreatedAt, q.updated_at AS UpdatedAt
                 FROM crm_quotations q
                 JOIN customers c ON q.customer_id = c.id
@@ -164,7 +171,9 @@ namespace CRMCommerce.DAL.Repositories
                        COALESCE(NULLIF(ac.email, ''), NULLIF(l.email, ''), NULLIF(c.email, '')) AS CustomerEmail,
                        d.deal_name AS DealName, q.subtotal AS Subtotal, q.discount_amount AS DiscountAmount,
                        q.tax_amount AS TaxAmount, q.grand_total AS GrandTotal, q.status AS Status,
-                       q.valid_until AS ValidUntil, q.terms_conditions AS TermsConditions, q.id AS QuoteId
+                       q.valid_until AS ValidUntil, q.terms_conditions AS TermsConditions,
+                       q.rejection_reason AS RejectionReason, q.rejected_at AS RejectedAt, q.rejected_by_name AS RejectedByName,
+                       q.id AS QuoteId
                 FROM crm_quotations q
                 JOIN companies comp ON q.company_id = comp.id
                 JOIN customers c ON q.customer_id = c.id
@@ -209,6 +218,9 @@ namespace CRMCommerce.DAL.Repositories
                 Status = quoteHeader.Status,
                 ValidUntil = quoteHeader.ValidUntil,
                 TermsConditions = quoteHeader.TermsConditions,
+                RejectionReason = quoteHeader.RejectionReason,
+                RejectedAt = quoteHeader.RejectedAt,
+                RejectedByName = quoteHeader.RejectedByName,
                 Items = items
             };
         }
@@ -241,11 +253,11 @@ namespace CRMCommerce.DAL.Repositories
                     taxTotal += lineTax;
                 }
 
-                decimal grandTotal = (subtotal - discountTotal) + taxTotal;
+                decimal grandTotal = Math.Max(0m, (subtotal - discountTotal - req.AdditionalDiscount) + taxTotal + req.ShippingCharges + req.OtherCharges);
 
                 // Discount governance rule
-                decimal overallDiscPercent = subtotal > 0 ? (discountTotal / subtotal) * 100m : 0m;
-                string status = overallDiscPercent > 10m ? "PendingApproval" : "Draft";
+                decimal overallDiscPercent = subtotal > 0 ? ((discountTotal + req.AdditionalDiscount) / subtotal) * 100m : 0m;
+                string status = overallDiscPercent > 10m ? "Pending Review" : "Draft";
 
                 // Resolve associated lead if any
                 int? leadId = req.LeadId;
@@ -262,11 +274,15 @@ namespace CRMCommerce.DAL.Repositories
                     INSERT INTO crm_quotations
                     (company_id, deal_id, customer_id, lead_id, quote_number, revision_number,
                      subtotal, discount_amount, tax_amount, grand_total, status,
-                     terms_conditions, public_token, valid_until, created_by)
+                     terms_conditions, public_token, valid_until, created_by,
+                     quote_date, currency, payment_terms, delivery_terms, warranty_terms,
+                     billing_address, shipping_address, additional_discount, shipping_charges, other_charges)
                     VALUES
                     (@companyId, @DealId, @CustomerId, @leadId, @quoteNumber, 1,
                      @subtotal, @discountTotal, @taxTotal, @grandTotal, @status,
-                     @TermsConditions, @publicToken, @ValidUntil, @createdBy);
+                     @TermsConditions, @publicToken, @ValidUntil, @createdBy,
+                     @QuoteDate, @Currency, @PaymentTerms, @DeliveryTerms, @WarrantyTerms,
+                     @BillingAddress, @ShippingAddress, @AdditionalDiscount, @ShippingCharges, @OtherCharges);
                     SELECT LAST_INSERT_ID();
                 ";
 
@@ -285,7 +301,17 @@ namespace CRMCommerce.DAL.Repositories
                     req.TermsConditions,
                     publicToken,
                     req.ValidUntil,
-                    createdBy
+                    createdBy,
+                    QuoteDate = req.QuoteDate ?? DateTime.UtcNow.Date,
+                    Currency = string.IsNullOrWhiteSpace(req.Currency) ? "INR" : req.Currency,
+                    req.PaymentTerms,
+                    req.DeliveryTerms,
+                    req.WarrantyTerms,
+                    req.BillingAddress,
+                    req.ShippingAddress,
+                    req.AdditionalDiscount,
+                    req.ShippingCharges,
+                    req.OtherCharges
                 }, tran);
 
                 const string insertItemSql = @"
@@ -373,19 +399,34 @@ namespace CRMCommerce.DAL.Repositories
                     taxTotal += lineTax;
                 }
 
-                decimal grandTotal = (subtotal - discountTotal) + taxTotal;
-                decimal overallDiscPercent = subtotal > 0 ? (discountTotal / subtotal) * 100m : 0m;
-                string status = overallDiscPercent > 10m ? "PendingApproval" : "Draft";
+                decimal grandTotal = Math.Max(0m, (subtotal - discountTotal - req.AdditionalDiscount) + taxTotal + req.ShippingCharges + req.OtherCharges);
+                decimal overallDiscPercent = subtotal > 0 ? ((discountTotal + req.AdditionalDiscount) / subtotal) * 100m : 0m;
+                string status = overallDiscPercent > 10m ? "Pending Review" : "Draft";
+
+                // Lock parent quote version so historical revisions are preserved
+                await conn.ExecuteAsync(@"
+                    UPDATE crm_quotations
+                    SET is_locked = 1,
+                        status = CASE WHEN status IN ('Accepted', 'Rejected') THEN status ELSE 'Revised' END,
+                        updated_at = NOW()
+                    WHERE id = @parentQuoteId AND company_id = @companyId",
+                    new { parentQuoteId, companyId }, tran);
 
                 const string insertQuoteSql = @"
                     INSERT INTO crm_quotations
                     (company_id, deal_id, customer_id, lead_id, quote_number, revision_number,
                      subtotal, discount_amount, tax_amount, grand_total, status,
-                     terms_conditions, public_token, valid_until, created_by)
+                     terms_conditions, public_token, valid_until, created_by,
+                     quote_date, currency, payment_terms, delivery_terms, warranty_terms,
+                     billing_address, shipping_address, additional_discount, shipping_charges, other_charges,
+                     revision_reason, parent_quote_id)
                     VALUES
                     (@companyId, @DealId, @CustomerId, @leadId, @quoteNumber, @nextRev,
                      @subtotal, @discountTotal, @taxTotal, @grandTotal, @status,
-                     @TermsConditions, @publicToken, @ValidUntil, @createdBy);
+                     @TermsConditions, @publicToken, @ValidUntil, @createdBy,
+                     CURDATE(), @Currency, @PaymentTerms, @DeliveryTerms, @WarrantyTerms,
+                     @BillingAddress, @ShippingAddress, @AdditionalDiscount, @ShippingCharges, @OtherCharges,
+                     @RevisionReason, @parentQuoteId);
                     SELECT LAST_INSERT_ID();
                 ";
 
@@ -405,7 +446,18 @@ namespace CRMCommerce.DAL.Repositories
                     TermsConditions = req.TermsConditions ?? parent.TermsConditions,
                     publicToken,
                     req.ValidUntil,
-                    createdBy
+                    createdBy,
+                    Currency = string.IsNullOrWhiteSpace(parent.Currency) ? "INR" : parent.Currency,
+                    PaymentTerms = req.PaymentTerms ?? parent.PaymentTerms,
+                    DeliveryTerms = req.DeliveryTerms ?? parent.DeliveryTerms,
+                    WarrantyTerms = req.WarrantyTerms ?? parent.WarrantyTerms,
+                    parent.BillingAddress,
+                    parent.ShippingAddress,
+                    req.AdditionalDiscount,
+                    req.ShippingCharges,
+                    req.OtherCharges,
+                    RevisionReason = req.RevisionReason ?? req.RevisionRemarks,
+                    parentQuoteId
                 }, tran);
 
                 const string insertItemSql = @"
@@ -483,10 +535,10 @@ namespace CRMCommerce.DAL.Repositories
                 if (quote == null) throw new InvalidOperationException("Quotation not found");
                 if (quote.Status == "Accepted") return new AcceptQuotationResponse { Message = "Quotation was already accepted." };
 
-                // 1. Mark quote accepted
+                // 1. Mark quote accepted & locked
                 await conn.ExecuteAsync(
-                    "UPDATE crm_quotations SET status = 'Accepted', updated_at = NOW() WHERE id = @Id",
-                    new { quote.Id }, tran);
+                    "UPDATE crm_quotations SET status = 'Accepted', is_locked = 1, accepted_at = NOW(), accepted_by_name = @SignerName, updated_at = NOW() WHERE id = @Id",
+                    new { quote.Id, req.SignerName }, tran);
 
                 // 2. Mark Deal Won
                 await conn.ExecuteAsync(
@@ -566,6 +618,171 @@ namespace CRMCommerce.DAL.Repositories
                 tran.Rollback();
                 throw;
             }
+        }
+
+        public async Task<RejectQuotationResponse> RejectQuotationPublicAsync(string publicToken, RejectQuotationRequest req)
+        {
+            if (string.IsNullOrWhiteSpace(req.RejectionReason))
+                throw new InvalidOperationException("Rejection reason is required.");
+
+            using var conn = CreateConnection();
+            var quote = await conn.QueryFirstOrDefaultAsync<QuotationDto>(
+                "SELECT id AS Id, company_id AS CompanyId, quote_number AS QuoteNumber, status AS Status FROM crm_quotations WHERE public_token = @publicToken",
+                new { publicToken });
+
+            if (quote == null) throw new InvalidOperationException("Quotation not found");
+            if (quote.Status == "Accepted") throw new InvalidOperationException("An already accepted quotation cannot be rejected.");
+
+            string reason = req.RejectionReason.Trim();
+            string rejectedBy = string.IsNullOrWhiteSpace(req.SignerName) ? "Client" : req.SignerName.Trim();
+
+            await conn.ExecuteAsync(
+                @"UPDATE crm_quotations
+                  SET status = 'Rejected',
+                      rejection_reason = @reason,
+                      rejected_at = NOW(),
+                      rejected_by_name = @rejectedBy,
+                      updated_at = NOW()
+                  WHERE id = @Id",
+                new { quote.Id, reason, rejectedBy });
+
+            await conn.ExecuteAsync(
+                @"INSERT INTO crm_quotation_communications
+                  (company_id, quotation_id, channel, recipient_contact, remarks, sent_at)
+                  VALUES
+                  (@CompanyId, @Id, 'Client Portal', @rejectedBy, @commRemarks, NOW())",
+                new
+                {
+                    quote.CompanyId,
+                    quote.Id,
+                    rejectedBy,
+                    commRemarks = $"Client rejected quotation via portal. Reason: {reason}"
+                });
+
+            return new RejectQuotationResponse
+            {
+                Success = true,
+                RejectionReason = reason,
+                Message = $"Proposal #{quote.QuoteNumber} has been marked as Rejected."
+            };
+        }
+
+        public async Task<(bool Ok, string Error)> SubmitForReviewAsync(int companyId, int quoteId, int userId)
+        {
+            using var conn = CreateConnection();
+            var quote = await conn.QueryFirstOrDefaultAsync<QuotationDto>(
+                "SELECT id AS Id, status AS Status, is_locked AS IsLocked FROM crm_quotations WHERE id = @quoteId AND company_id = @companyId",
+                new { quoteId, companyId });
+            if (quote == null) return (false, "Quotation not found.");
+            if (quote.Status == "Accepted" || quote.IsLocked) return (false, "Accepted or locked quotation cannot be modified.");
+
+            await conn.ExecuteAsync(
+                "UPDATE crm_quotations SET status = 'Pending Review', updated_at = NOW() WHERE id = @quoteId AND company_id = @companyId",
+                new { quoteId, companyId });
+            return (true, string.Empty);
+        }
+
+        public async Task<(bool Ok, string Error)> ReviewQuotationAsync(int companyId, int quoteId, ReviewQuotationRequest req, int userId, string userName)
+        {
+            using var conn = CreateConnection();
+            var quote = await conn.QueryFirstOrDefaultAsync<QuotationDto>(
+                "SELECT id AS Id, status AS Status FROM crm_quotations WHERE id = @quoteId AND company_id = @companyId",
+                new { quoteId, companyId });
+            if (quote == null) return (false, "Quotation not found.");
+            if (quote.Status == "Accepted") return (false, "Accepted quotation cannot be reviewed.");
+
+            await conn.ExecuteAsync(@"
+                INSERT INTO crm_quotation_reviews (company_id, quotation_id, reviewer_id, reviewer_name, review_status, comments)
+                VALUES (@companyId, @quoteId, @userId, @userName, @ReviewStatus, @Comments)",
+                new { companyId, quoteId, userId, userName, req.ReviewStatus, req.Comments });
+
+            if (req.ReviewStatus == "Approved" || req.ReviewStatus == "Rejected")
+            {
+                await conn.ExecuteAsync(@"
+                    INSERT INTO crm_quotation_approvals (company_id, quotation_id, approver_id, approver_name, approval_status, comments)
+                    VALUES (@companyId, @quoteId, @userId, @userName, @ReviewStatus, @Comments)",
+                    new { companyId, quoteId, userId, userName, req.ReviewStatus, req.Comments });
+            }
+
+            await conn.ExecuteAsync(
+                "UPDATE crm_quotations SET status = @ReviewStatus, updated_at = NOW() WHERE id = @quoteId AND company_id = @companyId",
+                new { req.ReviewStatus, quoteId, companyId });
+
+            return (true, string.Empty);
+        }
+
+        public async Task<(bool Ok, string Error)> SendQuotationAsync(int companyId, int quoteId, RecordQuotationCommunicationRequest req, int userId)
+        {
+            using var conn = CreateConnection();
+            var quote = await conn.QueryFirstOrDefaultAsync<QuotationDto>(
+                "SELECT id AS Id, status AS Status FROM crm_quotations WHERE id = @quoteId AND company_id = @companyId",
+                new { quoteId, companyId });
+            if (quote == null) return (false, "Quotation not found.");
+            if (quote.Status == "Pending Review" || quote.Status == "PendingApproval" || quote.Status == "Changes Required" || quote.Status == "Rejected")
+                return (false, $"Quotation in '{quote.Status}' status cannot be sent before approval.");
+
+            await conn.ExecuteAsync(
+                "UPDATE crm_quotations SET status = 'Sent', is_locked = 1, updated_at = NOW() WHERE id = @quoteId AND company_id = @companyId",
+                new { quoteId, companyId });
+
+            await conn.ExecuteAsync(@"
+                INSERT INTO crm_quotation_communications (
+                    company_id, quotation_id, channel, recipient, subject, message_summary,
+                    customer_response, negotiation_remarks, next_followup_date, sent_by
+                ) VALUES (
+                    @companyId, @quoteId, @Channel, @Recipient, @Subject, @MessageSummary,
+                    @CustomerResponse, @NegotiationRemarks, @NextFollowUpDate, @userId
+                )",
+                new { companyId, quoteId, req.Channel, req.Recipient, req.Subject, req.MessageSummary, req.CustomerResponse, req.NegotiationRemarks, req.NextFollowUpDate, userId });
+
+            return (true, string.Empty);
+        }
+
+        public async Task<(bool Ok, string Error)> RecordCommunicationAsync(int companyId, int quoteId, RecordQuotationCommunicationRequest req, int userId)
+        {
+            using var conn = CreateConnection();
+            await conn.ExecuteAsync(@"
+                INSERT INTO crm_quotation_communications (
+                    company_id, quotation_id, channel, recipient, subject, message_summary,
+                    customer_response, negotiation_remarks, next_followup_date, sent_by
+                ) VALUES (
+                    @companyId, @quoteId, @Channel, @Recipient, @Subject, @MessageSummary,
+                    @CustomerResponse, @NegotiationRemarks, @NextFollowUpDate, @userId
+                )",
+                new { companyId, quoteId, req.Channel, req.Recipient, req.Subject, req.MessageSummary, req.CustomerResponse, req.NegotiationRemarks, req.NextFollowUpDate, userId });
+
+            if (req.MarkAsNegotiation)
+            {
+                await conn.ExecuteAsync(
+                    "UPDATE crm_quotations SET status = 'Negotiation', updated_at = NOW() WHERE id = @quoteId AND company_id = @companyId AND status != 'Accepted'",
+                    new { quoteId, companyId });
+            }
+            return (true, string.Empty);
+        }
+
+        public async Task<QuotationWorkflowDetailsDto> GetQuotationWorkflowDetailsAsync(int companyId, int quoteId)
+        {
+            using var conn = CreateConnection();
+            var reviews = (await conn.QueryAsync<QuotationReviewDto>(@"
+                SELECT id AS Id, quotation_id AS QuotationId, reviewer_id AS ReviewerId,
+                       reviewer_name AS ReviewerName, review_status AS ReviewStatus,
+                       comments AS Comments, reviewed_at AS ReviewedAt
+                FROM crm_quotation_reviews
+                WHERE company_id = @companyId AND quotation_id = @quoteId
+                ORDER BY reviewed_at DESC", new { companyId, quoteId })).ToList();
+
+            var comms = (await conn.QueryAsync<QuotationCommunicationDto>(@"
+                SELECT c.id AS Id, c.quotation_id AS QuotationId, c.channel AS Channel,
+                       c.recipient AS Recipient, c.subject AS Subject, c.message_summary AS MessageSummary,
+                       c.customer_response AS CustomerResponse, c.negotiation_remarks AS NegotiationRemarks,
+                       c.next_followup_date AS NextFollowUpDate, c.sent_at AS SentAt,
+                       TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS SentByName
+                FROM crm_quotation_communications c
+                LEFT JOIN company_users u ON c.sent_by = u.id
+                WHERE c.company_id = @companyId AND c.quotation_id = @quoteId
+                ORDER BY c.sent_at DESC", new { companyId, quoteId })).ToList();
+
+            return new QuotationWorkflowDetailsDto { Reviews = reviews, Communications = comms };
         }
     }
 }

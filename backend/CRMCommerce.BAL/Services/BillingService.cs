@@ -69,6 +69,11 @@ namespace CRMCommerce.BAL.Services
             return await _repo.CancelInvoiceAsync(companyId, invoiceId, reason, userId);
         }
 
+        public async Task<(bool Success, string Error)> DeleteSalesInvoiceAsync(int companyId, int invoiceId, int userId)
+        {
+            return await _repo.DeleteSalesInvoiceAsync(companyId, invoiceId, userId);
+        }
+
         public async Task<IEnumerable<InvoiceLogDto>> GetInvoiceLogsAsync(int companyId, int invoiceId)
         {
             return await _repo.GetInvoiceLogsAsync(companyId, invoiceId);

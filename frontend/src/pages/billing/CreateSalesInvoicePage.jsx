@@ -104,6 +104,7 @@ export default function CreateSalesInvoicePage() {
   const [submitting, setSubmitting] = useState(false);
   const [createdInvoice, setCreatedInvoice] = useState(null);
   const [printModalOpen, setPrintModalOpen] = useState(false);
+  const [dealAdvances, setDealAdvances] = useState([]);
 
   useEffect(() => {
     loadLookups();
@@ -207,6 +208,19 @@ export default function CreateSalesInvoicePage() {
           if (preferred?.id) {
             const qRes = await crmService.getQuotationById(companyId, preferred.id);
             loadedQuote = qRes.data?.data || qRes.data || null;
+          }
+
+          try {
+            const fsRes = await crmService.getDealFinancialSummary(companyId, initialDealId);
+            const fsData = fsRes.data?.data || fsRes.data || {};
+            const apiAdvs = (fsData.advancePayments || fsData.advances || []).filter(a => a.status !== 'Rejected');
+            setDealAdvances(apiAdvs);
+            const firstWithTxn = apiAdvs.find(a => a.transactionReference);
+            if (firstWithTxn && !transactionNumber) {
+              setTransactionNumber(firstWithTxn.transactionReference);
+            }
+          } catch {
+            setDealAdvances([]);
           }
         } catch (err) {
           console.warn('Failed loading deal context for invoice', err);
@@ -807,7 +821,7 @@ export default function CreateSalesInvoicePage() {
       <Card sx={{ p: 3, mb: 3, borderRadius: 1, boxShadow: '0 2px 10px rgba(0,0,0,0.04)' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Typography variant="h6" fontWeight={700}>
-            Invoice Items (Kirana, Apparel, Electronics & Hardware)
+            Invoice Items
           </Typography>
           <Chip
             label={isInterState ? 'Inter-State Transaction (IGST Applies)' : 'Intra-State Transaction (CGST + SGST Applies)'}
@@ -961,6 +975,50 @@ export default function CreateSalesInvoicePage() {
               Payment & Settlement
             </Typography>
 
+            {dealAdvances.length > 0 && (() => {
+              const totalAdv = dealAdvances.reduce((s, a) => s + Number(a.advanceAmount || 0), 0);
+              const totalAdj = dealAdvances.reduce((s, a) => s + Number(a.adjustedAmount || 0), 0);
+              const availAdv = Math.max(0, totalAdv - totalAdj);
+              const balAfterAdv = Math.max(0, grandTotal - availAdv);
+              return (
+                <Alert
+                  severity="info"
+                  sx={{ mb: 2, borderRadius: 1 }}
+                  action={
+                    availAdv > 0 && (
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => {
+                          const applyAmt = Math.min(grandTotal, availAdv);
+                          setPaidAmount(String(applyAmt));
+                          const ref = dealAdvances.find(a => a.transactionReference)?.transactionReference;
+                          if (ref) setTransactionNumber(ref);
+                          const mode = dealAdvances[0]?.paymentMode;
+                          if (mode) setPaymentMethod(mode);
+                        }}
+                      >
+                        Apply Advance
+                      </Button>
+                    )
+                  }
+                >
+                  <Typography variant="subtitle2" fontWeight={800}>
+                    Deal Advance Recorded: ₹{totalAdv.toLocaleString('en-IN')}
+                    {totalAdj > 0 ? ` (Adjusted: ₹${totalAdj.toLocaleString('en-IN')}, Available: ₹${availAdv.toLocaleString('en-IN')})` : ''}
+                    {' • '}
+                    Balance Amount: ₹{balAfterAdv.toLocaleString('en-IN')}
+                  </Typography>
+                  {dealAdvances.map(a => (
+                    <Typography key={a.id} variant="caption" display="block">
+                      {a.receiptNumber}: ₹{Number(a.advanceAmount || 0).toLocaleString('en-IN')} ({a.paymentMode}
+                      {a.transactionReference ? ` • Txn #: ${a.transactionReference}` : ''}) — {a.status}
+                    </Typography>
+                  ))}
+                </Alert>
+              );
+            })()}
+
             <Grid container spacing={2} sx={{ mt: 1 }}>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <FormControl fullWidth size="small">
@@ -1100,6 +1158,33 @@ export default function CreateSalesInvoicePage() {
                   ₹{grandTotal.toLocaleString('en-IN')}
                 </Typography>
               </Box>
+
+              {(() => {
+                const totalAdv = dealAdvances.reduce((s, a) => s + Math.max(0, Number(a.advanceAmount || 0) - Number(a.adjustedAmount || 0)), 0);
+                const manualPaid = paidAmount !== '' ? (parseFloat(paidAmount) || 0) : 0;
+                const effectivePaid = paidAmount !== '' ? manualPaid : totalAdv;
+                const balAmt = Math.max(0, grandTotal - effectivePaid);
+                const txnList = dealAdvances.map(a => a.transactionReference).filter(Boolean).join(', ');
+                if (totalAdv <= 0 && paidAmount === '') return null;
+                return (
+                  <>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Advance / Paid Amount{txnList ? ` (Txn: ${txnList})` : (transactionNumber ? ` (Txn: ${transactionNumber})` : '')}:
+                      </Typography>
+                      <Typography variant="body2" fontWeight={700} color="primary.main">
+                        -₹{effectivePaid.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Typography variant="subtitle1" fontWeight={800}>Balance Amount:</Typography>
+                      <Typography variant="h6" fontWeight={900} color={balAmt > 0 ? 'warning.main' : 'success.main'}>
+                        ₹{balAmt.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                      </Typography>
+                    </Box>
+                  </>
+                );
+              })()}
             </Stack>
 
             <Stack direction="row" spacing={1.5} sx={{ mt: 3 }}>

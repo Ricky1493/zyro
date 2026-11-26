@@ -530,5 +530,79 @@ namespace CRMCommerce.API.Controllers
 
             return Ok(ApiResponse<dynamic>.Ok(new { id = taxInvId, invoiceNo = newInvNo }, "Proforma converted to Tax Invoice successfully."));
         }
+
+        // ── ACCOUNT / CUSTOMER 360 CRM HISTORY ────────────────────────────────
+        [HttpGet("customers/{customerId:int}/crm-history")]
+        public async Task<IActionResult> GetCustomerCrmHistory(int companyId, int customerId)
+        {
+            var data = await _crmSvc.GetCustomerCrmHistoryAsync(companyId, customerId);
+            return Ok(ApiResponse<CustomerCrmHistoryDto>.Ok(data));
+        }
+
+        // ── CENTRALIZED MULTI-ENTITY FOLLOW-UPS ───────────────────────────────
+        [HttpGet("entities/{entityType}/{entityId:int}/followups")]
+        public async Task<IActionResult> GetEntityFollowUps(int companyId, string entityType, int entityId)
+        {
+            var data = await _crmSvc.GetEntityFollowUpsAsync(companyId, entityType, entityId);
+            return Ok(ApiResponse<IEnumerable<CrmLeadFollowUpDto>>.Ok(data));
+        }
+
+        [HttpPost("entities/{entityType}/{entityId:int}/followups")]
+        public async Task<IActionResult> SaveEntityFollowUp(int companyId, string entityType, int entityId, [FromBody] CrmLeadFollowUpDto dto)
+        {
+            dto.CompanyId = companyId;
+            dto.EntityType = entityType;
+            dto.EntityId = entityId;
+            var err = await _crmSvc.SaveEntityFollowUpAsync(dto, GetUserId());
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Follow-up scheduled successfully."));
+        }
+
+        // ── CENTRALIZED MULTI-ENTITY DOCUMENTS ────────────────────────────────
+        [HttpGet("documents")]
+        public async Task<IActionResult> GetCentralDocuments(int companyId, [FromQuery] string entityType, [FromQuery] int entityId)
+        {
+            var data = await _crmSvc.GetCentralDocumentsAsync(companyId, entityType, entityId);
+            return Ok(ApiResponse<IEnumerable<CrmCentralDocumentDto>>.Ok(data));
+        }
+
+        [HttpPost("documents")]
+        public async Task<IActionResult> SaveCentralDocument(int companyId, [FromBody] SaveCrmCentralDocumentRequest req)
+        {
+            var (id, err) = await _crmSvc.SaveCentralDocumentAsync(companyId, req, GetUserId());
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<int>.Ok(id, "Document saved successfully."));
+        }
+
+        [HttpPost("documents/{id:int}/version")]
+        public async Task<IActionResult> UploadDocumentVersion(int companyId, int id, [FromBody] SaveCrmCentralDocumentRequest req)
+        {
+            var (newId, err) = await _crmSvc.SaveCentralDocumentAsync(companyId, req, GetUserId(), id);
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<int>.Ok(newId, "New document version uploaded."));
+        }
+
+        [HttpPost("documents/{id:int}/review")]
+        public async Task<IActionResult> ReviewCentralDocument(int companyId, int id, [FromBody] ReviewCrmDocumentRequest req)
+        {
+            var err = await _crmSvc.ReviewCentralDocumentAsync(companyId, id, req, GetUserId());
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Document review recorded."));
+        }
+
+        [HttpGet("documents/{id:int}/reviews")]
+        public async Task<IActionResult> GetDocumentReviews(int companyId, int id)
+        {
+            var data = await _crmSvc.GetDocumentReviewsAsync(companyId, id);
+            return Ok(ApiResponse<IEnumerable<CrmDocumentReviewDto>>.Ok(data));
+        }
+
+        [HttpDelete("documents/{id:int}")]
+        public async Task<IActionResult> DeleteCentralDocument(int companyId, int id)
+        {
+            var err = await _crmSvc.DeleteCentralDocumentAsync(companyId, id, GetUserId());
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Document deleted."));
+        }
     }
 }

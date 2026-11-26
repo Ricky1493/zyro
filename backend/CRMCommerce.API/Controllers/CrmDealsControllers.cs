@@ -223,5 +223,76 @@ namespace CRMCommerce.API.Controllers
         }
 
         #endregion
+
+        #region Deal Products
+
+        [HttpGet("deals/{dealId:int}/products")]
+        public async Task<IActionResult> GetDealProducts(int companyId, int dealId)
+        {
+            var data = await _dealsSvc.GetDealProductsAsync(companyId, dealId);
+            return Ok(ApiResponse<List<DealProductDto>>.Ok(data));
+        }
+
+        [HttpPost("deals/{dealId:int}/products")]
+        public async Task<IActionResult> SaveDealProduct(int companyId, int dealId, [FromBody] DealProductDto req)
+        {
+            var id = await _dealsSvc.SaveDealProductAsync(companyId, dealId, req);
+            return Ok(ApiResponse<int>.Ok(id, "Deal product added."));
+        }
+
+        [HttpDelete("deals/{dealId:int}/products/{rowId:int}")]
+        public async Task<IActionResult> DeleteDealProduct(int companyId, int dealId, int rowId)
+        {
+            var ok = await _dealsSvc.DeleteDealProductAsync(companyId, rowId);
+            if (!ok) return NotFound(ApiResponse<string>.Fail("Product row not found"));
+            return Ok(ApiResponse<string>.Ok("Product removed from deal."));
+        }
+
+        #endregion
+
+        #region Financial Summary, Advance Payments & Settlements
+
+        [HttpGet("deals/{dealId:int}/financial-summary")]
+        public async Task<IActionResult> GetDealFinancialSummary(int companyId, int dealId)
+        {
+            var data = await _dealsSvc.GetDealFinancialSummaryAsync(companyId, dealId);
+            return Ok(ApiResponse<DealFinancialSummaryDto>.Ok(data));
+        }
+
+        [HttpPost("deals/{dealId:int}/advances")]
+        public async Task<IActionResult> RecordAdvancePayment(int companyId, int dealId, [FromBody] RecordAdvancePaymentRequest req)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var (id, err) = await _dealsSvc.RecordAdvancePaymentAsync(companyId, dealId, req, GetUserId());
+            if (!string.IsNullOrEmpty(err)) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<int>.Ok(id, "Advance payment recorded (Pending verification)."));
+        }
+
+        [HttpPost("advances/{advanceId:int}/verify")]
+        public async Task<IActionResult> VerifyAdvancePayment(int companyId, int advanceId, [FromBody] VerifyAdvancePaymentRequest req)
+        {
+            var (ok, err) = await _dealsSvc.VerifyAdvancePaymentAsync(companyId, advanceId, req, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok($"Advance payment marked as {req.Status}."));
+        }
+
+        [HttpPost("advances/{advanceId:int}/adjust")]
+        public async Task<IActionResult> AdjustAdvance(int companyId, int advanceId, [FromBody] AdjustAdvanceRequest req)
+        {
+            var (ok, err) = await _dealsSvc.AdjustAdvanceAgainstInvoiceAsync(companyId, advanceId, req, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok("Advance adjusted against invoice successfully."));
+        }
+
+        [HttpPost("deals/{dealId:int}/payments/{paymentId:int}/reverse")]
+        public async Task<IActionResult> ReverseOrRefundPayment(int companyId, int dealId, int paymentId, [FromBody] ReversePaymentRequest req)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            var (ok, err) = await _dealsSvc.ReverseOrRefundPaymentAsync(companyId, dealId, paymentId, req, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok($"Payment {req.ActionType} processed successfully."));
+        }
+
+        #endregion
     }
 }

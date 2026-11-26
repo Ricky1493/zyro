@@ -453,12 +453,19 @@ namespace CRMCommerce.DAL.Repositories
             p.Add("p_id", id);
             p.Add("p_invoice_id", id);
 
-            using var multi = await connection.QueryMultipleAsync("sp_Bill_SalesInvoice_GetById", p, commandType: CommandType.StoredProcedure);
-            var invoice = await multi.ReadFirstOrDefaultAsync<SalesInvoiceDto>();
+            SalesInvoiceDto invoice = null;
+            using (var multi = await connection.QueryMultipleAsync("sp_Bill_SalesInvoice_GetById", p, commandType: CommandType.StoredProcedure))
+            {
+                invoice = await multi.ReadFirstOrDefaultAsync<SalesInvoiceDto>();
+                if (invoice != null)
+                {
+                    var items = await multi.ReadAsync<SalesInvoiceItemDto>();
+                    invoice.Items = items.ToList();
+                }
+            }
+
             if (invoice != null)
             {
-                var items = await multi.ReadAsync<SalesInvoiceItemDto>();
-                invoice.Items = items.ToList();
                 invoice.Payments = (await connection.QueryAsync<InvoicePaymentDto>(@"
                     SELECT id AS Id, invoice_id AS InvoiceId, amount AS Amount, payment_mode AS PaymentMode,
                            transaction_number AS TransactionNumber, used_credit_limit AS UsedCreditLimit,
@@ -655,6 +662,64 @@ namespace CRMCommerce.DAL.Repositories
                 "User", userId);
 
             return (true, null);
+        }
+
+        public async Task<(bool Success, string Error)> DeleteSalesInvoiceAsync(int companyId, int invoiceId, int userId)
+        {
+            using var connection = new MySqlConnection(_connStr);
+            await connection.OpenAsync();
+            using var tran = connection.BeginTransaction();
+            try
+            {
+                var exists = await connection.ExecuteScalarAsync<int>(
+                    "SELECT COUNT(1) FROM bill_sales_invoices WHERE id = @invoiceId AND company_id = @companyId",
+                    new { invoiceId, companyId }, tran);
+                if (exists == 0)
+                    return (false, "Invoice not found.");
+
+                var adjs = (await connection.QueryAsync<(int AdvancePaymentId, decimal AdjustedAmount)>(
+                    "SELECT advance_payment_id AS AdvancePaymentId, adjusted_amount AS AdjustedAmount FROM crm_advance_adjustments WHERE invoice_id = @invoiceId AND company_id = @companyId",
+                    new { invoiceId, companyId }, tran)).ToList();
+
+                foreach (var adj in adjs)
+                {
+                    await connection.ExecuteAsync(
+                        "UPDATE crm_advance_payments SET adjusted_amount = GREATEST(0, adjusted_amount - @AdjustedAmount) WHERE id = @AdvancePaymentId AND company_id = @companyId",
+                        new { adj.AdjustedAmount, adj.AdvancePaymentId, companyId }, tran);
+                }
+
+                await connection.ExecuteAsync(
+                    "DELETE FROM crm_advance_adjustments WHERE invoice_id = @invoiceId AND company_id = @companyId",
+                    new { invoiceId, companyId }, tran);
+
+                await connection.ExecuteAsync(
+                    "DELETE FROM bill_invoice_payments WHERE invoice_id = @invoiceId AND company_id = @companyId",
+                    new { invoiceId, companyId }, tran);
+
+                await connection.ExecuteAsync(
+                    "DELETE FROM bill_sales_invoice_items WHERE invoice_id = @invoiceId",
+                    new { invoiceId }, tran);
+
+                try
+                {
+                    await connection.ExecuteAsync(
+                        "DELETE FROM bill_invoice_logs WHERE invoice_id = @invoiceId AND company_id = @companyId",
+                        new { invoiceId, companyId }, tran);
+                }
+                catch { }
+
+                await connection.ExecuteAsync(
+                    "DELETE FROM bill_sales_invoices WHERE id = @invoiceId AND company_id = @companyId",
+                    new { invoiceId, companyId }, tran);
+
+                tran.Commit();
+                return (true, null);
+            }
+            catch
+            {
+                tran.Rollback();
+                throw;
+            }
         }
 
         public async Task<IEnumerable<InvoiceLogDto>> GetInvoiceLogsAsync(int companyId, int invoiceId)

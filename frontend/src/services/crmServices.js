@@ -99,6 +99,7 @@ export const crmService = {
   getDealForecast: (companyId, params) => api.get(`/crm/${companyId}/deals/forecast`, { params }),
 
   getAccountContacts: (companyId, customerId) => api.get(`/crm/${companyId}/customers/${customerId}/contacts`),
+  getCustomerCrmHistory: (companyId, customerId) => api.get(`/crm/${companyId}/customers/${customerId}/crm-history`),
   saveAccountContact: (companyId, customerId, data, contactId = 0) => contactId === 0 || !contactId 
     ? api.post(`/crm/${companyId}/customers/${customerId}/contacts`, data)
     : api.put(`/crm/${companyId}/customers/${customerId}/contacts/${contactId}`, data),
@@ -111,6 +112,32 @@ export const crmService = {
   reviseQuotation: (companyId, id, data) => api.post(`/crm/${companyId}/quotes/${id}/revise`, data),
   getQuotationRevisions: (companyId, id) => api.get(`/crm/${companyId}/quotes/${id}/revisions`),
   updateQuotationStatus: (companyId, id, data) => api.patch(`/crm/${companyId}/quotes/${id}/status`, data),
+  submitQuoteForReview: (companyId, id) => api.post(`/crm/${companyId}/quotes/${id}/submit-review`),
+  reviewQuotation: (companyId, id, data) => api.post(`/crm/${companyId}/quotes/${id}/review`, data),
+  sendQuotation: (companyId, id, data) => api.post(`/crm/${companyId}/quotes/${id}/send`, data),
+  recordQuoteCommunication: (companyId, id, data) => api.post(`/crm/${companyId}/quotes/${id}/communications`, data),
+  getQuoteWorkflow: (companyId, id) => api.get(`/crm/${companyId}/quotes/${id}/workflow`),
   getPublicQuotation: (publicToken) => api.get(`/public/quotes/${publicToken}`),
   acceptPublicQuotation: (publicToken, data) => api.post(`/public/quotes/${publicToken}/accept`, data),
+  rejectPublicQuotation: (publicToken, data) => api.post(`/public/quotes/${publicToken}/reject`, data),
+
+  // Centralized Multi-Entity Follow-ups & Documents
+  getEntityFollowUps: (companyId, entityType, entityId) => api.get(`/crm/${companyId}/entities/${entityType}/${entityId}/followups`),
+  saveEntityFollowUp: (companyId, entityType, entityId, data) => api.post(`/crm/${companyId}/entities/${entityType}/${entityId}/followups`, data),
+  getCentralDocuments: (companyId, entityType, entityId) => api.get(`/crm/${companyId}/documents`, { params: { entityType, entityId } }),
+  saveCentralDocument: (companyId, data) => api.post(`/crm/${companyId}/documents`, data),
+  uploadDocumentVersion: (companyId, id, data) => api.post(`/crm/${companyId}/documents/${id}/version`, data),
+  reviewCentralDocument: (companyId, id, data) => api.post(`/crm/${companyId}/documents/${id}/review`, data),
+  getDocumentReviews: (companyId, id) => api.get(`/crm/${companyId}/documents/${id}/reviews`),
+  deleteCentralDocument: (companyId, id) => api.delete(`/crm/${companyId}/documents/${id}`),
+
+  // Deal Products, Advance Payments, Adjustments & Financial Summary
+  getDealProducts: (companyId, dealId) => api.get(`/crm/${companyId}/deals/${dealId}/products`),
+  saveDealProduct: (companyId, dealId, data) => api.post(`/crm/${companyId}/deals/${dealId}/products`, data),
+  deleteDealProduct: (companyId, dealId, rowId) => api.delete(`/crm/${companyId}/deals/${dealId}/products/${rowId}`),
+  getDealFinancialSummary: (companyId, dealId) => api.get(`/crm/${companyId}/deals/${dealId}/financial-summary`),
+  recordAdvancePayment: (companyId, dealId, data) => api.post(`/crm/${companyId}/deals/${dealId}/advances`, data),
+  verifyAdvancePayment: (companyId, advanceId, data) => api.post(`/crm/${companyId}/advances/${advanceId}/verify`, data),
+  adjustAdvance: (companyId, advanceId, data) => api.post(`/crm/${companyId}/advances/${advanceId}/adjust`, data),
+  reversePayment: (companyId, dealId, paymentId, data) => api.post(`/crm/${companyId}/deals/${dealId}/payments/${paymentId}/reverse`, data),
 };

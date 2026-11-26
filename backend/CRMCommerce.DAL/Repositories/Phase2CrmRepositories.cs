@@ -65,6 +65,28 @@ namespace CRMCommerce.DAL.Repositories
             int newId = parameters.Get<int?>("p_new_id") ?? 0;
             string error = parameters.Get<string>("p_error");
 
+            if (newId > 0 && string.IsNullOrEmpty(error))
+            {
+                const string qualSql = @"
+                    UPDATE crm_leads
+                    SET budget_amount = @BudgetAmount,
+                        purchase_timeline = @PurchaseTimeline,
+                        decision_maker_name = @DecisionMakerName,
+                        decision_maker_role = @DecisionMakerRole,
+                        product_interests = @ProductInterests
+                    WHERE id = @Id AND company_id = @CompanyId";
+                await connection.ExecuteAsync(qualSql, new
+                {
+                    Id = newId,
+                    CompanyId = dto.CompanyId,
+                    dto.BudgetAmount,
+                    dto.PurchaseTimeline,
+                    dto.DecisionMakerName,
+                    dto.DecisionMakerRole,
+                    dto.ProductInterests
+                });
+            }
+
             return (newId, error);
         }
 
@@ -90,6 +112,21 @@ namespace CRMCommerce.DAL.Repositories
                 // Documents (result set 5)
                 if (!multi.IsConsumed)
                     details.Documents = (await multi.ReadAsync<CrmLeadDocumentDto>()).ToList();
+
+                // Populate NextFollowUpDate on Lead DTO from upcoming/latest follow-up if not set by SP
+                if (details.Lead.NextFollowUpDate == null && details.FollowUps.Any())
+                {
+                    details.Lead.NextFollowUpDate = details.FollowUps
+                        .Where(f => f.NextFollowUpDate.HasValue && (string.IsNullOrEmpty(f.OutcomeStatus) || f.OutcomeStatus == "Pending"))
+                        .OrderByDescending(f => f.Id)
+                        .Select(f => f.NextFollowUpDate)
+                        .FirstOrDefault()
+                        ?? details.FollowUps
+                            .Where(f => f.NextFollowUpDate.HasValue)
+                            .OrderByDescending(f => f.Id)
+                            .Select(f => f.NextFollowUpDate)
+                            .FirstOrDefault();
+                }
             }
 
             return details;
@@ -493,9 +530,9 @@ namespace CRMCommerce.DAL.Repositories
                     COALESCE(SUM(CASE WHEN f.outcome_status = 'Completed' THEN 1 ELSE 0 END), 0) AS CompletedCount,
                     COUNT(1) AS TotalCount
                 FROM crm_lead_followups f
-                INNER JOIN crm_leads l ON l.id = f.lead_id
+                LEFT JOIN crm_leads l ON l.id = f.lead_id
                 WHERE f.company_id = @CompanyId
-                  AND (@EmpId = 0 OR l.assigned_employee_id = @EmpId)";
+                  AND (@EmpId = 0 OR COALESCE(f.assigned_employee_id, l.assigned_employee_id, f.created_by) = @EmpId)";
 
             var summary = await connection.QueryFirstOrDefaultAsync<FollowUpSummaryDto>(summarySql, new { CompanyId = companyId, EmpId = assignedEmployeeId }) ?? new FollowUpSummaryDto();
 
@@ -503,22 +540,23 @@ namespace CRMCommerce.DAL.Repositories
             {
                 "today" => " AND f.outcome_status = 'Pending' AND DATE(f.followup_date) = CURDATE()",
                 "overdue" => " AND f.outcome_status = 'Pending' AND DATE(f.followup_date) < CURDATE()",
+                "missed" => " AND f.outcome_status = 'Pending' AND DATE(f.followup_date) < DATE_SUB(CURDATE(), INTERVAL 1 DAY)",
                 "upcoming" => " AND f.outcome_status = 'Pending' AND DATE(f.followup_date) > CURDATE()",
                 "completed" => " AND f.outcome_status = 'Completed'",
                 _ => ""
             };
 
             var typeFilter = string.IsNullOrWhiteSpace(followupType) ? "" : " AND f.followup_type = @FollowUpType";
-            var searchFilter = string.IsNullOrWhiteSpace(search) ? "" : " AND (l.lead_name LIKE @Search OR l.mobile LIKE @Search OR l.company_name LIKE @Search OR f.remarks LIKE @Search)";
+            var searchFilter = string.IsNullOrWhiteSpace(search) ? "" : " AND (l.lead_name LIKE @Search OR l.mobile LIKE @Search OR l.company_name LIKE @Search OR f.remarks LIKE @Search OR f.purpose LIKE @Search)";
 
             int offset = Math.Max(0, (page - 1) * pageSize);
 
             var countSql = $@"
                 SELECT COUNT(1)
                 FROM crm_lead_followups f
-                INNER JOIN crm_leads l ON l.id = f.lead_id
+                LEFT JOIN crm_leads l ON l.id = f.lead_id
                 WHERE f.company_id = @CompanyId
-                  AND (@EmpId = 0 OR l.assigned_employee_id = @EmpId)
+                  AND (@EmpId = 0 OR COALESCE(f.assigned_employee_id, l.assigned_employee_id, f.created_by) = @EmpId)
                   {scopeFilter} {typeFilter} {searchFilter}";
 
             int totalMatching = await connection.ExecuteScalarAsync<int>(countSql, new {
@@ -533,9 +571,20 @@ namespace CRMCommerce.DAL.Repositories
                     f.id AS Id,
                     f.company_id AS CompanyId,
                     f.lead_id AS LeadId,
+                    f.followup_number AS FollowUpNumber,
+                    f.entity_type AS EntityType,
+                    f.entity_id AS EntityId,
+                    f.customer_id AS CustomerId,
                     f.followup_type AS FollowUpType,
                     f.followup_date AS FollowUpDate,
                     f.next_followup_date AS NextFollowUpDate,
+                    f.purpose AS Purpose,
+                    f.expected_outcome AS ExpectedOutcome,
+                    f.customer_response AS CustomerResponse,
+                    f.discussion_summary AS DiscussionSummary,
+                    f.interest_level AS InterestLevel,
+                    f.agreed_next_action AS AgreedNextAction,
+                    f.status AS Status,
                     f.remarks AS Remarks,
                     f.outcome_status AS OutcomeStatus,
                     f.outcome_remarks AS OutcomeRemarks,
@@ -543,21 +592,21 @@ namespace CRMCommerce.DAL.Repositories
                     f.priority AS Priority,
                     f.created_by AS CreatedBy,
                     f.created_at AS CreatedAt,
-                    l.lead_name AS LeadName,
+                    COALESCE(l.lead_name, CONCAT(f.entity_type, ' #', f.entity_id)) AS LeadName,
                     l.lead_code AS LeadCode,
                     l.company_name AS CustomerCompanyName,
                     l.mobile AS ContactMobile,
                     l.email AS ContactEmail,
                     l.status AS LeadStatus,
-                    l.assigned_employee_id AS AssignedEmployeeId,
+                    COALESCE(f.assigned_employee_id, l.assigned_employee_id) AS AssignedEmployeeId,
                     TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS AssignedEmployeeName,
                     TRIM(CONCAT(cu.first_name, ' ', COALESCE(cu.last_name, ''))) AS CreatedByName
                 FROM crm_lead_followups f
-                INNER JOIN crm_leads l ON l.id = f.lead_id
-                LEFT JOIN company_users u ON u.id = l.assigned_employee_id
+                LEFT JOIN crm_leads l ON l.id = f.lead_id
+                LEFT JOIN company_users u ON u.id = COALESCE(f.assigned_employee_id, l.assigned_employee_id)
                 LEFT JOIN company_users cu ON cu.id = f.created_by
                 WHERE f.company_id = @CompanyId
-                  AND (@EmpId = 0 OR l.assigned_employee_id = @EmpId)
+                  AND (@EmpId = 0 OR COALESCE(f.assigned_employee_id, l.assigned_employee_id, f.created_by) = @EmpId)
                   {scopeFilter} {typeFilter} {searchFilter}
                 ORDER BY 
                   CASE WHEN f.outcome_status = 'Pending' THEN 0 ELSE 1 END,
@@ -594,13 +643,22 @@ namespace CRMCommerce.DAL.Repositories
                 UPDATE crm_lead_followups
                 SET outcome_status = @OutcomeStatus,
                     outcome_remarks = @OutcomeRemarks,
+                    customer_response = COALESCE(@CustomerResponse, customer_response),
+                    discussion_summary = COALESCE(@DiscussionSummary, discussion_summary),
+                    interest_level = COALESCE(@InterestLevel, interest_level),
+                    agreed_next_action = COALESCE(@AgreedNextAction, agreed_next_action),
+                    status = 'Completed',
                     completed_at = NOW()
                 WHERE id = @Id AND company_id = @CompanyId",
                 new {
                     Id = followUpId,
                     CompanyId = companyId,
                     OutcomeStatus = dto.OutcomeStatus ?? "Completed",
-                    OutcomeRemarks = dto.OutcomeRemarks
+                    OutcomeRemarks = dto.OutcomeRemarks ?? dto.DiscussionSummary,
+                    dto.CustomerResponse,
+                    dto.DiscussionSummary,
+                    dto.InterestLevel,
+                    dto.AgreedNextAction
                 });
 
             if (!string.IsNullOrWhiteSpace(dto.LeadStatus))
@@ -921,6 +979,321 @@ namespace CRMCommerce.DAL.Repositories
                 new { proformaId, companyId });
 
             return (taxInvId, newInvNo, null);
+        }
+
+        public async Task<CustomerCrmHistoryDto> GetCustomerCrmHistoryAsync(int companyId, int customerId)
+        {
+            using var connection = CreateConnection();
+            var result = new CustomerCrmHistoryDto { CustomerId = customerId };
+
+            result.Contacts = (await connection.QueryAsync<CustomerContactHistoryDto>(@"
+                SELECT id AS Id, full_name AS FullName, email AS Email, mobile AS Mobile,
+                       designation AS Designation, department AS Department, is_primary AS IsPrimary
+                FROM crm_account_contacts
+                WHERE company_id = @companyId AND customer_id = @customerId
+                ORDER BY is_primary DESC, id DESC", new { companyId, customerId })).ToList();
+
+            result.Leads = (await connection.QueryAsync<CustomerLeadHistoryDto>(@"
+                SELECT l.id AS Id, l.lead_code AS LeadCode, l.lead_name AS LeadName, l.status AS Status,
+                       l.source AS Source, l.budget_amount AS BudgetAmount, l.created_at AS CreatedAt,
+                       l.converted_at AS ConvertedAt, l.converted_deal_id AS ConvertedDealId,
+                       TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS AssignedToName
+                FROM crm_leads l
+                LEFT JOIN company_users u ON l.assigned_employee_id = u.id
+                WHERE l.company_id = @companyId
+                  AND (l.converted_account_id = @customerId
+                       OR l.id IN (SELECT ch.lead_id FROM crm_lead_conversion_history ch WHERE ch.company_id = @companyId AND ch.customer_id = @customerId)
+                       OR l.mobile = (SELECT mobile FROM customers WHERE id = @customerId LIMIT 1))
+                ORDER BY l.id DESC", new { companyId, customerId })).ToList();
+
+            result.Deals = (await connection.QueryAsync<CustomerDealHistoryDto>(@"
+                SELECT d.id AS Id, d.deal_code AS DealCode, d.deal_name AS DealName, d.deal_value AS DealValue,
+                       d.status AS Status, d.win_probability AS WinProbability, d.expected_close_date AS ExpectedCloseDate,
+                       s.stage_name AS StageName, p.pipeline_name AS PipelineName,
+                       TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS OwnerName,
+                       d.created_at AS CreatedAt
+                FROM crm_deals d
+                LEFT JOIN crm_pipeline_stages s ON d.stage_id = s.id
+                LEFT JOIN crm_pipelines p ON d.pipeline_id = p.id
+                LEFT JOIN company_users u ON d.deal_owner_id = u.id
+                WHERE d.company_id = @companyId AND d.customer_id = @customerId
+                ORDER BY d.id DESC", new { companyId, customerId })).ToList();
+
+            result.FollowUps = (await connection.QueryAsync<CustomerFollowUpHistoryDto>(@"
+                SELECT f.id AS Id, f.lead_id AS LeadId, f.followup_type AS FollowUpType,
+                       f.followup_date AS FollowUpDate, f.next_followup_date AS NextFollowUpDate,
+                       COALESCE(NULLIF(f.outcome_status, ''), f.status, 'Pending') AS OutcomeStatus,
+                       COALESCE(NULLIF(f.remarks, ''), f.purpose) AS Remarks,
+                       COALESCE(l.lead_name, d.deal_name, CONCAT(f.entity_type, ' #', f.entity_id)) AS LeadName,
+                       COALESCE(l.lead_code, d.deal_code, f.followup_number) AS LeadCode
+                FROM crm_lead_followups f
+                LEFT JOIN crm_leads l ON f.lead_id = l.id OR (f.entity_type = 'Lead' AND f.entity_id = l.id)
+                LEFT JOIN crm_deals d ON f.entity_type = 'Deal' AND f.entity_id = d.id
+                WHERE f.company_id = @companyId
+                  AND (f.customer_id = @customerId
+                       OR l.converted_account_id = @customerId
+                       OR d.customer_id = @customerId
+                       OR l.mobile = (SELECT mobile FROM customers WHERE id = @customerId LIMIT 1))
+                ORDER BY f.id DESC", new { companyId, customerId })).ToList();
+
+            result.Quotations = (await connection.QueryAsync<CustomerQuotationHistoryDto>(@"
+                SELECT q.id AS Id, q.quote_number AS QuoteNumber, q.revision_number AS RevisionNumber,
+                       q.deal_id AS DealId, d.deal_name AS DealName, d.deal_code AS DealCode,
+                       q.grand_total AS GrandTotal, q.status AS Status, q.valid_until AS ValidUntil,
+                       q.created_at AS CreatedAt
+                FROM crm_quotations q
+                LEFT JOIN crm_deals d ON q.deal_id = d.id
+                WHERE q.company_id = @companyId AND q.customer_id = @customerId
+                ORDER BY q.id DESC", new { companyId, customerId })).ToList();
+
+            result.Documents = (await connection.QueryAsync<CustomerDocumentHistoryDto>(@"
+                SELECT doc.id AS Id,
+                       CASE WHEN doc.entity_type = 'Lead' THEN doc.entity_id ELSE NULL END AS LeadId,
+                       doc.document_name AS FileName,
+                       doc.file_url AS FileUrl,
+                       COALESCE(NULLIF(doc.file_type, ''), doc.category, 'Document') AS FileType,
+                       doc.uploaded_at AS CreatedAt
+                FROM crm_documents doc
+                LEFT JOIN crm_leads l ON doc.entity_type = 'Lead' AND doc.entity_id = l.id
+                LEFT JOIN crm_deals d ON doc.entity_type = 'Deal' AND doc.entity_id = d.id
+                WHERE doc.company_id = @companyId
+                  AND (doc.customer_id = @customerId
+                       OR l.converted_account_id = @customerId
+                       OR d.customer_id = @customerId)
+                ORDER BY doc.id DESC", new { companyId, customerId })).ToList();
+
+            result.Invoices = (await connection.QueryAsync<CustomerInvoiceHistoryDto>(@"
+                SELECT i.id AS Id, i.invoice_no AS InvoiceNo, i.invoice_type AS InvoiceType,
+                       i.invoice_date AS InvoiceDate, i.due_date AS DueDate, i.grand_total AS GrandTotal,
+                       i.paid_amount AS PaidAmount, i.balance_amount AS BalanceAmount,
+                       i.status AS Status, i.payment_status AS PaymentStatus, i.validation_status AS ValidationStatus,
+                       i.deal_id AS DealId, i.quote_id AS QuoteId, i.public_token AS PublicToken
+                FROM bill_sales_invoices i
+                WHERE i.company_id = @companyId AND i.customer_id = @customerId
+                ORDER BY i.id DESC", new { companyId, customerId })).ToList();
+
+            result.Payments = (await connection.QueryAsync<CustomerPaymentHistoryDto>(@"
+                SELECT p.id AS Id, p.invoice_id AS InvoiceId, i.invoice_no AS InvoiceNo,
+                       p.amount AS Amount, p.payment_mode AS PaymentMode, p.transaction_number AS TransactionNumber,
+                       p.validation_status AS ValidationStatus, p.remarks AS Remarks, p.created_at AS CreatedAt
+                FROM bill_invoice_payments p
+                JOIN bill_sales_invoices i ON p.invoice_id = i.id
+                WHERE p.company_id = @companyId AND i.customer_id = @customerId
+                ORDER BY p.id DESC", new { companyId, customerId })).ToList();
+
+            foreach (var d in result.Deals)
+            {
+                if (d.Status == "Won")
+                    result.TotalWonDealValue += d.DealValue;
+            }
+            foreach (var inv in result.Invoices)
+            {
+                if (inv.Status != "Cancelled" && inv.InvoiceType != "Proforma Invoice")
+                {
+                    result.TotalInvoicedAmount += inv.GrandTotal;
+                    result.TotalPaidAmount += inv.PaidAmount;
+                    result.OutstandingReceivables += inv.BalanceAmount;
+                }
+            }
+
+            return result;
+        }
+
+        // ─────────────────────────────────────────────────────────────
+        // CENTRALIZED MULTI-ENTITY FOLLOW-UPS & DOCUMENTS
+        // ─────────────────────────────────────────────────────────────
+        public async Task<IEnumerable<CrmLeadFollowUpDto>> GetEntityFollowUpsAsync(int companyId, string entityType, int entityId)
+        {
+            using var connection = CreateConnection();
+            const string sql = @"
+                SELECT f.id AS Id, f.company_id AS CompanyId, f.lead_id AS LeadId,
+                       f.followup_number AS FollowUpNumber, f.entity_type AS EntityType, f.entity_id AS EntityId,
+                       f.customer_id AS CustomerId, f.followup_type AS FollowUpType, f.followup_date AS FollowUpDate,
+                       f.next_followup_date AS NextFollowUpDate, f.purpose AS Purpose, f.expected_outcome AS ExpectedOutcome,
+                       f.customer_response AS CustomerResponse, f.discussion_summary AS DiscussionSummary,
+                       f.interest_level AS InterestLevel, f.agreed_next_action AS AgreedNextAction,
+                       f.status AS Status, f.remarks AS Remarks, f.outcome_status AS OutcomeStatus,
+                       f.outcome_remarks AS OutcomeRemarks, f.completed_at AS CompletedAt, f.priority AS Priority,
+                       f.assigned_employee_id AS AssignedEmployeeId, f.created_by AS CreatedBy, f.created_at AS CreatedAt,
+                       TRIM(CONCAT(cu.first_name, ' ', COALESCE(cu.last_name, ''))) AS CreatedByName,
+                       TRIM(CONCAT(au.first_name, ' ', COALESCE(au.last_name, ''))) AS AssignedEmployeeName
+                FROM crm_lead_followups f
+                LEFT JOIN company_users cu ON f.created_by = cu.id
+                LEFT JOIN company_users au ON f.assigned_employee_id = au.id
+                LEFT JOIN crm_leads dl ON @entityType = 'Deal' AND dl.converted_deal_id = @entityId AND dl.company_id = @companyId
+                WHERE f.company_id = @companyId
+                  AND ((f.entity_type = @entityType AND f.entity_id = @entityId)
+                       OR (@entityType = 'Lead' AND f.lead_id = @entityId)
+                       OR (@entityType = 'Deal' AND dl.id IS NOT NULL AND ((f.entity_type = 'Lead' AND f.entity_id = dl.id) OR f.lead_id = dl.id)))
+                ORDER BY f.followup_date DESC, f.id DESC";
+            return await connection.QueryAsync<CrmLeadFollowUpDto>(sql, new { companyId, entityType, entityId });
+        }
+
+        public async Task<string> SaveEntityFollowUpAsync(CrmLeadFollowUpDto dto, int userId)
+        {
+            using var connection = CreateConnection();
+            var fuNumber = $"FU-{DateTime.UtcNow:yyMM}-{new Random().Next(1000, 9999)}";
+            int leadIdVal = dto.EntityType == "Lead" ? (dto.EntityId ?? dto.LeadId) : dto.LeadId;
+            const string sql = @"
+                INSERT INTO crm_lead_followups (
+                    company_id, lead_id, followup_number, entity_type, entity_id, customer_id,
+                    assigned_employee_id, followup_type, followup_date, next_followup_date,
+                    purpose, expected_outcome, remarks, priority, status, outcome_status, created_by
+                ) VALUES (
+                    @CompanyId, @LeadId, @FollowUpNumber, @EntityType, @EntityId, @CustomerId,
+                    @AssignedEmployeeId, @FollowUpType, @FollowUpDate, @NextFollowUpDate,
+                    @Purpose, @ExpectedOutcome, @Remarks, @Priority, 'Scheduled', 'Pending', @UserId
+                )";
+            await connection.ExecuteAsync(sql, new
+            {
+                dto.CompanyId,
+                LeadId = leadIdVal > 0 ? (int?)leadIdVal : null,
+                FollowUpNumber = fuNumber,
+                EntityType = dto.EntityType ?? "Lead",
+                EntityId = dto.EntityId ?? dto.LeadId,
+                dto.CustomerId,
+                AssignedEmployeeId = dto.AssignedEmployeeId ?? userId,
+                FollowUpType = dto.FollowUpType ?? "Phone Call",
+                dto.FollowUpDate,
+                dto.NextFollowUpDate,
+                dto.Purpose,
+                dto.ExpectedOutcome,
+                dto.Remarks,
+                Priority = dto.Priority ?? "Medium",
+                UserId = userId
+            });
+            return string.Empty;
+        }
+
+        public async Task<IEnumerable<CrmCentralDocumentDto>> GetCentralDocumentsAsync(int companyId, string entityType, int entityId)
+        {
+            using var connection = CreateConnection();
+            const string sql = @"
+                SELECT d.id AS Id, d.company_id AS CompanyId, d.document_number AS DocumentNumber,
+                       d.entity_type AS EntityType, d.entity_id AS EntityId, d.customer_id AS CustomerId,
+                       d.document_name AS DocumentName, d.category AS Category, d.file_url AS FileUrl,
+                       d.file_type AS FileType, d.file_size AS FileSize, d.document_status AS DocumentStatus,
+                       d.expiry_date AS ExpiryDate, d.version AS Version, d.parent_document_id AS ParentDocumentId,
+                       d.remarks AS Remarks, d.uploaded_by AS UploadedBy, d.uploaded_at AS UploadedAt,
+                       TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS UploadedByName
+                FROM crm_documents d
+                LEFT JOIN company_users u ON d.uploaded_by = u.id
+                LEFT JOIN crm_leads dl ON @entityType = 'Deal' AND dl.converted_deal_id = @entityId AND dl.company_id = @companyId
+                WHERE d.company_id = @companyId
+                  AND ((d.entity_type = @entityType AND d.entity_id = @entityId)
+                       OR (@entityType = 'Deal' AND dl.id IS NOT NULL AND d.entity_type = 'Lead' AND d.entity_id = dl.id))
+                ORDER BY d.id DESC";
+            return await connection.QueryAsync<CrmCentralDocumentDto>(sql, new { companyId, entityType, entityId });
+        }
+
+        public async Task<(int Id, string Error)> SaveCentralDocumentAsync(int companyId, SaveCrmCentralDocumentRequest req, int userId, int? parentDocumentId = null)
+        {
+            using var connection = CreateConnection();
+            int nextVersion = 1;
+            string docNum = $"DOC-{DateTime.UtcNow:yyMM}-{new Random().Next(1000, 9999)}";
+            if (parentDocumentId.HasValue && parentDocumentId.Value > 0)
+            {
+                var parent = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                    "SELECT document_number, version, entity_type, entity_id, customer_id, category FROM crm_documents WHERE id = @pid AND company_id = @companyId",
+                    new { pid = parentDocumentId.Value, companyId });
+                if (parent == null) return (0, "Original document not found.");
+                nextVersion = (int)parent.version + 1;
+                docNum = (string)parent.document_number;
+                req.EntityType = (string)parent.entity_type;
+                req.EntityId = Convert.ToInt32(parent.entity_id);
+                req.CustomerId ??= parent.customer_id != null ? Convert.ToInt32(parent.customer_id) : null;
+                if (string.IsNullOrWhiteSpace(req.Category)) req.Category = (string)parent.category;
+            }
+
+            const string sql = @"
+                INSERT INTO crm_documents (
+                    company_id, document_number, entity_type, entity_id, customer_id,
+                    document_name, category, file_url, file_type, file_size, document_status,
+                    expiry_date, version, parent_document_id, remarks, uploaded_by
+                ) VALUES (
+                    @CompanyId, @DocNum, @EntityType, @EntityId, @CustomerId,
+                    @DocumentName, @Category, @FileUrl, @FileType, @FileSize, @DocumentStatus,
+                    @ExpiryDate, @Version, @ParentDocumentId, @Remarks, @UserId
+                );
+                SELECT LAST_INSERT_ID();";
+
+            int newId = await connection.ExecuteScalarAsync<int>(sql, new
+            {
+                CompanyId = companyId,
+                DocNum = docNum,
+                req.EntityType,
+                req.EntityId,
+                req.CustomerId,
+                req.DocumentName,
+                req.Category,
+                req.FileUrl,
+                req.FileType,
+                req.FileSize,
+                DocumentStatus = string.IsNullOrWhiteSpace(req.FileUrl) ? "Required" : (req.DocumentStatus ?? "Received"),
+                req.ExpiryDate,
+                Version = nextVersion,
+                ParentDocumentId = parentDocumentId,
+                req.Remarks,
+                UserId = userId
+            });
+            return (newId, string.Empty);
+        }
+
+        public async Task<string> ReviewCentralDocumentAsync(int companyId, int docId, ReviewCrmDocumentRequest req, int userId)
+        {
+            using var connection = CreateConnection();
+            var exists = await connection.ExecuteScalarAsync<int>(
+                "SELECT COUNT(1) FROM crm_documents WHERE id = @docId AND company_id = @companyId",
+                new { docId, companyId });
+            if (exists == 0) return "Document not found.";
+
+            await connection.ExecuteAsync(
+                "UPDATE crm_documents SET document_status = @ReviewStatus WHERE id = @docId AND company_id = @companyId",
+                new { req.ReviewStatus, docId, companyId });
+
+            await connection.ExecuteAsync(@"
+                INSERT INTO crm_document_reviews (company_id, document_id, review_status, review_remarks, reviewed_by)
+                VALUES (@companyId, @docId, @ReviewStatus, @ReviewRemarks, @userId)",
+                new { companyId, docId, req.ReviewStatus, req.ReviewRemarks, userId });
+
+            return string.Empty;
+        }
+
+        public async Task<string> DeleteCentralDocumentAsync(int companyId, int docId, int userId)
+        {
+            using var connection = CreateConnection();
+            var doc = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "SELECT uploaded_by FROM crm_documents WHERE id = @docId AND company_id = @companyId",
+                new { docId, companyId });
+            if (doc == null) return "Document not found.";
+
+            int? uploadedBy = doc.uploaded_by != null ? Convert.ToInt32(doc.uploaded_by) : null;
+            if (!uploadedBy.HasValue || uploadedBy.Value != userId)
+                return "Only the user who uploaded this document can delete it.";
+
+            await connection.ExecuteAsync(
+                "DELETE FROM crm_document_reviews WHERE document_id = @docId AND company_id = @companyId",
+                new { docId, companyId });
+
+            await connection.ExecuteAsync(
+                "DELETE FROM crm_documents WHERE id = @docId AND company_id = @companyId",
+                new { docId, companyId });
+
+            return string.Empty;
+        }
+
+        public async Task<IEnumerable<CrmDocumentReviewDto>> GetDocumentReviewsAsync(int companyId, int docId)
+        {
+            using var connection = CreateConnection();
+            const string sql = @"
+                SELECT r.id AS Id, r.document_id AS DocumentId, r.review_status AS ReviewStatus,
+                       r.review_remarks AS ReviewRemarks, r.reviewed_by AS ReviewedBy, r.reviewed_at AS ReviewedAt,
+                       TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS ReviewedByName
+                FROM crm_document_reviews r
+                LEFT JOIN company_users u ON r.reviewed_by = u.id
+                WHERE r.company_id = @companyId AND r.document_id = @docId
+                ORDER BY r.reviewed_at DESC";
+            return await connection.QueryAsync<CrmDocumentReviewDto>(sql, new { companyId, docId });
         }
     }
 }

@@ -5,7 +5,8 @@ import {
   Box, Card, CardContent, Typography, Button, IconButton, Chip, Alert,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Grid, Divider, CircularProgress, Dialog, DialogTitle, DialogContent,
-  DialogActions, TextField, Tooltip, useTheme, alpha
+  DialogActions, TextField, Tooltip, FormControl, InputLabel, Select, MenuItem,
+  useTheme, alpha
 } from '@mui/material';
 import {
   ArrowBack, Print, Share, WhatsApp, ContentCopy, History, CheckCircle,
@@ -14,6 +15,8 @@ import {
 import toast from 'react-hot-toast';
 import PageHeader from '../../../components/common/PageHeader';
 import { crmService } from '../../../services/crmServices';
+import CentralFollowUpPanel from '../../../components/crm/CentralFollowUpPanel';
+import DocumentChecklistPanel from '../../../components/crm/DocumentChecklistPanel';
 import { companyService } from '../../../services/apiServices';
 import { getFullAssetUrl } from '../../../services/api';
 
@@ -77,12 +80,36 @@ export default function QuotationDetailPage() {
   const [quote, setQuote] = useState(null);
   const [companyInfo, setCompanyInfo] = useState(null);
   const [revisions, setRevisions] = useState([]);
+  const [workflow, setWorkflow] = useState({ reviews: [], communications: [] });
 
   // Revise Dialog
   const [reviseModalOpen, setReviseModalOpen] = useState(false);
   const [revising, setRevising] = useState(false);
   const [reviseDiscountPercent, setReviseDiscountPercent] = useState(10);
   const [reviseNotes, setReviseNotes] = useState('Revised quote offering commercial enterprise discount.');
+
+  // Review Dialog
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewForm, setReviewForm] = useState({ reviewStatus: 'Approved', comments: '' });
+  const [reviewing, setReviewing] = useState(false);
+
+  // Send / Communication Dialog
+  const [sendOpen, setSendOpen] = useState(false);
+  const [isNegotiationLog, setIsNegotiationLog] = useState(false);
+  const [commForm, setCommForm] = useState({
+    channel: 'Email',
+    recipient: '',
+    subject: '',
+    messageSummary: '',
+    customerResponse: '',
+    negotiationRemarks: '',
+    markAsNegotiation: false
+  });
+  const [sending, setSending] = useState(false);
+
+  // Compare Revisions Dialog
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareRevId, setCompareRevId] = useState('');
 
   const loadQuote = async () => {
     setLoading(true);
@@ -103,9 +130,13 @@ export default function QuotationDetailPage() {
       }
 
       if (data?.id) {
-        const revRes = await crmService.getQuotationRevisions(companyId, data.id);
+        const [revRes, wfRes] = await Promise.all([
+          crmService.getQuotationRevisions(companyId, data.id),
+          crmService.getQuoteWorkflow(companyId, data.id).catch(() => ({ data: { data: { reviews: [], communications: [] } } }))
+        ]);
         const revList = revRes.data?.data || revRes.data || [];
         setRevisions(Array.isArray(revList) ? revList : []);
+        setWorkflow(wfRes.data?.data || { reviews: [], communications: [] });
       }
     } catch (err) {
       console.error(err);
@@ -138,19 +169,90 @@ export default function QuotationDetailPage() {
   const handleCreateRevision = async () => {
     setRevising(true);
     try {
+      const disc = Number(reviseDiscountPercent) || 0;
+      const revisedItems = (quote.items || []).map(it => ({
+        ...it,
+        discountPercent: disc
+      }));
       const payload = {
-        discountPercent: Number(reviseDiscountPercent),
-        notes: reviseNotes
+        validUntil: quote.validUntil || new Date(Date.now() + 30 * 86400000).toISOString(),
+        termsConditions: quote.termsConditions,
+        paymentTerms: quote.paymentTerms,
+        deliveryTerms: quote.deliveryTerms,
+        warrantyTerms: quote.warrantyTerms,
+        additionalDiscount: quote.additionalDiscount || 0,
+        shippingCharges: quote.shippingCharges || 0,
+        otherCharges: quote.otherCharges || 0,
+        items: revisedItems,
+        revisionReason: reviseNotes,
+        revisionRemarks: reviseNotes
       };
       const res = await crmService.reviseQuotation(companyId, quote.id, payload);
-      const newQuoteId = res.data?.data || res.data;
-      toast.success('New revision created successfully! 🚀');
+      const newQuoteId = res.data?.data?.id || res.data?.id || res.data?.data;
+      toast.success('New revision created successfully!');
       setReviseModalOpen(false);
       navigate(`/ca/crm/quotes/${newQuoteId}`);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to create revision');
     } finally {
       setRevising(false);
+    }
+  };
+
+  const handleSubmitForReview = async () => {
+    try {
+      await crmService.submitQuoteForReview(companyId, quote.id);
+      toast.success('Quotation submitted for internal review');
+      loadQuote();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to submit for review');
+    }
+  };
+
+  const handleReviewSubmit = async () => {
+    setReviewing(true);
+    try {
+      await crmService.reviewQuotation(companyId, quote.id, reviewForm);
+      toast.success(`Quotation marked as ${reviewForm.reviewStatus}`);
+      setReviewOpen(false);
+      loadQuote();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Review failed');
+    } finally {
+      setReviewing(false);
+    }
+  };
+
+  const openSendModal = (negotiationOnly = false) => {
+    setIsNegotiationLog(negotiationOnly);
+    setCommForm({
+      channel: 'Email',
+      recipient: quote.customerEmail || quote.customerMobile || '',
+      subject: `Commercial Proposal #${quote.quoteNumber} (Rev ${quote.revisionNumber})`,
+      messageSummary: negotiationOnly ? '' : `Shared commercial proposal #${quote.quoteNumber} for review.`,
+      customerResponse: '',
+      negotiationRemarks: '',
+      markAsNegotiation: negotiationOnly
+    });
+    setSendOpen(true);
+  };
+
+  const handleSendOrLogComm = async () => {
+    setSending(true);
+    try {
+      if (isNegotiationLog) {
+        await crmService.recordQuoteCommunication(companyId, quote.id, commForm);
+        toast.success('Customer communication logged');
+      } else {
+        await crmService.sendQuotation(companyId, quote.id, commForm);
+        toast.success('Quotation sent and locked');
+      }
+      setSendOpen(false);
+      loadQuote();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Action failed');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -298,6 +400,65 @@ export default function QuotationDetailPage() {
               >
                 Create Revision
               </Button>
+              {(quote.status === 'Draft' || quote.status === 'Changes Required') && (
+                <Button
+                  variant="outlined"
+                  color="secondary"
+                  onClick={handleSubmitForReview}
+                  size="small"
+                  sx={{ borderRadius: 1 }}
+                >
+                  Submit for Review
+                </Button>
+              )}
+              {(quote.status === 'Pending Review' || quote.status === 'PendingApproval') && (
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  startIcon={<Check />}
+                  onClick={() => setReviewOpen(true)}
+                  size="small"
+                  sx={{ borderRadius: 1 }}
+                >
+                  Review / Approve
+                </Button>
+              )}
+              {(quote.status === 'Draft' || quote.status === 'Approved') && (
+                <Button
+                  variant="contained"
+                  color="info"
+                  onClick={() => openSendModal(false)}
+                  size="small"
+                  sx={{ borderRadius: 1 }}
+                >
+                  Send to Client
+                </Button>
+              )}
+              {['Sent', 'Viewed', 'Negotiation'].includes(quote.status) && (
+                <Button
+                  variant="outlined"
+                  color="info"
+                  onClick={() => openSendModal(true)}
+                  size="small"
+                  sx={{ borderRadius: 1 }}
+                >
+                  Log Negotiation
+                </Button>
+              )}
+              {revisions.length > 1 && (
+                <Button
+                  variant="outlined"
+                  onClick={() => {
+                    const other = revisions.find(r => r.id !== quote.id);
+                    setCompareRevId(other ? other.id : '');
+                    setCompareOpen(true);
+                  }}
+                  size="small"
+                  sx={{ borderRadius: 1 }}
+                >
+                  Compare Revisions
+                </Button>
+              )}
               <Button
                 variant="contained"
                 color="success"
@@ -818,6 +979,160 @@ export default function QuotationDetailPage() {
           <Button variant="contained" onClick={handleCreateRevision} disabled={revising}>
             {revising ? 'Cloning Revision...' : 'Generate Revision'}
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Review & Communication History + Follow-Ups + Documents (No Print) */}
+      <Box className="no-print" sx={{ mt: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
+        {(workflow.reviews?.length > 0 || workflow.communications?.length > 0) && (
+          <Card sx={{ p: 3, borderRadius: 1 }}>
+            <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}>
+              Internal Review & Customer Communication History
+            </Typography>
+            {workflow.reviews?.length > 0 && (
+              <Box sx={{ mb: 2.5 }}>
+                <Typography variant="caption" fontWeight={800} color="text.secondary">INTERNAL REVIEWS & APPROVALS</Typography>
+                {workflow.reviews.map(r => (
+                  <Box key={r.id} sx={{ p: 1.5, mt: 1, borderRadius: 1, border: '1px solid #e2e8f0' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <Chip label={r.reviewStatus} size="small" color={r.reviewStatus === 'Approved' ? 'success' : r.reviewStatus === 'Rejected' ? 'error' : 'warning'} />
+                      <Typography variant="caption" color="text.secondary">{r.reviewerName} • {new Date(r.reviewedAt).toLocaleString()}</Typography>
+                    </Box>
+                    {r.comments && <Typography variant="body2" sx={{ mt: 0.5 }}>{r.comments}</Typography>}
+                  </Box>
+                ))}
+              </Box>
+            )}
+            {workflow.communications?.length > 0 && (
+              <Box>
+                <Typography variant="caption" fontWeight={800} color="text.secondary">CUSTOMER COMMUNICATIONS</Typography>
+                {workflow.communications.map(c => (
+                  <Box key={c.id} sx={{ p: 1.5, mt: 1, borderRadius: 1, border: '1px solid #e2e8f0' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <Typography variant="body2" fontWeight={700}>{c.channel} → {c.recipient || 'Client'}</Typography>
+                      <Typography variant="caption" color="text.secondary">{c.sentByName} • {new Date(c.sentAt).toLocaleString()}</Typography>
+                    </Box>
+                    {c.messageSummary && <Typography variant="body2" sx={{ mt: 0.5 }}>{c.messageSummary}</Typography>}
+                    {c.customerResponse && <Typography variant="caption" color="primary.main" display="block">Response: {c.customerResponse} {c.negotiationRemarks ? `— ${c.negotiationRemarks}` : ''}</Typography>}
+                  </Box>
+                ))}
+              </Box>
+            )}
+          </Card>
+        )}
+
+        <Card sx={{ p: 3, borderRadius: 1 }}>
+          <CentralFollowUpPanel companyId={companyId} entityType="Quotation" entityId={quote.id} customerId={quote.customerId} />
+        </Card>
+
+        <Card sx={{ p: 3, borderRadius: 1 }}>
+          <DocumentChecklistPanel companyId={companyId} entityType="Quotation" entityId={quote.id} customerId={quote.customerId} />
+        </Card>
+      </Box>
+
+      {/* Review Quotation Dialog */}
+      <Dialog open={reviewOpen} onClose={() => setReviewOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: 800 }}>Internal Quotation Review</DialogTitle>
+        <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+          <FormControl fullWidth size="small">
+            <InputLabel>Review Decision</InputLabel>
+            <Select value={reviewForm.reviewStatus} label="Review Decision" onChange={e => setReviewForm(p => ({ ...p, reviewStatus: e.target.value }))}>
+              <MenuItem value="Approved">Approved (Ready for Customer)</MenuItem>
+              <MenuItem value="Changes Required">Changes Required</MenuItem>
+              <MenuItem value="Rejected">Rejected</MenuItem>
+            </Select>
+          </FormControl>
+          <TextField label="Reviewer Comments" multiline rows={3} fullWidth value={reviewForm.comments} onChange={e => setReviewForm(p => ({ ...p, comments: e.target.value }))} />
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setReviewOpen(false)} disabled={reviewing}>Cancel</Button>
+          <Button variant="contained" onClick={handleReviewSubmit} disabled={reviewing}>
+            {reviewing ? 'Saving...' : 'Submit Review'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Send / Log Communication Dialog */}
+      <Dialog open={sendOpen} onClose={() => setSendOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: 800 }}>
+          {isNegotiationLog ? 'Log Customer Negotiation / Response' : 'Send Quotation to Customer'}
+        </DialogTitle>
+        <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+            <FormControl fullWidth size="small">
+              <InputLabel>Channel</InputLabel>
+              <Select value={commForm.channel} label="Channel" onChange={e => setCommForm(p => ({ ...p, channel: e.target.value }))}>
+                <MenuItem value="Email">Email</MenuItem>
+                <MenuItem value="WhatsApp">WhatsApp</MenuItem>
+                <MenuItem value="Phone">Phone</MenuItem>
+                <MenuItem value="Meeting">Meeting</MenuItem>
+              </Select>
+            </FormControl>
+            <TextField label="Recipient" size="small" value={commForm.recipient} onChange={e => setCommForm(p => ({ ...p, recipient: e.target.value }))} />
+          </Box>
+          <TextField label="Subject" size="small" fullWidth value={commForm.subject} onChange={e => setCommForm(p => ({ ...p, subject: e.target.value }))} />
+          <TextField label="Message Summary" size="small" multiline rows={2} fullWidth value={commForm.messageSummary} onChange={e => setCommForm(p => ({ ...p, messageSummary: e.target.value }))} />
+          {isNegotiationLog && (
+            <>
+              <TextField label="Customer Response" size="small" fullWidth value={commForm.customerResponse} onChange={e => setCommForm(p => ({ ...p, customerResponse: e.target.value }))} />
+              <TextField label="Negotiation Remarks" size="small" multiline rows={2} fullWidth value={commForm.negotiationRemarks} onChange={e => setCommForm(p => ({ ...p, negotiationRemarks: e.target.value }))} />
+            </>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setSendOpen(false)} disabled={sending}>Cancel</Button>
+          <Button variant="contained" onClick={handleSendOrLogComm} disabled={sending}>
+            {sending ? 'Saving...' : isNegotiationLog ? 'Save Log' : 'Mark Sent & Log'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Compare Revisions Dialog */}
+      <Dialog open={compareOpen} onClose={() => setCompareOpen(false)} maxWidth="md" fullWidth>
+        <DialogTitle sx={{ fontWeight: 800 }}>Compare Proposal Revisions</DialogTitle>
+        <DialogContent dividers>
+          <FormControl size="small" sx={{ minWidth: 260, mb: 2 }}>
+            <InputLabel>Compare Current (Rev {quote.revisionNumber}) With</InputLabel>
+            <Select
+              value={compareRevId}
+              label={`Compare Current (Rev ${quote.revisionNumber}) With`}
+              onChange={e => setCompareRevId(e.target.value)}
+            >
+              {revisions.filter(r => r.id !== quote.id).map(r => (
+                <MenuItem key={r.id} value={r.id}>
+                  Rev {r.revisionNumber} — ₹{Number(r.grandTotal).toLocaleString('en-IN')} ({r.status})
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          {(() => {
+            const other = revisions.find(r => r.id === compareRevId);
+            if (!other) return <Typography color="text.secondary">Select a revision to compare.</Typography>;
+            return (
+              <TableContainer>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 800 }}>Metric</TableCell>
+                      <TableCell sx={{ fontWeight: 800 }}>Current (Rev {quote.revisionNumber})</TableCell>
+                      <TableCell sx={{ fontWeight: 800 }}>Compared (Rev {other.revisionNumber})</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    <TableRow><TableCell>Status</TableCell><TableCell>{quote.status}</TableCell><TableCell>{other.status}</TableCell></TableRow>
+                    <TableRow><TableCell>Subtotal</TableCell><TableCell>₹{Number(quote.subtotal).toLocaleString('en-IN')}</TableCell><TableCell>₹{Number(other.subtotal).toLocaleString('en-IN')}</TableCell></TableRow>
+                    <TableRow><TableCell>Discount</TableCell><TableCell>₹{Number(quote.discountAmount).toLocaleString('en-IN')}</TableCell><TableCell>₹{Number(other.discountAmount).toLocaleString('en-IN')}</TableCell></TableRow>
+                    <TableRow><TableCell>Tax</TableCell><TableCell>₹{Number(quote.taxAmount).toLocaleString('en-IN')}</TableCell><TableCell>₹{Number(other.taxAmount).toLocaleString('en-IN')}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 800 }}>Grand Total</TableCell><TableCell sx={{ fontWeight: 800 }}>₹{Number(quote.grandTotal).toLocaleString('en-IN')}</TableCell><TableCell sx={{ fontWeight: 800 }}>₹{Number(other.grandTotal).toLocaleString('en-IN')}</TableCell></TableRow>
+                    <TableRow><TableCell>Revision Reason</TableCell><TableCell>{quote.revisionReason || '—'}</TableCell><TableCell>{other.revisionReason || '—'}</TableCell></TableRow>
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            );
+          })()}
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setCompareOpen(false)}>Close</Button>
         </DialogActions>
       </Dialog>
     </Box>

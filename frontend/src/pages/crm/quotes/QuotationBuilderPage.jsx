@@ -296,7 +296,52 @@ export default function QuotationBuilderPage() {
       // NO PREVIOUS QUOTATION: NEW MODE (REV 1)
       setBuilderMode('NEW');
       setParentQuotation(null);
-      if (items.length === 0) {
+
+      let autoItems = [];
+      try {
+        if (deal.id && !String(deal.id).startsWith('lead_')) {
+          const dpRes = await crmService.getDealProducts(companyId, deal.id);
+          const dealProds = dpRes.data?.data || dpRes.data || [];
+          if (Array.isArray(dealProds) && dealProds.length > 0) {
+            autoItems = dealProds.map(dp => {
+              const catProd = products.find(p => p.id === dp.productId || (dp.sku && p.sku === dp.sku));
+              return {
+                productId: dp.productId || catProd?.id || null,
+                sku: dp.sku || catProd?.sku || '',
+                productName: dp.itemName || catProd?.productName || 'Product Item',
+                quantity: Number(dp.expectedQuantity || 1),
+                unitPrice: Number(dp.targetPrice || catProd?.sellingPrice || catProd?.price || 0),
+                discountPercent: 0,
+                taxPercent: Number(catProd?.taxRate ?? catProd?.gstRate ?? 18)
+              };
+            });
+          }
+        }
+        if (autoItems.length === 0 && (deal.leadId || initialLeadId)) {
+          const lRes = await crmService.getLeadById(companyId, deal.leadId || initialLeadId);
+          const lData = lRes.data?.data?.lead || lRes.data?.data || lRes.data || null;
+          if (lData?.productId) {
+            const catProd = products.find(p => p.id === lData.productId);
+            if (catProd) {
+              autoItems = [{
+                productId: catProd.id,
+                sku: catProd.sku || '',
+                productName: catProd.productName,
+                quantity: 1,
+                unitPrice: Number(catProd.sellingPrice || catProd.price || 0),
+                discountPercent: 0,
+                taxPercent: Number(catProd.taxRate ?? catProd.gstRate ?? 18)
+              }];
+            }
+          }
+        }
+      } catch {
+        // fallback to default if lookup fails
+      }
+
+      if (autoItems.length > 0) {
+        setItems(autoItems);
+      } else if (items.length === 0) {
         setItems([{
           productId: null,
           sku: 'GEN-ITEM',

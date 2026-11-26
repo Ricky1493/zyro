@@ -73,6 +73,7 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public int DealOwnerId { get; set; }
         public string? DealOwnerName { get; set; }
         public string LeadSourceId { get; set; } = "Manual";
+        public int? LeadId { get; set; }
         public string Status { get; set; } = "Open";
         public string? LossReason { get; set; }
         public int? WonOrderId { get; set; }
@@ -216,6 +217,8 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public DateTime ExpectedCloseDate { get; set; } = DateTime.UtcNow.AddDays(30);
         public int DealOwnerId { get; set; }
         public int PipelineId { get; set; } = 1;
+        public int? ExistingCustomerId { get; set; }
+        public int? ExistingContactId { get; set; }
     }
 
     public class ConvertLeadToDealResponse
@@ -252,5 +255,102 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public string? Designation { get; set; }
         public string? Department { get; set; }
         public bool IsPrimary { get; set; }
+    }
+
+    public class DealProductDto
+    {
+        public int Id { get; set; }
+        public int DealId { get; set; }
+        public int? ProductId { get; set; }
+        public string ItemName { get; set; } = string.Empty;
+        public string? Sku { get; set; }
+        public decimal ExpectedQuantity { get; set; } = 1;
+        public string Unit { get; set; } = "Nos";
+        public decimal TargetPrice { get; set; }
+        public string? Notes { get; set; }
+    }
+
+    public class CrmAdvancePaymentDto
+    {
+        public int Id { get; set; }
+        public int CompanyId { get; set; }
+        public string ReceiptNumber { get; set; } = string.Empty;
+        public int CustomerId { get; set; }
+        public int DealId { get; set; }
+        public int? QuotationId { get; set; }
+        public int? InvoiceId { get; set; }
+        public DateTime PaymentDate { get; set; }
+        public decimal ExpectedAmount { get; set; }
+        public decimal AdvanceAmount { get; set; }
+        public decimal AdjustedAmount { get; set; }
+        public decimal AvailableBalance => Math.Max(0m, AdvanceAmount - AdjustedAmount);
+        public string PaymentMode { get; set; } = "Bank Transfer";
+        public string? TransactionReference { get; set; }
+        public string? BankDetails { get; set; }
+        public string? PaymentProofUrl { get; set; }
+        public string Status { get; set; } = "Pending";
+        public string? VerifiedByName { get; set; }
+        public DateTime? VerifiedAt { get; set; }
+        public string? Remarks { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class RecordAdvancePaymentRequest
+    {
+        [Required]
+        public int CustomerId { get; set; }
+        public int? QuotationId { get; set; }
+        public int? InvoiceId { get; set; }
+        public DateTime PaymentDate { get; set; } = DateTime.UtcNow.Date;
+        public decimal ExpectedAmount { get; set; }
+        [Required]
+        public decimal AdvanceAmount { get; set; }
+        public string PaymentMode { get; set; } = "Bank Transfer";
+        public string? TransactionReference { get; set; }
+        public string? BankDetails { get; set; }
+        public string? PaymentProofUrl { get; set; }
+        public string? Remarks { get; set; }
+    }
+
+    public class VerifyAdvancePaymentRequest
+    {
+        [Required]
+        public string Status { get; set; } = "Verified"; // Verified, Rejected, Refunded
+        public string? Remarks { get; set; }
+    }
+
+    public class AdjustAdvanceRequest
+    {
+        [Required]
+        public int InvoiceId { get; set; }
+        [Required]
+        public decimal AdjustedAmount { get; set; }
+        public string? Remarks { get; set; }
+    }
+
+    public class ReversePaymentRequest
+    {
+        [Required]
+        public string ActionType { get; set; } = "Reversal"; // Reversal or Refund
+        [Required]
+        public string Reason { get; set; } = string.Empty;
+    }
+
+    public class DealFinancialSummaryDto
+    {
+        public int DealId { get; set; }
+        public string DealStatus { get; set; } = "Open";
+        public string PaymentSettlementStatus { get; set; } = "Pending";
+        public decimal ExpectedDealValue { get; set; }
+        public decimal AcceptedQuotationValue { get; set; }
+        public decimal TotalInvoicedAmount { get; set; }
+        public decimal AdvanceExpected { get; set; }
+        public decimal AdvanceReceived { get; set; }
+        public decimal AdvanceAdjusted { get; set; }
+        public decimal TotalPaymentsReceived { get; set; }
+        public decimal TotalOutstanding { get; set; }
+        public List<CrmAdvancePaymentDto> AdvancePayments { get; set; } = new();
+        public List<dynamic> Adjustments { get; set; } = new();
+        public List<dynamic> InvoicePayments { get; set; } = new();
     }
 }

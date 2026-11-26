@@ -41,6 +41,24 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public string? CreatorMobile { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+
+        // Commercial Terms, Charges & Revision / Acceptance Tracking
+        public DateTime? QuoteDate { get; set; }
+        public string Currency { get; set; } = "INR";
+        public string? PaymentTerms { get; set; }
+        public string? DeliveryTerms { get; set; }
+        public string? WarrantyTerms { get; set; }
+        public string? BillingAddress { get; set; }
+        public string? ShippingAddress { get; set; }
+        public decimal AdditionalDiscount { get; set; }
+        public decimal ShippingCharges { get; set; }
+        public decimal OtherCharges { get; set; }
+        public string? RevisionReason { get; set; }
+        public int? ParentQuoteId { get; set; }
+        public bool IsLocked { get; set; }
+        public DateTime? AcceptedAt { get; set; }
+        public string? AcceptedByName { get; set; }
+
         public List<QuotationItemDto> Items { get; set; } = new();
     }
 
@@ -67,7 +85,17 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         [Required]
         public int CustomerId { get; set; }
         public int? LeadId { get; set; }
+        public DateTime? QuoteDate { get; set; }
         public DateTime ValidUntil { get; set; } = DateTime.UtcNow.AddDays(30);
+        public string Currency { get; set; } = "INR";
+        public string? PaymentTerms { get; set; }
+        public string? DeliveryTerms { get; set; }
+        public string? WarrantyTerms { get; set; }
+        public string? BillingAddress { get; set; }
+        public string? ShippingAddress { get; set; }
+        public decimal AdditionalDiscount { get; set; }
+        public decimal ShippingCharges { get; set; }
+        public decimal OtherCharges { get; set; }
         public string? TermsConditions { get; set; }
         [Required]
         public List<QuotationItemDto> Items { get; set; } = new();
@@ -77,9 +105,16 @@ namespace CRMCommerce.MODEL.DTOs.Deals
     {
         public DateTime ValidUntil { get; set; } = DateTime.UtcNow.AddDays(30);
         public string? TermsConditions { get; set; }
+        public string? PaymentTerms { get; set; }
+        public string? DeliveryTerms { get; set; }
+        public string? WarrantyTerms { get; set; }
+        public decimal AdditionalDiscount { get; set; }
+        public decimal ShippingCharges { get; set; }
+        public decimal OtherCharges { get; set; }
         [Required]
         public List<QuotationItemDto> Items { get; set; } = new();
         public string? RevisionRemarks { get; set; }
+        public string? RevisionReason { get; set; }
     }
 
     public class UpdateQuotationStatusRequest
@@ -108,6 +143,9 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public string Status { get; set; } = "Sent";
         public DateTime ValidUntil { get; set; }
         public string? TermsConditions { get; set; }
+        public string? RejectionReason { get; set; }
+        public DateTime? RejectedAt { get; set; }
+        public string? RejectedByName { get; set; }
         public List<QuotationItemDto> Items { get; set; } = new();
     }
 
@@ -126,5 +164,70 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public string Message { get; set; } = "Quotation accepted successfully!";
         public int? OrderId { get; set; }
         public string? OrderNumber { get; set; }
+    }
+
+    public class RejectQuotationRequest
+    {
+        public string? SignerName { get; set; }
+        [Required]
+        public string RejectionReason { get; set; } = string.Empty;
+    }
+
+    public class RejectQuotationResponse
+    {
+        public bool Success { get; set; } = true;
+        public string Message { get; set; } = "Quotation rejected.";
+        public string? RejectionReason { get; set; }
+    }
+
+    public class ReviewQuotationRequest
+    {
+        [Required]
+        public string ReviewStatus { get; set; } = "Approved"; // Approved, Changes Required, Rejected
+        public string? Comments { get; set; }
+    }
+
+    public class QuotationReviewDto
+    {
+        public int Id { get; set; }
+        public int QuotationId { get; set; }
+        public int? ReviewerId { get; set; }
+        public string? ReviewerName { get; set; }
+        public string ReviewStatus { get; set; } = string.Empty;
+        public string? Comments { get; set; }
+        public DateTime ReviewedAt { get; set; }
+    }
+
+    public class RecordQuotationCommunicationRequest
+    {
+        public string Channel { get; set; } = "Email";
+        public string? Recipient { get; set; }
+        public string? Subject { get; set; }
+        public string? MessageSummary { get; set; }
+        public string? CustomerResponse { get; set; }
+        public string? NegotiationRemarks { get; set; }
+        public DateTime? NextFollowUpDate { get; set; }
+        public bool MarkAsNegotiation { get; set; }
+    }
+
+    public class QuotationCommunicationDto
+    {
+        public int Id { get; set; }
+        public int QuotationId { get; set; }
+        public string Channel { get; set; } = "Email";
+        public string? Recipient { get; set; }
+        public string? Subject { get; set; }
+        public string? MessageSummary { get; set; }
+        public string? CustomerResponse { get; set; }
+        public string? NegotiationRemarks { get; set; }
+        public DateTime? NextFollowUpDate { get; set; }
+        public string? SentByName { get; set; }
+        public DateTime SentAt { get; set; }
+    }
+
+    public class QuotationWorkflowDetailsDto
+    {
+        public List<QuotationReviewDto> Reviews { get; set; } = new();
+        public List<QuotationCommunicationDto> Communications { get; set; } = new();
     }
 }

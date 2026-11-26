@@ -36,5 +36,23 @@ namespace CRMCommerce.BAL.Services
 
         public Task<AcceptQuotationResponse> AcceptQuotationPublicAsync(string publicToken, AcceptQuotationRequest req) =>
             _cpqRepo.AcceptQuotationPublicAsync(publicToken, req);
+
+        public Task<RejectQuotationResponse> RejectQuotationPublicAsync(string publicToken, RejectQuotationRequest req) =>
+            _cpqRepo.RejectQuotationPublicAsync(publicToken, req);
+
+        public Task<(bool Ok, string Error)> SubmitForReviewAsync(int companyId, int quoteId, int userId) =>
+            _cpqRepo.SubmitForReviewAsync(companyId, quoteId, userId);
+
+        public Task<(bool Ok, string Error)> ReviewQuotationAsync(int companyId, int quoteId, ReviewQuotationRequest req, int userId, string userName) =>
+            _cpqRepo.ReviewQuotationAsync(companyId, quoteId, req, userId, userName);
+
+        public Task<(bool Ok, string Error)> SendQuotationAsync(int companyId, int quoteId, RecordQuotationCommunicationRequest req, int userId) =>
+            _cpqRepo.SendQuotationAsync(companyId, quoteId, req, userId);
+
+        public Task<(bool Ok, string Error)> RecordCommunicationAsync(int companyId, int quoteId, RecordQuotationCommunicationRequest req, int userId) =>
+            _cpqRepo.RecordCommunicationAsync(companyId, quoteId, req, userId);
+
+        public Task<QuotationWorkflowDetailsDto> GetQuotationWorkflowDetailsAsync(int companyId, int quoteId) =>
+            _cpqRepo.GetQuotationWorkflowDetailsAsync(companyId, quoteId);
     }
 }
