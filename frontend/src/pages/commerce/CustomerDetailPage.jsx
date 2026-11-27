@@ -124,7 +124,16 @@ export default function CustomerDetailPage() {
             variant="contained"
             color="primary"
             startIcon={<Handshake />}
-            onClick={() => setDealModalOpen(true)}
+            onClick={() => {
+              const qs = new URLSearchParams({
+                customerId: String(id),
+                companyName: customer?.companyName || customer?.customerName || '',
+                leadName: customer?.primaryContactName || customer?.customerName || '',
+                mobile: customer?.mobile || '',
+                email: customer?.email || ''
+              });
+              navigate(`/ca/crm/leads/new?${qs.toString()}`);
+            }}
             sx={{ borderRadius: 999, fontWeight: 700 }}
           >
             New Deal
@@ -339,7 +348,22 @@ export default function CustomerDetailPage() {
             <Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="subtitle1" fontWeight={800}>Opportunities & Deals</Typography>
-                <Button size="small" variant="contained" startIcon={<Add />} onClick={() => setDealModalOpen(true)} sx={{ borderRadius: 999 }}>
+                <Button
+                  size="small"
+                  variant="contained"
+                  startIcon={<Add />}
+                  onClick={() => {
+                    const qs = new URLSearchParams({
+                      customerId: String(id),
+                      companyName: customer?.companyName || customer?.customerName || '',
+                      leadName: customer?.primaryContactName || customer?.customerName || '',
+                      mobile: customer?.mobile || '',
+                      email: customer?.email || ''
+                    });
+                    navigate(`/ca/crm/leads/new?${qs.toString()}`);
+                  }}
+                  sx={{ borderRadius: 999 }}
+                >
                   Create Deal
                 </Button>
               </Box>

@@ -268,6 +268,23 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public string Unit { get; set; } = "Nos";
         public decimal TargetPrice { get; set; }
         public string? Notes { get; set; }
+        public string? ImageUrl { get; set; }
+        public decimal? TaxRate { get; set; }
+    }
+
+    public class LeadProductDto
+    {
+        public int Id { get; set; }
+        public int LeadId { get; set; }
+        public int? ProductId { get; set; }
+        public string ItemName { get; set; } = string.Empty;
+        public string? Sku { get; set; }
+        public decimal ExpectedQuantity { get; set; } = 1;
+        public string Unit { get; set; } = "Nos";
+        public decimal TargetPrice { get; set; }
+        public string? Notes { get; set; }
+        public string? ImageUrl { get; set; }
+        public decimal? TaxRate { get; set; }
     }
 
     public class CrmAdvancePaymentDto
@@ -291,6 +308,29 @@ namespace CRMCommerce.MODEL.DTOs.Deals
         public string Status { get; set; } = "Pending";
         public string? VerifiedByName { get; set; }
         public DateTime? VerifiedAt { get; set; }
+        public string? Remarks { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public string? DealCode { get; set; }
+        public string? DealName { get; set; }
+        public string? CustomerName { get; set; }
+    }
+
+    public class CrmInvoicePaymentListDto
+    {
+        public int Id { get; set; }
+        public int InvoiceId { get; set; }
+        public string? InvoiceNo { get; set; }
+        public int? DealId { get; set; }
+        public string? DealCode { get; set; }
+        public string? DealName { get; set; }
+        public int? CustomerId { get; set; }
+        public string? CustomerName { get; set; }
+        public string? ReceiptNumber { get; set; }
+        public decimal Amount { get; set; }
+        public string? PaymentMode { get; set; }
+        public string? TransactionNumber { get; set; }
+        public string? PaymentType { get; set; }
+        public string? ValidationStatus { get; set; }
         public string? Remarks { get; set; }
         public DateTime CreatedAt { get; set; }
     }

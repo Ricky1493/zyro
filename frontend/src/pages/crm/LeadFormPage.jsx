@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import {
   Box, Card, Typography, Button, TextField,
@@ -77,6 +77,7 @@ export default function LeadFormPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const isEdit = Boolean(id);
 
   const { user } = useSelector(s => s.caAuth);
@@ -103,6 +104,21 @@ export default function LeadFormPage() {
       loadCatalogProducts();
       if (isEdit) {
         loadLeadDetails();
+      } else {
+        const preCompany = searchParams.get('companyName');
+        const preLead = searchParams.get('leadName');
+        const preMobile = searchParams.get('mobile');
+        const preEmail = searchParams.get('email');
+        if (preCompany || preLead || preMobile || preEmail) {
+          setFormData(prev => ({
+            ...prev,
+            companyName: preCompany || prev.companyName,
+            leadName: preLead || prev.leadName,
+            mobile: preMobile || prev.mobile,
+            email: preEmail || prev.email,
+            source: 'Existing Customer'
+          }));
+        }
       }
     }
   }, [companyId, id]);
@@ -272,6 +288,29 @@ export default function LeadFormPage() {
       const savedLeadId = (typeof rawData === 'number' || typeof rawData === 'string')
         ? rawData
         : (rawData?.id || res.data?.id || id);
+
+      if (savedLeadId) {
+        try {
+          let syncItems = [];
+          if (formData.productInterests && formData.productInterests.trim().startsWith('[')) {
+            const parsed = JSON.parse(formData.productInterests);
+            if (Array.isArray(parsed)) {
+              syncItems = parsed.map(x => ({
+                productId: x.productId || null,
+                itemName: x.productName || '',
+                sku: x.sku || '',
+                expectedQuantity: Number(x.quantity || 1),
+                unit: 'Nos',
+                targetPrice: Number(x.sellingPrice || 0),
+                notes: 'Selected on Lead form'
+              }));
+            }
+          }
+          await crmService.syncLeadProducts(companyId, parseInt(savedLeadId, 10), syncItems);
+        } catch (lpErr) {
+          console.warn('Lead products sync warning:', lpErr);
+        }
+      }
 
       // Optional initial follow-up creation
       if (!isEdit && formData.scheduleFollowUp && formData.followUpDate && savedLeadId) {
@@ -688,6 +727,7 @@ export default function LeadFormPage() {
               Catalog Product Search & Linkage
             </Typography>
             <Autocomplete
+              multiple
               freeSolo
               size="small"
               options={catalogProducts}
@@ -697,23 +737,42 @@ export default function LeadFormPage() {
                 if (typeof option === 'string') return option;
                 return `${option.productName || ''}${option.sku ? ` [${option.sku}]` : ''}`;
               }}
-              value={formData.requirement || ''}
-              inputValue={formData.requirement || ''}
-              onInputChange={(_, newInputValue) => {
-                setFormData(prev => ({ ...prev, requirement: newInputValue }));
+              isOptionEqualToValue={(option, val) => {
+                if (typeof option === 'string' && typeof val === 'string') return option === val;
+                return option?.id && val?.id ? option.id === val.id : option?.productName === val?.productName;
               }}
-              onChange={(_, val) => {
-                if (typeof val === 'string') {
-                  setFormData(prev => ({ ...prev, requirement: val }));
-                } else if (val) {
-                  setFormData(prev => ({
-                    ...prev,
-                    requirement: val.productName || '',
-                    estimatedDealValue: prev.estimatedDealValue || String(val.sellingPrice || '')
-                  }));
-                } else {
-                  setFormData(prev => ({ ...prev, requirement: '' }));
-                }
+              value={(() => {
+                try {
+                  if (formData.productInterests && formData.productInterests.trim().startsWith('[')) {
+                    const parsed = JSON.parse(formData.productInterests);
+                    if (Array.isArray(parsed)) return parsed;
+                  }
+                } catch { /* ignore */ }
+                return formData.requirement
+                  ? formData.requirement.split(',').map(s => s.trim()).filter(Boolean)
+                  : [];
+              })()}
+              onChange={(_, vals) => {
+                const structured = (vals || []).map(v => {
+                  if (typeof v === 'string') {
+                    return { productId: null, productName: v.trim(), sku: '', sellingPrice: 0, quantity: 1 };
+                  }
+                  return {
+                    productId: v.id || v.productId || null,
+                    productName: v.productName || '',
+                    sku: v.sku || '',
+                    sellingPrice: Number(v.sellingPrice || v.price || 0),
+                    quantity: Number(v.quantity || 1)
+                  };
+                }).filter(x => x.productName);
+                const reqText = structured.map(x => x.productName).join(', ');
+                const totalEst = structured.reduce((sum, x) => sum + (Number(x.sellingPrice || 0) * Number(x.quantity || 1)), 0);
+                setFormData(prev => ({
+                  ...prev,
+                  productInterests: structured.length > 0 ? JSON.stringify(structured) : '',
+                  requirement: reqText,
+                  estimatedDealValue: totalEst > 0 ? String(totalEst) : prev.estimatedDealValue
+                }));
               }}
               renderOption={(props, option) => {
                 const { key, ...restProps } = props;
@@ -740,9 +799,9 @@ export default function LeadFormPage() {
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  label="Interested Products / Requirement"
-                  placeholder="Type to search from product catalog or specify custom product..."
-                  helperText="Selecting a catalog product auto-fills the estimated deal value"
+                  label="Interested Products / Requirement (Multiple)"
+                  placeholder="Select one or more catalog products..."
+                  helperText="You can select multiple products; total value & requirement auto-update"
                 />
               )}
             />

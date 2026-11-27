@@ -177,13 +177,13 @@ export default function CompanyAdminLoginPage() {
   return (
     <Box sx={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: `linear-gradient(135deg, ${alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.05)}, ${alpha(theme.palette.info.main, 0.1)})`,
+      background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.06)}, ${alpha(theme.palette.secondary?.main || theme.palette.primary.light, 0.08)})`,
       p: 2
     }}>
       <Card sx={{ maxWidth: 420, width: '100%', borderRadius: 4, boxShadow: '0 24px 48px rgba(0,0,0,0.08)' }}>
         <Box sx={{
           pt: 4, pb: 3, px: 3, textAlign: 'center',
-          background: `linear-gradient(135deg, ${companyConfig?.themeColor || theme.palette.primary.main}, ${alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.8)})`,
+          background: theme.basalt?.gradActive || `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
           color: '#fff',
           position: 'relative',
         }}>
@@ -295,16 +295,15 @@ export default function CompanyAdminLoginPage() {
                     disabled={authLoading}
                     sx={{
                       py: 1.5, borderRadius: 1, fontWeight: 800, fontSize: '1rem', mb: 2,
-                      bgcolor: companyConfig?.themeColor || theme.palette.primary.main,
-                      '&:hover': { bgcolor: alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.9) },
-                      boxShadow: `0 8px 24px ${alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.3)}`
+                      background: theme.basalt?.gradActive || theme.palette.primary.main,
+                      boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.3)}`
                     }}
                   >
                     {authLoading ? <CircularProgress size={24} color="inherit" /> : 'Sign In'}
                   </Button>
 
                   <Box textAlign="center">
-                    <Button variant="text" size="small" onClick={() => switchView('FORGOT_EMAIL')} sx={{ fontWeight: 600, color: companyConfig?.themeColor || theme.palette.primary.main }}>
+                    <Button variant="text" size="small" onClick={() => switchView('FORGOT_EMAIL')} sx={{ fontWeight: 600, color: theme.palette.primary.main }}>
                       Forgot Password?
                     </Button>
                   </Box>
@@ -338,15 +337,14 @@ export default function CompanyAdminLoginPage() {
                     disabled={loading}
                     sx={{
                       py: 1.5, borderRadius: 1, fontWeight: 800, fontSize: '1rem', mb: 2,
-                      bgcolor: companyConfig?.themeColor || theme.palette.primary.main,
-                      '&:hover': { bgcolor: alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.9) }
+                      background: theme.basalt?.gradActive || theme.palette.primary.main,
                     }}
                   >
                     {loading ? <CircularProgress size={24} color="inherit" /> : 'Send OTP'}
                   </Button>
 
                   <Box textAlign="center">
-                    <Button variant="text" size="small" onClick={() => switchView('LOGIN')} sx={{ fontWeight: 600, color: companyConfig?.themeColor || theme.palette.primary.main }}>
+                    <Button variant="text" size="small" onClick={() => switchView('LOGIN')} sx={{ fontWeight: 600, color: theme.palette.primary.main }}>
                       Back to Login
                     </Button>
                   </Box>
@@ -379,15 +377,14 @@ export default function CompanyAdminLoginPage() {
                     disabled={loading}
                     sx={{
                       py: 1.5, borderRadius: 1, fontWeight: 800, fontSize: '1rem', mb: 2,
-                      bgcolor: companyConfig?.themeColor || theme.palette.primary.main,
-                      '&:hover': { bgcolor: alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.9) }
+                      background: theme.basalt?.gradActive || theme.palette.primary.main,
                     }}
                   >
                     {loading ? <CircularProgress size={24} color="inherit" /> : 'Verify OTP'}
                   </Button>
 
                   <Box textAlign="center">
-                    <Button variant="text" size="small" onClick={() => switchView('FORGOT_EMAIL')} sx={{ fontWeight: 600, color: companyConfig?.themeColor || theme.palette.primary.main }}>
+                    <Button variant="text" size="small" onClick={() => switchView('FORGOT_EMAIL')} sx={{ fontWeight: 600, color: theme.palette.primary.main }}>
                       Change Email
                     </Button>
                   </Box>
@@ -450,8 +447,7 @@ export default function CompanyAdminLoginPage() {
                     disabled={loading}
                     sx={{
                       py: 1.5, borderRadius: 1, fontWeight: 800, fontSize: '1rem',
-                      bgcolor: companyConfig?.themeColor || theme.palette.primary.main,
-                      '&:hover': { bgcolor: alpha(companyConfig?.themeColor || theme.palette.primary.main, 0.9) }
+                      background: theme.basalt?.gradActive || theme.palette.primary.main,
                     }}
                   >
                     {loading ? <CircularProgress size={24} color="inherit" /> : 'Reset Password'}

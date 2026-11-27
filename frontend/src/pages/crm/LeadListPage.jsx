@@ -25,6 +25,7 @@ import PageHeader from '../../components/common/PageHeader';
 import LeadKPIs from '../../components/crm/LeadKPIs';
 import LeadFilters from '../../components/crm/LeadFilters';
 import CrmSubNav, { LEAD_SUB_NAV_ITEMS } from '../../components/crm/CrmSubNav';
+import { useAppTheme } from '../../contexts/ThemeContext';
 
 const STATUS_CONFIG = {
   'New': { color: '#2563eb', bg: '#eff6ff' },
@@ -167,6 +168,7 @@ function FollowUpTimeline({ followUps }) {
 
 export default function LeadListPage() {
   const theme = useTheme();
+  const { chartSeries } = useAppTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector(s => s.caAuth);
@@ -239,8 +241,8 @@ export default function LeadListPage() {
 
   const loadData = () => {
     if (user?.companyId) {
-      const isManager = user.roleName === 'Company Admin' || user.roleName === 'Sales Manager' || user.roleName === 'Super Admin';
-      const actualEmployeeId = !isManager ? user.id : (employeeFilter || 0);
+      const isAdmin = user.roleName === 'Company Admin' || user.roleName === 'Super Admin';
+      const actualEmployeeId = !isAdmin ? user.id : (employeeFilter || 0);
 
       dispatch(fetchLeads({
         companyId: user.companyId,
@@ -252,8 +254,8 @@ export default function LeadListPage() {
 
   useEffect(() => {
     if (user?.companyId) {
-      const isManager = user.roleName === 'Company Admin' || user.roleName === 'Sales Manager' || user.roleName === 'Super Admin';
-      const actualEmployeeId = !isManager ? user.id : (employeeFilter || 0);
+      const isAdmin = user.roleName === 'Company Admin' || user.roleName === 'Super Admin';
+      const actualEmployeeId = !isAdmin ? user.id : (employeeFilter || 0);
       dispatch(fetchEmployees({ companyId: user.companyId, params: { page: 1, pageSize: 100 } }));
       dispatch(fetchDashboardMetrics({ companyId: user.companyId, employeeId: actualEmployeeId }));
     }
@@ -384,9 +386,11 @@ export default function LeadListPage() {
 
   const handleExportExcel = async () => {
     try {
+      const isAdmin = user?.roleName === 'Company Admin' || user?.roleName === 'Super Admin';
+      const actualEmployeeId = !isAdmin ? user?.id : (employeeFilter || 0);
       const res = await crmService.getAllLeads(user.companyId, {
         search: searchTerm, status: statusFilter,
-        assignedEmployeeId: employeeFilter || 0, page: 1, pageSize: 10000
+        assignedEmployeeId: actualEmployeeId, page: 1, pageSize: 10000
       });
       const leadsToExport = res.data?.data?.items || [];
       if (leadsToExport.length === 0) { toast('No leads to export.'); return; }
@@ -436,6 +440,207 @@ export default function LeadListPage() {
 
       {/* KPIs */}
       <LeadKPIs metrics={metrics} loading={metricsLoading} />
+
+      {/* Basalt 2-Column Summary Row: Four Weeks of Leads Dot-Matrix + Waiting / Follow-up Queue */}
+      {(() => {
+        const dotPalette = chartSeries?.length ? chartSeries : ['#dc2b3f', '#e8772e', '#f0a63a', '#1ca878', '#c84b7a', '#6d62e4'];
+        const sourceCounts = {};
+        leads.forEach((l) => {
+          const src = l.source || 'Manual';
+          if (!sourceCounts[src]) sourceCounts[src] = { total: 0, converted: 0 };
+          sourceCounts[src].total += 1;
+          if (l.status === 'Converted' || l.status === 'Convert to Deal' || l.status === 'Won') {
+            sourceCounts[src].converted += 1;
+          }
+        });
+        const sourceList = Object.entries(sourceCounts);
+        const convertedTotal = leads.filter(l => ['Converted', 'Convert to Deal', 'Won'].includes(l.status)).length;
+        const convRate = leads.length > 0 ? Math.round((convertedTotal / leads.length) * 100) : 0;
+        const waitingLeads = leads.filter(l => l.status === 'New' || l.status === 'Follow-Up' || l.nextFollowUpDate).slice(0, 3);
+
+        return (
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.15fr 1fr' }, gap: 2.5, mb: 2.5 }}>
+            <Card sx={{ p: 3, borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+              <Typography sx={{ fontSize: '1.125rem', fontWeight: 700, color: 'text.primary', lineHeight: 1.3 }}>
+                Four weeks of leads
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35, mb: 2.25 }}>
+                Each dot is one lead. Solid ones became deals.
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 4, mb: 2.25, flexWrap: 'wrap' }}>
+                <Box>
+                  <Typography sx={{ fontSize: '1.75rem', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
+                    {leads.length}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.35 }}>
+                    leads shown
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography sx={{ fontSize: '1.75rem', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
+                    {convertedTotal}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.35 }}>
+                    became deals
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography sx={{ fontSize: '1.75rem', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
+                    {convRate}%
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.35 }}>
+                    of leads
+                  </Typography>
+                </Box>
+              </Box>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '7px', mb: 2.5, minHeight: 28, alignItems: 'center' }}>
+                {leads.length === 0 ? (
+                  <Typography variant="caption" color="text.secondary">No leads yet — add a lead to populate the dot matrix.</Typography>
+                ) : leads.slice(0, 110).map((l, idx) => {
+                  const srcIdx = Math.max(0, sourceList.findIndex(([s]) => s === (l.source || 'Manual')));
+                  const col = dotPalette[srcIdx % dotPalette.length];
+                  const isConverted = ['Converted', 'Convert to Deal', 'Won'].includes(l.status);
+                  return (
+                    <Tooltip key={l.id || idx} title={`${l.leadName} (${l.source || 'Manual'}) — ${l.status}`}>
+                      <Box
+                        onClick={() => navigate(`/ca/crm/leads/${l.id}`)}
+                        sx={{
+                          width: 22,
+                          height: 22,
+                          borderRadius: '50%',
+                          cursor: 'pointer',
+                          bgcolor: isConverted ? col : 'transparent',
+                          border: `2px solid ${col}`,
+                          transition: 'transform 0.12s ease',
+                          '&:hover': { transform: 'scale(1.18)' }
+                        }}
+                      />
+                    </Tooltip>
+                  );
+                })}
+              </Box>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                {sourceList.map(([src, cnt], idx) => {
+                  const col = dotPalette[idx % dotPalette.length];
+                  const isSelected = sourceFilter === src;
+                  return (
+                    <Box
+                      key={src}
+                      component="button"
+                      type="button"
+                      onClick={() => setSourceFilter(isSelected ? '' : src)}
+                      sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 0.85,
+                        px: 1.4,
+                        py: 0.55,
+                        borderRadius: '999px',
+                        border: '1px solid',
+                        borderColor: isSelected ? col : theme.palette.divider,
+                        bgcolor: isSelected ? alpha(col, 0.1) : 'background.paper',
+                        color: 'text.primary',
+                        fontSize: '0.78rem',
+                        fontWeight: isSelected ? 700 : 500,
+                        fontFamily: 'inherit',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                        '&:hover': { borderColor: col, bgcolor: alpha(col, 0.06) },
+                      }}
+                    >
+                      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: col, flexShrink: 0 }} />
+                      <span>{src} · {cnt.converted} of {cnt.total}</span>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Card>
+
+            <Card sx={{ p: 3, borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none', display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+                <Box>
+                  <Typography sx={{ fontSize: '1.125rem', fontWeight: 700, color: 'text.primary', lineHeight: 1.3 }}>
+                    Waiting for follow-up
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35 }}>
+                    {waitingLeads.length} active lead{waitingLeads.length === 1 ? '' : 's'} needing outreach or scheduled follow-up
+                  </Typography>
+                </Box>
+                <Button size="small" variant="outlined" onClick={() => navigate('/ca/crm/follow-ups')} sx={{ borderRadius: '10px', flexShrink: 0 }}>
+                  See all waiting
+                </Button>
+              </Box>
+              {waitingLeads.length === 0 ? (
+                <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', py: 3 }}>
+                  <Typography variant="body2" color="text.secondary">All leads are up to date.</Typography>
+                </Box>
+              ) : (
+                <Stack spacing={1.25}>
+                  {waitingLeads.map((l, idx) => {
+                    const col = dotPalette[idx % dotPalette.length];
+                    const initials = (l.leadName || 'L').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+                    return (
+                      <Box
+                        key={l.id}
+                        sx={{
+                          p: 1.5,
+                          borderRadius: '12px',
+                          border: `1px solid ${theme.palette.divider}`,
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 1.5,
+                        }}
+                      >
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, flex: 1, overflow: 'hidden' }}>
+                          <Box
+                            sx={{
+                              width: 36,
+                              height: 36,
+                              borderRadius: '50%',
+                              bgcolor: alpha(col, 0.15),
+                              color: col,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontWeight: 700,
+                              fontSize: '0.78rem',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {initials}
+                          </Box>
+                          <Box sx={{ minWidth: 0, flex: 1 }}>
+                            <Typography variant="body2" fontWeight={700} noWrap>
+                              {l.leadName} {l.companyName ? `· ${l.companyName}` : ''}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" noWrap display="block">
+                              {l.requirement || l.source || 'Sales Inquiry'}
+                            </Typography>
+                          </Box>
+                        </Box>
+                        <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            sx={{ borderRadius: '9px' }}
+                            onClick={() => { setSelectedLeadId(l.id); setFollowUpModalOpen(true); }}
+                          >
+                            Follow-up
+                          </Button>
+                          <Button size="small" variant="outlined" sx={{ borderRadius: '9px' }} onClick={() => navigate(`/ca/crm/leads/${l.id}`)}>
+                            Open
+                          </Button>
+                        </Stack>
+                      </Box>
+                    );
+                  })}
+                </Stack>
+              )}
+            </Card>
+          </Box>
+        );
+      })()}
 
       {/* Basalt UX: Quick Action Triage Strips */}
       <Stack direction="row" spacing={1.5} sx={{ mb: 2.5, flexWrap: 'wrap', gap: 1 }}>

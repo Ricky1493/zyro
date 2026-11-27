@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   Box, Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Typography, Button, IconButton, Chip, CircularProgress, Tooltip
 } from '@mui/material';
-import { Add, Edit, ContentCopy, Delete } from '@mui/icons-material';
+import { Add, Edit, ContentCopy, Delete, Security } from '@mui/icons-material';
 import { fetchRoles } from '../../../redux/slices/roleSlice';
 import RoleModal from './RoleModal';
 
 export default function RolesPage() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { user } = useSelector(s => s.caAuth);
   const { items, loading } = useSelector(s => s.roles);
 
@@ -29,9 +31,14 @@ export default function RolesPage() {
           <Typography variant="h4" sx={{ fontWeight: 800 }}>Roles & Permissions</Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>Manage access control for your company.</Typography>
         </Box>
-        <Button variant="contained" startIcon={<Add />} sx={{ borderRadius: 1 }} onClick={() => { setEditData(null); setModalOpen(true); }}>
-          Create Role
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>
+          <Button variant="outlined" startIcon={<Security />} sx={{ borderRadius: 999, textTransform: 'none' }} onClick={() => navigate('/ca/roles/menus')}>
+            Role Menu Access
+          </Button>
+          <Button variant="contained" startIcon={<Add />} sx={{ borderRadius: 1 }} onClick={() => { setEditData(null); setModalOpen(true); }}>
+            Create Role
+          </Button>
+        </Box>
       </Box>
 
       <Card sx={{ borderRadius: 1, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>

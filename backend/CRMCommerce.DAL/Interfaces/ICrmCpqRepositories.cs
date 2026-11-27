@@ -4,7 +4,7 @@ namespace CRMCommerce.DAL.Interfaces
 {
     public interface ICrmCpqRepositories
     {
-        Task<(List<QuotationDto> Items, int TotalCount)> GetQuotationsAsync(int companyId, int? dealId, int? customerId, int? leadId, string? status, string? search, int page, int pageSize);
+        Task<(List<QuotationDto> Items, int TotalCount)> GetQuotationsAsync(int companyId, int? dealId, int? customerId, int? leadId, string? status, string? search, int page, int pageSize, int? ownerUserId = null);
         Task<QuotationDto?> GetQuotationByIdAsync(int companyId, int quoteId);
         Task<List<QuotationDto>> GetQuotationRevisionsAsync(int companyId, string quoteNumber);
         Task<PublicQuotationDto?> GetQuotationByPublicTokenAsync(string publicToken);

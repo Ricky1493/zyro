@@ -26,10 +26,12 @@ export default function DashboardKpiCard({
     <Card
       onClick={onClick}
       sx={{
-        borderRadius: 1,
-        bgcolor: '#ffffff',
-        border: '1px solid rgba(226, 232, 240, 0.8)',
-        boxShadow: '0 4px 18px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02)',
+        borderRadius: 1.5,
+        bgcolor: 'background.paper',
+        border: `1px solid ${theme.palette.divider}`,
+        boxShadow: theme.palette.mode === 'light'
+          ? '0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.03)'
+          : '0 4px 16px rgba(0,0,0,0.25)',
         p: 1.8,
         height: '100%',
         minHeight: 112,
@@ -40,8 +42,8 @@ export default function DashboardKpiCard({
         transition: 'all 0.2s ease',
         '&:hover': onClick ? {
           transform: 'translateY(-3px)',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.06)',
-          borderColor: alpha(accentColor, 0.4),
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',
+          borderColor: alpha(accentColor, 0.45),
         } : {},
         ...sx,
       }}
@@ -53,7 +55,7 @@ export default function DashboardKpiCard({
             width: 34,
             height: 34,
             borderRadius: 1,
-            bgcolor: alpha(accentColor, 0.08),
+            bgcolor: alpha(accentColor, 0.1),
             color: accentColor,
             display: 'flex',
             alignItems: 'center',
@@ -70,7 +72,7 @@ export default function DashboardKpiCard({
         <Typography
           variant="caption"
           sx={{
-            color: '#64748b',
+            color: 'text.secondary',
             fontSize: '0.74rem',
             fontWeight: 600,
             textTransform: 'capitalize',
@@ -82,10 +84,11 @@ export default function DashboardKpiCard({
         </Typography>
         <Typography
           variant="h6"
+          className="basalt-mono"
           sx={{
             fontWeight: 800,
-            fontSize: '1.25rem',
-            color: '#0f172a',
+            fontSize: '1.3rem',
+            color: 'text.primary',
             letterSpacing: -0.5,
             lineHeight: 1.15,
           }}

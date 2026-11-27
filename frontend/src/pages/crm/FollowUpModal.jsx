@@ -97,6 +97,10 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
   };
 
   const selectedType = TYPES.find(t => t.value === formData.followUpType);
+  const accentColor = theme.palette.primary.main;
+  const accentDark = theme.palette.primary.dark;
+  const accentBg = alpha(accentColor, 0.08);
+  const accentGrad = theme.basalt?.gradActive || `linear-gradient(135deg, ${accentColor} 0%, ${accentDark} 100%)`;
 
   const fieldSx = {
     width: '100%',
@@ -104,15 +108,15 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
       borderRadius: '6px',
       transition: 'all 0.2s ease',
       '&:hover .MuiOutlinedInput-notchedOutline': {
-        borderColor: selectedType?.color || theme.palette.primary.main,
+        borderColor: accentColor,
       },
       '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-        borderColor: selectedType?.color || theme.palette.primary.main,
+        borderColor: accentColor,
         borderWidth: '2px',
       }
     },
     '& .MuiInputLabel-root.Mui-focused': {
-      color: selectedType?.color || theme.palette.primary.main,
+      color: accentColor,
     }
   };
 
@@ -132,7 +136,7 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
     >
       {/* ── Gradient Header ──────────────────────────────────────────────── */}
       <Box sx={{
-        background: `linear-gradient(135deg, ${selectedType?.color || theme.palette.primary.dark} 0%, ${alpha(selectedType?.color || theme.palette.primary.main, 0.85)} 100%)`,
+        background: accentGrad,
         px: 3, py: 2,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         transition: 'background 0.3s ease',
@@ -184,7 +188,7 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
                 gap: 1.5,
                 width: '100%'
               }}>
-                {TYPES.map(({ value, label, Icon, color, bg }) => {
+                {TYPES.map(({ value, label, Icon }) => {
                   const isSelected = formData.followUpType === value;
                   return (
                     <Box
@@ -199,13 +203,13 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: 0.75,
-                        border: `2px solid ${isSelected ? color : theme.palette.divider}`,
-                        bgcolor: isSelected ? bg : alpha(theme.palette.background.paper, 0.6),
-                        boxShadow: isSelected ? `0 2px 8px ${alpha(color, 0.2)}` : 'none',
+                        border: `2px solid ${isSelected ? accentColor : theme.palette.divider}`,
+                        bgcolor: isSelected ? accentBg : alpha(theme.palette.background.paper, 0.6),
+                        boxShadow: isSelected ? `0 2px 8px ${alpha(accentColor, 0.2)}` : 'none',
                         transition: 'all 0.2s ease',
                         '&:hover': {
-                          borderColor: color,
-                          bgcolor: isSelected ? bg : alpha(color, 0.05),
+                          borderColor: accentColor,
+                          bgcolor: isSelected ? accentBg : alpha(accentColor, 0.05),
                         }
                       }}
                     >
@@ -213,18 +217,18 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
                         width: 32,
                         height: 32,
                         borderRadius: '6px',
-                        bgcolor: isSelected ? color : alpha(color, 0.12),
+                        bgcolor: isSelected ? accentColor : alpha(accentColor, 0.12),
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         transition: 'all 0.2s ease',
                       }}>
-                        <Icon sx={{ fontSize: 17, color: isSelected ? '#fff' : color }} />
+                        <Icon sx={{ fontSize: 17, color: isSelected ? '#fff' : accentColor }} />
                       </Box>
                       <Typography sx={{
                         fontSize: '0.75rem',
                         fontWeight: isSelected ? 800 : 600,
-                        color: isSelected ? color : 'text.primary',
+                        color: isSelected ? accentColor : 'text.primary',
                         textAlign: 'center',
                       }}>
                         {label}
@@ -304,13 +308,13 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
                   whiteSpace: 'nowrap',
                   px: 2.25,
                   height: 40,
-                  borderColor: selectedType?.color || 'primary.main',
-                  color: selectedType?.color || 'primary.main',
+                  borderColor: accentColor,
+                  color: accentColor,
                   fontWeight: 700,
                   fontSize: '0.8rem',
                   '&:hover': {
-                    bgcolor: selectedType ? alpha(selectedType.color, 0.08) : alpha(theme.palette.primary.main, 0.08),
-                    borderColor: selectedType?.color || 'primary.main',
+                    bgcolor: alpha(accentColor, 0.08),
+                    borderColor: accentColor,
                   }
                 }}
               >
@@ -381,14 +385,11 @@ export default function FollowUpModal({ open, onClose, leadId, onSuccess, curren
               fontSize: '0.88rem',
               fontWeight: 700,
               color: '#fff',
-              background: selectedType
-                ? `linear-gradient(135deg, ${selectedType.color}, ${alpha(selectedType.color, 0.85)})`
-                : `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-              boxShadow: selectedType ? `0 2px 8px ${alpha(selectedType.color, 0.35)}` : 'none',
+              background: accentGrad,
+              boxShadow: `0 2px 8px ${alpha(accentColor, 0.35)}`,
               '&:hover': {
-                background: selectedType
-                  ? `linear-gradient(135deg, ${selectedType.color}, ${selectedType.color})`
-                  : undefined,
+                background: accentGrad,
+                filter: 'brightness(0.95)',
               }
             }}
           >

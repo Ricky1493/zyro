@@ -300,6 +300,130 @@ namespace CRMCommerce.DAL.Repositories
             return await connection.QueryAsync<CRMCommerce.MODEL.DTOs.Reports.CrmConversionReportDto>(sql, new { CompanyId = companyId });
         }
 
+        public async Task<IEnumerable<CRMCommerce.MODEL.DTOs.Reports.CrmTopProductReportDto>> GetTopProductsReportAsync(int companyId)
+        {
+            using var connection = CreateConnection();
+            var sql = @"
+                SELECT
+                    MAX(product_id) AS ProductId,
+                    item_name AS ProductName,
+                    MAX(COALESCE(sku, '')) AS Sku,
+                    COUNT(DISTINCT ref_id) AS DealCount,
+                    SUM(qty) AS TotalQuantity,
+                    SUM(rev) AS TotalRevenue
+                FROM (
+                    SELECT
+                        qi.product_id,
+                        CONVERT(TRIM(qi.item_name) USING utf8mb4) COLLATE utf8mb4_unicode_ci AS item_name,
+                        CONVERT(COALESCE(qi.sku, '') USING utf8mb4) COLLATE utf8mb4_unicode_ci AS sku,
+                        CONVERT(CONCAT('Q-', q.id) USING utf8mb4) COLLATE utf8mb4_unicode_ci AS ref_id,
+                        COALESCE(qi.quantity, 0) AS qty,
+                        COALESCE(qi.line_total, qi.quantity * qi.unit_price) AS rev
+                    FROM crm_quotation_items qi
+                    JOIN crm_quotations q ON qi.quotation_id = q.id
+                    WHERE q.company_id = @CompanyId
+                      AND q.status IN ('Accepted', 'Approved', 'Sent')
+                      AND NULLIF(TRIM(qi.item_name), '') IS NOT NULL
+                    UNION ALL
+                    SELECT
+                        dp.product_id,
+                        CONVERT(TRIM(dp.item_name) USING utf8mb4) COLLATE utf8mb4_unicode_ci AS item_name,
+                        CONVERT(COALESCE(dp.sku, '') USING utf8mb4) COLLATE utf8mb4_unicode_ci AS sku,
+                        CONVERT(CONCAT('D-', d.id) USING utf8mb4) COLLATE utf8mb4_unicode_ci AS ref_id,
+                        COALESCE(dp.expected_quantity, 0) AS qty,
+                        COALESCE(dp.expected_quantity * dp.target_price, 0) AS rev
+                    FROM crm_deal_products dp
+                    JOIN crm_deals d ON dp.deal_id = d.id
+                    WHERE d.company_id = @CompanyId
+                      AND d.status = 'Won'
+                      AND NULLIF(TRIM(dp.item_name), '') IS NOT NULL
+                      AND NOT EXISTS (
+                          SELECT 1 FROM crm_quotations q2
+                          WHERE q2.deal_id = d.id AND q2.status IN ('Accepted', 'Approved', 'Sent')
+                      )
+                ) combined
+                GROUP BY item_name
+                ORDER BY TotalRevenue DESC, TotalQuantity DESC
+                LIMIT 50";
+            return await connection.QueryAsync<CRMCommerce.MODEL.DTOs.Reports.CrmTopProductReportDto>(sql, new { CompanyId = companyId });
+        }
+
+        public async Task<IEnumerable<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto>> GetLeadProductsAsync(int companyId, int leadId)
+        {
+            using var connection = CreateConnection();
+            const string sql = @"
+                SELECT lp.id AS Id,
+                       lp.lead_id AS LeadId,
+                       lp.product_id AS ProductId,
+                       COALESCE(NULLIF(TRIM(lp.item_name), ''), p.product_name, '') AS ItemName,
+                       COALESCE(NULLIF(TRIM(lp.sku), ''), p.sku, '') AS Sku,
+                       lp.expected_quantity AS ExpectedQuantity,
+                       lp.unit AS Unit,
+                       CASE WHEN lp.target_price > 0 THEN lp.target_price ELSE COALESCE(p.selling_price, 0) END AS TargetPrice,
+                       lp.notes AS Notes,
+                       (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = lp.product_id ORDER BY pi.is_primary DESC, pi.sort_order ASC, pi.id ASC LIMIT 1) AS ImageUrl,
+                       COALESCE(p.gst_rate, 18) AS TaxRate
+                FROM crm_lead_products lp
+                LEFT JOIN products p ON p.id = lp.product_id
+                WHERE lp.company_id = @CompanyId AND lp.lead_id = @LeadId
+                ORDER BY lp.id ASC";
+            return await connection.QueryAsync<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto>(sql, new { CompanyId = companyId, LeadId = leadId });
+        }
+
+        public async Task<int> SaveLeadProductAsync(int companyId, int leadId, CRMCommerce.MODEL.DTOs.Deals.LeadProductDto req)
+        {
+            using var connection = CreateConnection();
+            const string sql = @"
+                INSERT INTO crm_lead_products (company_id, lead_id, product_id, item_name, sku, expected_quantity, unit, target_price, notes, created_at)
+                VALUES (@CompanyId, @LeadId, @ProductId, @ItemName, @Sku, @ExpectedQuantity, @Unit, @TargetPrice, @Notes, NOW());
+                SELECT LAST_INSERT_ID();";
+            return await connection.ExecuteScalarAsync<int>(sql, new
+            {
+                CompanyId = companyId,
+                LeadId = leadId,
+                req.ProductId,
+                req.ItemName,
+                Sku = req.Sku ?? string.Empty,
+                ExpectedQuantity = req.ExpectedQuantity > 0 ? req.ExpectedQuantity : 1,
+                Unit = string.IsNullOrWhiteSpace(req.Unit) ? "Nos" : req.Unit,
+                req.TargetPrice,
+                Notes = req.Notes ?? "Linked product"
+            });
+        }
+
+        public async Task SyncLeadProductsAsync(int companyId, int leadId, List<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto> items)
+        {
+            using var connection = CreateConnection();
+            await connection.ExecuteAsync("DELETE FROM crm_lead_products WHERE company_id = @CompanyId AND lead_id = @LeadId", new { CompanyId = companyId, LeadId = leadId });
+            if (items == null || items.Count == 0) return;
+            const string sql = @"
+                INSERT INTO crm_lead_products (company_id, lead_id, product_id, item_name, sku, expected_quantity, unit, target_price, notes, created_at)
+                VALUES (@CompanyId, @LeadId, @ProductId, @ItemName, @Sku, @ExpectedQuantity, @Unit, @TargetPrice, @Notes, NOW());";
+            foreach (var req in items)
+            {
+                if (string.IsNullOrWhiteSpace(req.ItemName)) continue;
+                await connection.ExecuteAsync(sql, new
+                {
+                    CompanyId = companyId,
+                    LeadId = leadId,
+                    req.ProductId,
+                    req.ItemName,
+                    Sku = req.Sku ?? string.Empty,
+                    ExpectedQuantity = req.ExpectedQuantity > 0 ? req.ExpectedQuantity : 1,
+                    Unit = string.IsNullOrWhiteSpace(req.Unit) ? "Nos" : req.Unit,
+                    req.TargetPrice,
+                    Notes = req.Notes ?? "Linked product"
+                });
+            }
+        }
+
+        public async Task<bool> DeleteLeadProductAsync(int companyId, int leadId, int rowId)
+        {
+            using var connection = CreateConnection();
+            var rows = await connection.ExecuteAsync("DELETE FROM crm_lead_products WHERE id = @RowId AND company_id = @CompanyId AND lead_id = @LeadId", new { RowId = rowId, CompanyId = companyId, LeadId = leadId });
+            return rows > 0;
+        }
+
         public async Task<string> DeleteLeadAsync(int companyId, int leadId)
         {
             try
@@ -1134,6 +1258,12 @@ namespace CRMCommerce.DAL.Repositories
             using var connection = CreateConnection();
             var fuNumber = $"FU-{DateTime.UtcNow:yyMM}-{new Random().Next(1000, 9999)}";
             int leadIdVal = dto.EntityType == "Lead" ? (dto.EntityId ?? dto.LeadId) : dto.LeadId;
+            if (leadIdVal <= 0 && string.Equals(dto.EntityType, "Deal", StringComparison.OrdinalIgnoreCase) && (dto.EntityId ?? 0) > 0)
+            {
+                leadIdVal = await connection.ExecuteScalarAsync<int?>(
+                    @"SELECT id FROM crm_leads WHERE converted_deal_id = @DealId AND company_id = @CompanyId LIMIT 1",
+                    new { DealId = dto.EntityId, dto.CompanyId }) ?? 0;
+            }
             const string sql = @"
                 INSERT INTO crm_lead_followups (
                     company_id, lead_id, followup_number, entity_type, entity_id, customer_id,
@@ -1144,7 +1274,7 @@ namespace CRMCommerce.DAL.Repositories
                     @AssignedEmployeeId, @FollowUpType, @FollowUpDate, @NextFollowUpDate,
                     @Purpose, @ExpectedOutcome, @Remarks, @Priority, 'Scheduled', 'Pending', @UserId
                 )";
-            await connection.ExecuteAsync(sql, new
+            var param = new
             {
                 dto.CompanyId,
                 LeadId = leadIdVal > 0 ? (int?)leadIdVal : null,
@@ -1161,7 +1291,16 @@ namespace CRMCommerce.DAL.Repositories
                 dto.Remarks,
                 Priority = dto.Priority ?? "Medium",
                 UserId = userId
-            });
+            };
+            try
+            {
+                await connection.ExecuteAsync(sql, param);
+            }
+            catch (MySql.Data.MySqlClient.MySqlException ex) when (ex.Message.Contains("lead_id") && ex.Message.Contains("cannot be null"))
+            {
+                await connection.ExecuteAsync("ALTER TABLE crm_lead_followups MODIFY COLUMN lead_id INT NULL;");
+                await connection.ExecuteAsync(sql, param);
+            }
             return string.Empty;
         }
 

@@ -28,6 +28,7 @@ const REPORT_TABS = [
   { label: 'Lead Source ROI', icon: <BarChartIcon fontSize="small" /> },
   { label: 'Monthly Conversion Trends', icon: <Timeline fontSize="small" /> },
   { label: 'Pipeline Funnel & Velocity', icon: <Speed fontSize="small" /> },
+  { label: 'Top Selling Products', icon: <TrendingUp fontSize="small" /> },
 ];
 
 const getInitials = (name) => {
@@ -52,6 +53,7 @@ export default function CRMReports() {
   const [sourceData, setSourceData] = useState([]);
   const [conversionData, setConversionData] = useState([]);
   const [agingData, setAgingData] = useState(null);
+  const [topProductsData, setTopProductsData] = useState([]);
 
   useEffect(() => {
     if (companyId) {
@@ -82,6 +84,9 @@ export default function CRMReports() {
         ]);
         setLeadData(lRes.data?.data || []);
         setAgingData(aRes.data?.data || aRes.data || null);
+      } else if (currentTab === 5) {
+        const res = await crmService.getTopProductsReport(companyId);
+        setTopProductsData(res.data?.data || []);
       }
     } catch (err) {
       console.error(err);
@@ -118,6 +123,16 @@ export default function CRMReports() {
           Rate: `${Number(r.conversionRate || 0).toFixed(1)}%`
         }));
         filename = 'CRM_Monthly_Conversion_Trends.xlsx';
+      } else if (tab === 5) {
+        exportRows = topProductsData.map((r, idx) => ({
+          Rank: idx + 1,
+          ProductName: r.productName,
+          SKU: r.sku || '',
+          DealsOrQuotes: r.dealCount,
+          QtySold: r.totalQuantity,
+          RevenueINR: r.totalRevenue
+        }));
+        filename = 'CRM_Top_Selling_Products_Report.xlsx';
       } else {
         exportRows = leadData.map(r => ({ PipelineStage: r.status, Volume: r.count }));
         filename = 'CRM_Pipeline_Funnel_Report.xlsx';
@@ -633,6 +648,76 @@ export default function CRMReports() {
                   </Card>
                 </Grid>
               </Grid>
+            </Box>
+          )}
+
+          {/* TAB 5: TOP SELLING PRODUCTS (DESCENDING) */}
+          {!loading && tab === 5 && (
+            <Box>
+              <Grid container spacing={3} sx={{ mb: 3 }}>
+                <Grid size={{ xs: 12, md: 4 }}>
+                  {renderKpiCard(
+                    'Top Selling Product',
+                    topProductsData[0]?.productName || 'N/A',
+                    topProductsData[0] ? `₹${Number(topProductsData[0].totalRevenue || 0).toLocaleString('en-IN')} revenue` : 'No sales yet',
+                    theme.palette.primary.main
+                  )}
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                  {renderKpiCard(
+                    'Total Units Sold / Quoted',
+                    topProductsData.reduce((s, p) => s + Number(p.totalQuantity || 0), 0).toLocaleString('en-IN'),
+                    `Across ${topProductsData.length} products`,
+                    '#059669'
+                  )}
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                  {renderKpiCard(
+                    'Total Product Revenue',
+                    `₹${topProductsData.reduce((s, p) => s + Number(p.totalRevenue || 0), 0).toLocaleString('en-IN')}`,
+                    'Sorted highest to lowest',
+                    '#7c3aed'
+                  )}
+                </Grid>
+              </Grid>
+
+              {topProductsData.length > 0 && (
+                <Card sx={{ p: 3, mb: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+                  <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 2 }}>
+                    Most Sold Products (Descending by Revenue)
+                  </Typography>
+                  <Box sx={{ height: 300, width: '100%' }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={topProductsData.slice(0, 10)} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.palette.divider} />
+                        <XAxis type="number" tick={{ fontSize: 12 }} />
+                        <YAxis dataKey="productName" type="category" width={180} tick={{ fontSize: 11 }} />
+                        <RechartsTooltip formatter={(v) => `₹${Number(v || 0).toLocaleString('en-IN')}`} />
+                        <Bar dataKey="totalRevenue" name="Revenue (₹)" fill={theme.palette.primary.main} radius={[0, 6, 6, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </Box>
+                </Card>
+              )}
+
+              <Card sx={{ borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none', overflow: 'hidden' }}>
+                {renderTable(
+                  ['Rank', 'Product Name', 'SKU', 'Deals / Quotes', 'Total Qty Sold', 'Total Revenue (₹)'],
+                  topProductsData,
+                  (r, i) => (
+                    <>
+                      <TableCell sx={{ fontWeight: 800 }}>#{i + 1}</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>{r.productName}</TableCell>
+                      <TableCell className="basalt-mono">{r.sku || '—'}</TableCell>
+                      <TableCell className="basalt-mono">{r.dealCount}</TableCell>
+                      <TableCell className="basalt-mono" sx={{ fontWeight: 700 }}>{Number(r.totalQuantity || 0).toLocaleString('en-IN')}</TableCell>
+                      <TableCell className="basalt-mono" sx={{ fontWeight: 800, color: 'primary.main' }}>
+                        ₹{Number(r.totalRevenue || 0).toLocaleString('en-IN')}
+                      </TableCell>
+                    </>
+                  )
+                )}
+              </Card>
             </Box>
           )}
         </Box>

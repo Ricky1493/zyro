@@ -304,7 +304,7 @@ export default function QuotationBuilderPage() {
           const dealProds = dpRes.data?.data || dpRes.data || [];
           if (Array.isArray(dealProds) && dealProds.length > 0) {
             autoItems = dealProds.map(dp => {
-              const catProd = products.find(p => p.id === dp.productId || (dp.sku && p.sku === dp.sku));
+              const catProd = catalogProducts.find(p => p.id === dp.productId || (dp.sku && p.sku === dp.sku));
               return {
                 productId: dp.productId || catProd?.id || null,
                 sku: dp.sku || catProd?.sku || '',
@@ -312,16 +312,84 @@ export default function QuotationBuilderPage() {
                 quantity: Number(dp.expectedQuantity || 1),
                 unitPrice: Number(dp.targetPrice || catProd?.sellingPrice || catProd?.price || 0),
                 discountPercent: 0,
-                taxPercent: Number(catProd?.taxRate ?? catProd?.gstRate ?? 18)
+                taxPercent: Number(dp.taxRate ?? catProd?.taxRate ?? catProd?.gstRate ?? 18)
               };
             });
           }
         }
         if (autoItems.length === 0 && (deal.leadId || initialLeadId)) {
+          const targetLeadId = deal.leadId || initialLeadId;
+          try {
+            const lpRes = await crmService.getLeadProducts(companyId, targetLeadId);
+            const lpList = lpRes.data?.data || lpRes.data || [];
+            if (Array.isArray(lpList) && lpList.length > 0) {
+              autoItems = lpList.map(lp => {
+                const catProd = catalogProducts.find(p => p.id === lp.productId || (lp.sku && p.sku === lp.sku));
+                return {
+                  productId: lp.productId || catProd?.id || null,
+                  sku: lp.sku || catProd?.sku || '',
+                  productName: lp.itemName || catProd?.productName || 'Product Item',
+                  quantity: Number(lp.expectedQuantity || 1),
+                  unitPrice: Number(lp.targetPrice || catProd?.sellingPrice || catProd?.price || 0),
+                  discountPercent: 0,
+                  taxPercent: Number(lp.taxRate ?? catProd?.taxRate ?? catProd?.gstRate ?? 18)
+                };
+              });
+            }
+          } catch { /* fallback below */ }
+        }
+        if (autoItems.length === 0 && (deal.leadId || initialLeadId)) {
           const lRes = await crmService.getLeadById(companyId, deal.leadId || initialLeadId);
           const lData = lRes.data?.data?.lead || lRes.data?.data || lRes.data || null;
-          if (lData?.productId) {
-            const catProd = products.find(p => p.id === lData.productId);
+          if (lData?.productInterests && String(lData.productInterests).trim().startsWith('[')) {
+            try {
+              const parsedInterests = JSON.parse(lData.productInterests);
+              if (Array.isArray(parsedInterests) && parsedInterests.length > 0) {
+                autoItems = parsedInterests.map(pi => {
+                  const catProd = catalogProducts.find(p => p.id === pi.productId || (pi.sku && p.sku === pi.sku) || (pi.productName && p.productName === pi.productName));
+                  return {
+                    productId: pi.productId || catProd?.id || null,
+                    sku: pi.sku || catProd?.sku || '',
+                    productName: pi.productName || catProd?.productName || 'Product Item',
+                    quantity: Number(pi.quantity || 1),
+                    unitPrice: Number(pi.sellingPrice || catProd?.sellingPrice || catProd?.price || 0),
+                    discountPercent: 0,
+                    taxPercent: Number(catProd?.taxRate ?? catProd?.gstRate ?? 18)
+                  };
+                });
+              }
+            } catch { /* ignore */ }
+          }
+          if (autoItems.length === 0 && lData?.requirement) {
+            const reqNames = String(lData.requirement).split(',').map(s => s.trim()).filter(Boolean);
+            const matched = reqNames.map(name => {
+              const catProd = catalogProducts.find(p =>
+                (p.productName && p.productName.toLowerCase() === name.toLowerCase()) ||
+                (p.productName && name.toLowerCase().includes(p.productName.toLowerCase())) ||
+                (p.sku && name.toLowerCase().includes(p.sku.toLowerCase()))
+              );
+              return catProd ? {
+                productId: catProd.id,
+                sku: catProd.sku || '',
+                productName: catProd.productName,
+                quantity: 1,
+                unitPrice: Number(catProd.sellingPrice || catProd.price || 0),
+                discountPercent: 0,
+                taxPercent: Number(catProd.taxRate ?? catProd.gstRate ?? 18)
+              } : {
+                productId: null,
+                sku: '',
+                productName: name,
+                quantity: 1,
+                unitPrice: 0,
+                discountPercent: 0,
+                taxPercent: 18
+              };
+            });
+            if (matched.length > 0) autoItems = matched;
+          }
+          if (autoItems.length === 0 && lData?.productId) {
+            const catProd = catalogProducts.find(p => p.id === lData.productId);
             if (catProd) {
               autoItems = [{
                 productId: catProd.id,
@@ -887,8 +955,8 @@ export default function QuotationBuilderPage() {
                         (item.productName ? item.productName : null)
                       }
                       onChange={(_, selectedOption) => handleProductSelect(idx, selectedOption)}
-                      onInputChange={(_, newInputValue) => {
-                        if (typeof newInputValue === 'string' && !catalogProducts.some(p => p.productName === newInputValue)) {
+                      onInputChange={(_, newInputValue, reason) => {
+                        if ((reason === 'input' || reason === 'clear') && typeof newInputValue === 'string') {
                           handleItemChange(idx, 'productName', newInputValue);
                         }
                       }}

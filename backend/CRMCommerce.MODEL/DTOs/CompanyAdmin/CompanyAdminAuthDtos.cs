@@ -22,6 +22,7 @@ public class CompanyAdminLoginResponseDto
     public string  AccessToken  { get; set; } = string.Empty;
     public string  RefreshToken { get; set; } = string.Empty;
     public List<string> Permissions { get; set; } = new();
+    public List<string> AllowedMenus { get; set; } = new();
 }
 
 public class CompanyAdminRefreshTokenRequestDto

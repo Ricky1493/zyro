@@ -27,9 +27,11 @@ const MyProfilePage = lazy(() => import('../pages/profile/MyProfilePage'));
 const CALoginPage = lazy(() => import('../pages/company-admin/auth/CompanyAdminLoginPage'));
 const CADashboardPage = lazy(() => import('../pages/company-admin/dashboard/CompanyAdminDashboardPage'));
 const CAEmployeesPage = lazy(() => import('../pages/company-admin/employees/EmployeesPage'));
+const CAEmployeeFormPage = lazy(() => import('../pages/company-admin/employees/EmployeeFormPage'));
 const CAEmployeeProfilePage = lazy(() => import('../pages/company-admin/employees/EmployeeProfilePage'));
 const CAEmployeeImportPage = lazy(() => import('../pages/company-admin/employees/EmployeeImportPage'));
 const CARolesPage = lazy(() => import('../pages/company-admin/roles/RolesPage'));
+const CARoleMenuAccessPage = lazy(() => import('../pages/company-admin/roles/RoleMenuAccessPage'));
 const CASettingsPage = lazy(() => import('../pages/company-admin/settings/CompanyAdminSettingsPage'));
 const WebsiteSettingsPage = lazy(() => import('../pages/company-admin/website/WebsiteSettingsPage'));
 const HomepageManager = lazy(() => import('../pages/company-admin/cms/HomepageManager'));
@@ -113,6 +115,7 @@ const PosCounterPage = lazy(() => import('../pages/billing/PosCounterPage'));
 const BillingSalesPage = lazy(() => import('../pages/billing/BillingSalesPage'));
 const CreateSalesInvoicePage = lazy(() => import('../pages/billing/CreateSalesInvoicePage'));
 const CrmDealInvoicesPage = lazy(() => import('../pages/crm/CrmDealInvoicesPage'));
+const CrmPaymentsPage = lazy(() => import('../pages/crm/CrmPaymentsPage'));
 const PublicInvoicePaymentPage = lazy(() => import('../pages/crm/PublicInvoicePaymentPage'));
 const BillingPurchasesPage = lazy(() => import('../pages/billing/BillingPurchasesPage'));
 const CreatePurchaseBillPage = lazy(() => import('../pages/billing/CreatePurchaseBillPage'));
@@ -234,9 +237,12 @@ export default function AppRouter() {
             <Route path="/ca/beat-plans" element={<Navigate to="/ca/field-sales/beat-plans" replace />} />
             <Route path="/ca/visits" element={<Navigate to="/ca/field-sales/visits" replace />} />
             <Route path="/ca/employees" element={<CAEmployeesPage />} />
+            <Route path="/ca/employees/new" element={<CAEmployeeFormPage />} />
+            <Route path="/ca/employees/:id/edit" element={<CAEmployeeFormPage />} />
             <Route path="/ca/employees/import" element={<CAEmployeeImportPage />} />
             <Route path="/ca/employees/:id" element={<CAEmployeeProfilePage />} />
             <Route path="/ca/roles" element={<CARolesPage />} />
+            <Route path="/ca/roles/menus" element={<CARoleMenuAccessPage />} />
             <Route path="/ca/settings" element={<CASettingsPage />} />
             <Route path="/ca/website" element={<WebsiteSettingsPage />} />
             <Route path="/ca/website/pages" element={<PagesManager />} />
@@ -270,6 +276,7 @@ export default function AppRouter() {
             <Route path="/ca/crm/scoring" element={<LeadScoringPage />} />
             <Route path="/ca/crm/invoices" element={<ProformaInvoicePage />} />
             <Route path="/ca/crm/deal-invoices" element={<CrmDealInvoicesPage />} />
+            <Route path="/ca/crm/payments" element={<CrmPaymentsPage />} />
             <Route path="/ca/crm/aging" element={<LeadAgingPage />} />
             <Route path="/ca/crm/targets" element={<TargetSettingPage />} />
             <Route path="/ca/crm/performance" element={<PerformanceTrackingPage />} />

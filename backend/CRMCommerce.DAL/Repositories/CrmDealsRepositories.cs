@@ -208,12 +208,15 @@ namespace CRMCommerce.DAL.Repositories
                        d.won_order_id AS WonOrderId, d.custom_fields AS CustomFields, d.remarks AS Remarks,
                        d.created_at AS CreatedAt, d.updated_at AS UpdatedAt
                 FROM crm_deals d
-                JOIN crm_pipelines p ON d.pipeline_id = p.id
-                JOIN crm_pipeline_stages s ON d.stage_id = s.id
-                JOIN customers c ON d.customer_id = c.id
+                LEFT JOIN crm_pipelines p ON d.pipeline_id = p.id
+                LEFT JOIN crm_pipeline_stages s ON d.stage_id = s.id
+                LEFT JOIN customers c ON d.customer_id = c.id
                 LEFT JOIN crm_account_contacts ac ON d.contact_id = ac.id
                 LEFT JOIN company_users u ON d.deal_owner_id = u.id
-                WHERE d.company_id = @companyId AND d.pipeline_id = @pipelineId
+                WHERE d.company_id = @companyId
+                  AND (d.pipeline_id = @pipelineId
+                       OR d.pipeline_id IS NULL
+                       OR d.pipeline_id NOT IN (SELECT id FROM crm_pipelines WHERE company_id = @companyId AND is_active = 1))
             ";
 
             if (dealOwnerId.HasValue && dealOwnerId.Value > 0)
@@ -244,7 +247,21 @@ namespace CRMCommerce.DAL.Repositories
                 Columns = new List<DealKanbanColumnDto>()
             };
 
-            foreach (var st in pipe.Stages.OrderBy(s => s.DisplayOrder))
+            var orderedStages = pipe.Stages.OrderBy(s => s.DisplayOrder).ToList();
+            var stageIds = orderedStages.Select(s => s.Id).ToHashSet();
+            var fallbackOpenStageId = orderedStages.FirstOrDefault(s => !s.IsWon && !s.IsLost)?.Id ?? orderedStages.FirstOrDefault()?.Id ?? 0;
+            var wonStageId = orderedStages.FirstOrDefault(s => s.IsWon)?.Id ?? fallbackOpenStageId;
+            var lostStageId = orderedStages.FirstOrDefault(s => s.IsLost)?.Id ?? fallbackOpenStageId;
+
+            foreach (var d in allDeals)
+            {
+                if (!stageIds.Contains(d.StageId))
+                {
+                    d.StageId = d.Status == "Won" ? wonStageId : (d.Status == "Lost" ? lostStageId : fallbackOpenStageId);
+                }
+            }
+
+            foreach (var st in orderedStages)
             {
                 var stageDeals = allDeals.Where(d => d.StageId == st.Id).ToList();
                 board.Columns.Add(new DealKanbanColumnDto
@@ -670,6 +687,14 @@ namespace CRMCommerce.DAL.Repositories
         public async Task<ConvertLeadToDealResponse> ConvertLeadToAccountDealAsync(int companyId, ConvertLeadToDealRequest req, int userId)
         {
             using var conn = CreateConnection();
+            int resolvedPipelineId = req.PipelineId;
+            if (resolvedPipelineId <= 0 || await conn.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM crm_pipelines WHERE id = @resolvedPipelineId AND company_id = @companyId AND is_active = 1", new { resolvedPipelineId, companyId }) == 0)
+            {
+                resolvedPipelineId = await conn.ExecuteScalarAsync<int?>(
+                    "SELECT id FROM crm_pipelines WHERE company_id = @companyId AND is_active = 1 ORDER BY is_default DESC, id ASC LIMIT 1",
+                    new { companyId }) ?? 1;
+            }
+
             var p = new DynamicParameters();
             p.Add("p_company_id", companyId, DbType.Int32);
             p.Add("p_lead_id", req.LeadId, DbType.Int32);
@@ -677,7 +702,7 @@ namespace CRMCommerce.DAL.Repositories
             p.Add("p_deal_value", req.DealValue, DbType.Decimal);
             p.Add("p_expected_close", req.ExpectedCloseDate.ToString("yyyy-MM-dd"), DbType.Date);
             p.Add("p_deal_owner_id", req.DealOwnerId > 0 ? req.DealOwnerId : userId, DbType.Int32);
-            p.Add("p_pipeline_id", req.PipelineId > 0 ? req.PipelineId : 1, DbType.Int32);
+            p.Add("p_pipeline_id", resolvedPipelineId, DbType.Int32);
             p.Add("p_user_id", userId, DbType.Int32);
             p.Add("p_existing_customer_id", req.ExistingCustomerId ?? 0, DbType.Int32);
             p.Add("p_existing_contact_id", req.ExistingContactId ?? 0, DbType.Int32);
@@ -700,6 +725,31 @@ namespace CRMCommerce.DAL.Repositories
 
             var custCode = await conn.ExecuteScalarAsync<string>("SELECT customer_code FROM customers WHERE id = @customerId", new { customerId });
             var dealCode = await conn.ExecuteScalarAsync<string>("SELECT deal_code FROM crm_deals WHERE id = @dealId", new { dealId });
+
+            if (dealId > 0)
+            {
+                // Ensure newly converted deal has a valid pipeline_id & stage_id so it always appears on the Kanban board
+                await conn.ExecuteAsync(@"
+                    UPDATE crm_deals d
+                    SET d.pipeline_id = @resolvedPipelineId,
+                        d.stage_id = COALESCE(
+                            (SELECT s.id FROM crm_pipeline_stages s WHERE s.id = d.stage_id AND s.pipeline_id = @resolvedPipelineId LIMIT 1),
+                            (SELECT s.id FROM crm_pipeline_stages s WHERE s.pipeline_id = @resolvedPipelineId ORDER BY s.display_order ASC, s.id ASC LIMIT 1),
+                            d.stage_id
+                        )
+                    WHERE d.id = @dealId AND d.company_id = @companyId",
+                    new { dealId, companyId, resolvedPipelineId });
+
+                await conn.ExecuteAsync(@"
+                    INSERT INTO crm_deal_products (company_id, deal_id, product_id, item_name, sku, expected_quantity, unit, target_price, notes, created_at)
+                    SELECT @companyId, @dealId, lp.product_id, lp.item_name, COALESCE(lp.sku, ''), COALESCE(lp.expected_quantity, 1), COALESCE(lp.unit, 'Nos'), COALESCE(lp.target_price, 0), 'From originating Lead', NOW()
+                    FROM crm_lead_products lp
+                    WHERE lp.company_id = @companyId AND lp.lead_id = @leadId
+                      AND NOT EXISTS (
+                          SELECT 1 FROM crm_deal_products dp WHERE dp.deal_id = @dealId AND ((lp.product_id IS NOT NULL AND dp.product_id = lp.product_id) OR LOWER(TRIM(dp.item_name)) COLLATE utf8mb4_unicode_ci = LOWER(TRIM(lp.item_name)) COLLATE utf8mb4_unicode_ci)
+                      );",
+                    new { companyId, dealId, leadId = req.LeadId });
+            }
 
             return new ConvertLeadToDealResponse
             {
@@ -826,12 +876,15 @@ namespace CRMCommerce.DAL.Repositories
         {
             using var conn = CreateConnection();
             const string sql = @"
-                SELECT id AS Id, deal_id AS DealId, product_id AS ProductId, item_name AS ItemName,
-                       sku AS Sku, expected_quantity AS ExpectedQuantity, unit AS Unit,
-                       target_price AS TargetPrice, notes AS Notes
-                FROM crm_deal_products
-                WHERE company_id = @companyId AND deal_id = @dealId
-                ORDER BY id DESC";
+                SELECT dp.id AS Id, dp.deal_id AS DealId, dp.product_id AS ProductId, dp.item_name AS ItemName,
+                       dp.sku AS Sku, dp.expected_quantity AS ExpectedQuantity, dp.unit AS Unit,
+                       dp.target_price AS TargetPrice, dp.notes AS Notes,
+                       (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = dp.product_id ORDER BY pi.is_primary DESC, pi.sort_order ASC, pi.id ASC LIMIT 1) AS ImageUrl,
+                       COALESCE(p.gst_rate, 18) AS TaxRate
+                FROM crm_deal_products dp
+                LEFT JOIN products p ON p.id = dp.product_id
+                WHERE dp.company_id = @companyId AND dp.deal_id = @dealId
+                ORDER BY dp.id DESC";
             var list = (await conn.QueryAsync<DealProductDto>(sql, new { companyId, dealId })).ToList();
 
             var seenKeys = new HashSet<string>(
@@ -860,29 +913,22 @@ namespace CRMCommerce.DAL.Repositories
                     list.Add(qi);
             }
 
-            // Auto-link interested product(s) from the originating Lead (by product_id, requirement, or product_interests)
+            // Auto-link interested product(s) from the originating Lead's relational crm_lead_products
             var leadProducts = (await conn.QueryAsync<DealProductDto>(@"
-                SELECT 0 AS Id, @dealId AS DealId, p.id AS ProductId,
-                       p.product_name AS ItemName,
-                       p.sku AS Sku,
-                       1 AS ExpectedQuantity,
-                       'Nos' AS Unit,
-                       COALESCE(p.selling_price, 0) AS TargetPrice,
-                       'From originating Lead' AS Notes
-                FROM crm_leads l
-                JOIN products p ON (p.company_id = @companyId OR p.company_id = 0 OR p.company_id IS NULL) AND p.is_deleted = 0
-                  AND (
-                    (l.product_id IS NOT NULL AND l.product_id = p.id)
-                    OR (NULLIF(TRIM(l.requirement), '') IS NOT NULL AND (
-                        LOWER(TRIM(l.requirement)) = LOWER(TRIM(p.product_name))
-                        OR LOWER(TRIM(l.requirement)) LIKE CONCAT('%', LOWER(TRIM(p.product_name)), '%')
-                        OR (NULLIF(TRIM(p.sku), '') IS NOT NULL AND LOWER(TRIM(l.requirement)) LIKE CONCAT('%', LOWER(TRIM(p.sku)), '%'))
-                    ))
-                    OR (NULLIF(TRIM(l.product_interests), '') IS NOT NULL AND (
-                        LOWER(TRIM(l.product_interests)) LIKE CONCAT('%', LOWER(TRIM(p.product_name)), '%')
-                    ))
-                  )
-                WHERE l.company_id = @companyId AND l.converted_deal_id = @dealId",
+                SELECT 0 AS Id, @dealId AS DealId, lp.product_id AS ProductId,
+                       COALESCE(NULLIF(TRIM(lp.item_name), ''), p.product_name, '') AS ItemName,
+                       COALESCE(NULLIF(TRIM(lp.sku), ''), p.sku, '') AS Sku,
+                       COALESCE(lp.expected_quantity, 1) AS ExpectedQuantity,
+                       COALESCE(NULLIF(lp.unit, ''), 'Nos') AS Unit,
+                       CASE WHEN lp.target_price > 0 THEN lp.target_price ELSE COALESCE(p.selling_price, 0) END AS TargetPrice,
+                       'From originating Lead' AS Notes,
+                       (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = lp.product_id ORDER BY pi.is_primary DESC, pi.sort_order ASC, pi.id ASC LIMIT 1) AS ImageUrl,
+                       COALESCE(p.gst_rate, 18) AS TaxRate
+                FROM crm_lead_products lp
+                JOIN crm_leads l ON l.id = lp.lead_id
+                LEFT JOIN products p ON p.id = lp.product_id
+                WHERE l.company_id = @companyId AND l.converted_deal_id = @dealId
+                ORDER BY lp.id ASC",
                 new { companyId, dealId })).ToList();
 
             foreach (var lp in leadProducts)
@@ -922,11 +968,12 @@ namespace CRMCommerce.DAL.Repositories
         public async Task<int> SaveDealProductAsync(int companyId, int dealId, DealProductDto req)
         {
             using var conn = CreateConnection();
+            var unitVal = string.IsNullOrWhiteSpace(req.Unit) ? "Nos" : req.Unit;
             const string sql = @"
                 INSERT INTO crm_deal_products (company_id, deal_id, product_id, item_name, sku, expected_quantity, unit, target_price, notes)
                 VALUES (@companyId, @dealId, @ProductId, @ItemName, @Sku, @ExpectedQuantity, @Unit, @TargetPrice, @Notes);
                 SELECT LAST_INSERT_ID();";
-            return await conn.ExecuteScalarAsync<int>(sql, new
+            var newId = await conn.ExecuteScalarAsync<int>(sql, new
             {
                 companyId,
                 dealId,
@@ -934,16 +981,73 @@ namespace CRMCommerce.DAL.Repositories
                 req.ItemName,
                 req.Sku,
                 req.ExpectedQuantity,
-                Unit = string.IsNullOrWhiteSpace(req.Unit) ? "Nos" : req.Unit,
+                Unit = unitVal,
                 req.TargetPrice,
                 req.Notes
             });
+
+            // Sync newly added deal product back to the originating Lead's crm_lead_products
+            var leadId = await conn.ExecuteScalarAsync<int?>(
+                "SELECT id FROM crm_leads WHERE converted_deal_id = @dealId AND company_id = @companyId LIMIT 1",
+                new { dealId, companyId }) ?? 0;
+
+            if (leadId > 0)
+            {
+                await conn.ExecuteAsync(@"
+                    INSERT INTO crm_lead_products (company_id, lead_id, product_id, item_name, sku, expected_quantity, unit, target_price, notes, created_at)
+                    SELECT @companyId, @leadId, @ProductId, @ItemName, @Sku, @ExpectedQuantity, @Unit, @TargetPrice, 'Synced from Deal', NOW()
+                    FROM DUAL
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM crm_lead_products lp
+                        WHERE lp.company_id = @companyId AND lp.lead_id = @leadId
+                          AND ((@ProductId IS NOT NULL AND lp.product_id = @ProductId)
+                               OR LOWER(TRIM(lp.item_name)) COLLATE utf8mb4_unicode_ci = LOWER(TRIM(@ItemName)) COLLATE utf8mb4_unicode_ci)
+                    );",
+                    new
+                    {
+                        companyId,
+                        leadId,
+                        req.ProductId,
+                        req.ItemName,
+                        req.Sku,
+                        req.ExpectedQuantity,
+                        Unit = unitVal,
+                        req.TargetPrice
+                    });
+            }
+
+            return newId;
         }
 
         public async Task<bool> DeleteDealProductAsync(int companyId, int rowId)
         {
             using var conn = CreateConnection();
+            var existing = await conn.QueryFirstOrDefaultAsync<dynamic>(
+                "SELECT deal_id, product_id, item_name FROM crm_deal_products WHERE id = @rowId AND company_id = @companyId",
+                new { rowId, companyId });
+
             var rows = await conn.ExecuteAsync("DELETE FROM crm_deal_products WHERE id = @rowId AND company_id = @companyId", new { rowId, companyId });
+
+            if (rows > 0 && existing != null)
+            {
+                int dealId = Convert.ToInt32(existing.deal_id);
+                int? productId = existing.product_id != null ? Convert.ToInt32(existing.product_id) : (int?)null;
+                string itemName = (string)(existing.item_name ?? "");
+                var leadId = await conn.ExecuteScalarAsync<int?>(
+                    "SELECT id FROM crm_leads WHERE converted_deal_id = @dealId AND company_id = @companyId LIMIT 1",
+                    new { dealId, companyId }) ?? 0;
+
+                if (leadId > 0)
+                {
+                    await conn.ExecuteAsync(@"
+                        DELETE FROM crm_lead_products
+                        WHERE company_id = @companyId AND lead_id = @leadId
+                          AND ((@productId IS NOT NULL AND product_id = @productId)
+                               OR LOWER(TRIM(item_name)) COLLATE utf8mb4_unicode_ci = LOWER(TRIM(@itemName)) COLLATE utf8mb4_unicode_ci)",
+                        new { companyId, leadId, productId, itemName });
+                }
+            }
+
             return rows > 0;
         }
 
@@ -1237,6 +1341,98 @@ namespace CRMCommerce.DAL.Repositories
                 tran.Rollback();
                 throw;
             }
+        }
+
+        public async Task<List<CrmAdvancePaymentDto>> GetAllAdvancePaymentsAsync(int companyId, string? status = null, string? search = null)
+        {
+            using var conn = CreateConnection();
+            var sql = @"
+                SELECT a.id AS Id, a.company_id AS CompanyId, a.receipt_number AS ReceiptNumber,
+                       a.customer_id AS CustomerId, a.deal_id AS DealId, a.quotation_id AS QuotationId,
+                       a.invoice_id AS InvoiceId, a.payment_date AS PaymentDate,
+                       a.expected_amount AS ExpectedAmount, a.advance_amount AS AdvanceAmount,
+                       a.adjusted_amount AS AdjustedAmount, a.payment_mode AS PaymentMode,
+                       a.transaction_reference AS TransactionReference, a.bank_details AS BankDetails,
+                       a.payment_proof_url AS PaymentProofUrl, a.status AS Status,
+                       a.verified_at AS VerifiedAt, a.remarks AS Remarks, a.created_at AS CreatedAt,
+                       TRIM(CONCAT(u.first_name, ' ', COALESCE(u.last_name, ''))) AS VerifiedByName,
+                       d.deal_code AS DealCode, d.deal_name AS DealName,
+                       COALESCE(NULLIF(c.company_name, ''), c.customer_name, 'Customer') AS CustomerName
+                FROM crm_advance_payments a
+                LEFT JOIN crm_deals d ON a.deal_id = d.id
+                LEFT JOIN customers c ON a.customer_id = c.id
+                LEFT JOIN company_users u ON a.verified_by = u.id
+                WHERE a.company_id = @companyId";
+
+            if (!string.IsNullOrWhiteSpace(status) && !string.Equals(status, "All", StringComparison.OrdinalIgnoreCase))
+                sql += " AND a.status = @status";
+
+            if (!string.IsNullOrWhiteSpace(search))
+                sql += @" AND (a.receipt_number LIKE @q OR d.deal_code LIKE @q OR d.deal_name LIKE @q
+                          OR c.company_name LIKE @q OR c.customer_name LIKE @q OR a.transaction_reference LIKE @q)";
+
+            sql += " ORDER BY CASE WHEN a.status = 'Pending' THEN 0 ELSE 1 END, a.id DESC LIMIT 500";
+            return (await conn.QueryAsync<CrmAdvancePaymentDto>(sql, new { companyId, status, q = $"%{search?.Trim()}%" })).ToList();
+        }
+
+        public async Task<List<CrmInvoicePaymentListDto>> GetAllDealInvoicePaymentsAsync(int companyId, string? status = null, string? search = null)
+        {
+            using var conn = CreateConnection();
+            var sql = @"
+                SELECT p.id AS Id, p.invoice_id AS InvoiceId, i.invoice_no AS InvoiceNo,
+                       i.deal_id AS DealId, d.deal_code AS DealCode, d.deal_name AS DealName,
+                       i.customer_id AS CustomerId,
+                       COALESCE(NULLIF(c.company_name, ''), c.customer_name, 'Customer') AS CustomerName,
+                       p.receipt_number AS ReceiptNumber, p.amount AS Amount, p.payment_mode AS PaymentMode,
+                       p.transaction_number AS TransactionNumber, p.payment_type AS PaymentType,
+                       COALESCE(NULLIF(p.validation_status, ''), 'Pending Verification') AS ValidationStatus,
+                       p.remarks AS Remarks, p.created_at AS CreatedAt
+                FROM bill_invoice_payments p
+                JOIN bill_sales_invoices i ON p.invoice_id = i.id
+                LEFT JOIN crm_deals d ON i.deal_id = d.id
+                LEFT JOIN customers c ON i.customer_id = c.id
+                WHERE p.company_id = @companyId";
+
+            if (!string.IsNullOrWhiteSpace(status) && !string.Equals(status, "All", StringComparison.OrdinalIgnoreCase))
+                sql += " AND COALESCE(NULLIF(p.validation_status, ''), 'Pending Verification') = @status";
+
+            if (!string.IsNullOrWhiteSpace(search))
+                sql += @" AND (p.receipt_number LIKE @q OR i.invoice_no LIKE @q OR d.deal_code LIKE @q OR d.deal_name LIKE @q
+                          OR c.company_name LIKE @q OR c.customer_name LIKE @q OR p.transaction_number LIKE @q)";
+
+            sql += " ORDER BY CASE WHEN COALESCE(NULLIF(p.validation_status, ''), 'Pending Verification') = 'Pending Verification' THEN 0 ELSE 1 END, p.id DESC LIMIT 500";
+            return (await conn.QueryAsync<CrmInvoicePaymentListDto>(sql, new { companyId, status, q = $"%{search?.Trim()}%" })).ToList();
+        }
+
+        public async Task<(bool Ok, string Error)> VerifyInvoicePaymentAsync(int companyId, int paymentId, VerifyAdvancePaymentRequest req, int userId)
+        {
+            using var conn = CreateConnection();
+            var pay = await conn.QueryFirstOrDefaultAsync<dynamic>(
+                "SELECT id, invoice_id, amount FROM bill_invoice_payments WHERE id = @paymentId AND company_id = @companyId",
+                new { paymentId, companyId });
+            if (pay == null) return (false, "Invoice payment record not found.");
+
+            var rows = await conn.ExecuteAsync(@"
+                UPDATE bill_invoice_payments
+                SET validation_status = @Status,
+                    validated_by = @userId,
+                    validated_at = NOW(),
+                    remarks = COALESCE(NULLIF(@Remarks, ''), remarks)
+                WHERE id = @paymentId AND company_id = @companyId",
+                new { req.Status, userId, req.Remarks, paymentId, companyId });
+
+            if (rows == 0) return (false, "Invoice payment record not found.");
+
+            int invoiceId = Convert.ToInt32(pay.invoice_id);
+            await conn.ExecuteAsync(@"
+                UPDATE bill_sales_invoices
+                SET payment_validation_status = @Status,
+                    validated_by = @userId,
+                    validated_at = NOW()
+                WHERE id = @invoiceId AND company_id = @companyId",
+                new { req.Status, userId, invoiceId, companyId });
+
+            return (true, string.Empty);
         }
 
         #endregion

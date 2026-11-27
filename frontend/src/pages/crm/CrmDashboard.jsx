@@ -1,80 +1,91 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { Box, Typography, Grid, CircularProgress, Button, Stack, Chip, alpha, useTheme } from '@mui/material';
+import {
+  Box, Typography, Grid, Card, Button, Stack, Chip, alpha, useTheme,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  IconButton, LinearProgress, Tooltip, CircularProgress
+} from '@mui/material';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchDashboardMetrics } from '../../redux/slices/crmSlice';
 import { fetchEmployees } from '../../redux/slices/employeeSlice';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
-  ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area
+  ResponsiveContainer
 } from 'recharts';
 import {
-  Group, TrendingUp, AccessTime, CheckCircle, Add,
-  AssignmentTurnedIn, Phone, Mail, Cancel, ContactMail
+  Group, TrendingUp, CheckCircle, Add, ContactMail, EmojiEvents,
+  ViewSidebar, ArrowForward, ViewKanban, Refresh
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import dayjs from 'dayjs';
 import LeadModal from './LeadModal';
+import DealModal from './deals/DealModal';
+import CrmQuickViewDrawer from '../../components/crm/CrmQuickViewDrawer';
 import { crmService } from '../../services/crmServices';
-
-import {
-  DashboardCard, DashboardKpiCard, DashboardHeader,
-  DashboardActivityTimeline, DashboardEntityList, DashboardProgressTable
-} from '../../components/dashboard';
+import { DashboardKpiCard } from '../../components/dashboard';
 import { getDateRange, generateTimeBuckets, filterItemsByRange } from '../../utils/dashboardDateUtils';
+import { useAppTheme } from '../../contexts/ThemeContext';
 
 export default function CrmDashboard() {
   const theme = useTheme();
+  const { chartSeries } = useAppTheme();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector(s => s.caAuth);
-  const { metrics, metricsLoading } = useSelector(s => s.crm);
+  const { metricsLoading } = useSelector(s => s.crm);
   const { items: employees } = useSelector(s => s.employees);
 
   const [dateFilter, setDateFilter] = useState('month');
-  const [modalOpen, setModalOpen] = useState(false);
+  const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [dealModalOpen, setDealModalOpen] = useState(false);
+  const [quickViewDeal, setQuickViewDeal] = useState(null);
   const [periodLeads, setPeriodLeads] = useState([]);
-  const [loadingLeads, setLoadingLeads] = useState(false);
+  const [loadingData, setLoadingData] = useState(false);
   const [upcomingFollowUps, setUpcomingFollowUps] = useState([]);
+  const [deals, setDeals] = useState([]);
+  const [pipelines, setPipelines] = useState([]);
 
-  // Dynamic Theme Colors
+  const companyId = user?.companyId || user?.company_id || 1;
   const primaryColor = theme.palette.primary.main;
   const secondaryColor = theme.palette.secondary?.main || '#0ea5e9';
   const successColor = theme.palette.success?.main || '#10b981';
   const warningColor = theme.palette.warning?.main || '#f59e0b';
-  const infoColor = theme.palette.info?.main || '#6366f1';
 
-  const chartPalette = useMemo(() => [
-    primaryColor,
-    secondaryColor,
-    warningColor,
-    successColor,
-    '#ec4899',
-    '#8b5cf6',
-  ], [primaryColor, secondaryColor, warningColor, successColor]);
+  const chartPalette = useMemo(() => (
+    chartSeries && chartSeries.length > 0
+      ? chartSeries
+      : ['#dc2b3f', '#e8772e', '#f0a63a', '#1ca878', '#3b82f6', '#8b5cf6']
+  ), [chartSeries]);
 
-  // Load period leads reactively whenever dateFilter or company changes
-  const loadPeriodLeads = useCallback(async () => {
-    if (!user?.companyId) return;
-    setLoadingLeads(true);
+  const loadDashboardData = useCallback(async () => {
+    if (!companyId) return;
+    setLoadingData(true);
     try {
       const range = getDateRange(dateFilter);
-      const isRestricted = user.roleName !== 'Company Admin';
-      const actualEmployeeId = isRestricted ? user.id : 0;
+      const isRestricted = user?.roleName !== 'Company Admin' && user?.roleName !== 'Super Admin';
+      const actualEmployeeId = isRestricted ? user?.id : 0;
 
-      const res = await crmService.getAllLeads(user.companyId, {
-        fromDate: range.fromDate,
-        toDate: range.toDate,
-        assignedEmployeeId: actualEmployeeId,
-        page: 1,
-        pageSize: 500,
-      });
+      const [leadsRes, dealsRes, pipesRes] = await Promise.all([
+        crmService.getAllLeads(companyId, {
+          fromDate: range.fromDate,
+          toDate: range.toDate,
+          assignedEmployeeId: actualEmployeeId,
+          page: 1,
+          pageSize: 500,
+        }),
+        crmService.getDealsList(companyId, { page: 1, pageSize: 200 }).catch(() => null),
+        crmService.getPipelines(companyId).catch(() => null),
+      ]);
 
-      if (res?.data?.data?.items) {
-        const rawItems = res.data.data.items;
-        // Strictly filter items on client by selected date range
-        const items = filterItemsByRange(rawItems, 'createdAt', range);
-        setPeriodLeads(items);
+      const dealItems = dealsRes?.data?.data?.items || dealsRes?.data?.items || [];
+      setDeals(Array.isArray(dealItems) ? dealItems : []);
 
-        // Upcoming follow-ups for the active filter window
+      const pipeItems = pipesRes?.data?.data || pipesRes?.data || [];
+      setPipelines(Array.isArray(pipeItems) ? pipeItems : []);
+
+      if (leadsRes?.data?.data?.items) {
+        const rawItems = leadsRes.data.data.items;
+        setPeriodLeads(filterItemsByRange(rawItems, 'createdAt', range));
+
         const now = new Date();
         now.setHours(0, 0, 0, 0);
         const upcoming = rawItems
@@ -94,51 +105,37 @@ export default function CrmDashboard() {
         setUpcomingFollowUps([]);
       }
     } catch (err) {
-      console.error('Error fetching period leads:', err);
+      console.error('Error loading CRM dashboard:', err);
       setPeriodLeads([]);
       setUpcomingFollowUps([]);
     } finally {
-      setLoadingLeads(false);
+      setLoadingData(false);
     }
-  }, [user, dateFilter]);
+  }, [companyId, user, dateFilter]);
 
   useEffect(() => {
-    if (user?.companyId) {
-      const isRestricted = user.roleName !== 'Company Admin';
-      const actualEmployeeId = isRestricted ? user.id : 0;
-      dispatch(fetchDashboardMetrics({ companyId: user.companyId, employeeId: actualEmployeeId }));
-      dispatch(fetchEmployees({ companyId: user.companyId, params: { page: 1, pageSize: 100 } }));
+    if (companyId) {
+      const isRestricted = user?.roleName !== 'Company Admin' && user?.roleName !== 'Super Admin';
+      const actualEmployeeId = isRestricted ? user?.id : 0;
+      dispatch(fetchDashboardMetrics({ companyId, employeeId: actualEmployeeId }));
+      dispatch(fetchEmployees({ companyId, params: { page: 1, pageSize: 100 } }));
     }
-  }, [dispatch, user]);
+  }, [dispatch, companyId, user]);
 
   useEffect(() => {
-    loadPeriodLeads();
-  }, [loadPeriodLeads]);
+    loadDashboardData();
+  }, [loadDashboardData]);
 
-  const handleRefresh = () => {
-    if (user?.companyId) {
-      const isRestricted = user.roleName !== 'Company Admin';
-      const actualEmployeeId = isRestricted ? user.id : 0;
-      dispatch(fetchDashboardMetrics({ companyId: user.companyId, employeeId: actualEmployeeId }));
-      loadPeriodLeads();
-    }
-  };
-
-  // ── DYNAMIC PERIOD KPIS ──
+  // ── Lead KPIs ──
   const totalLeads = periodLeads.length;
-  const newLeads = useMemo(() => {
-    return periodLeads.filter(l => (l.status || '').toLowerCase() === 'new').length;
-  }, [periodLeads]);
+  const newLeads = useMemo(() => periodLeads.filter(l => (l.status || '').toLowerCase() === 'new').length, [periodLeads]);
+  const convertedLeads = useMemo(
+    () => periodLeads.filter(l => ['converted', 'convert to deal', 'won'].includes((l.status || '').toLowerCase())).length,
+    [periodLeads]
+  );
+  const conversionRate = totalLeads > 0 ? `${Math.round((convertedLeads / totalLeads) * 100)}%` : '0%';
 
-  const convertedLeads = useMemo(() => {
-    return periodLeads.filter(l => (l.status || '').toLowerCase() === 'converted' || (l.status || '').toLowerCase() === 'won').length;
-  }, [periodLeads]);
-
-  const conversionRate = totalLeads > 0 
-    ? Math.round((convertedLeads / totalLeads) * 100) + '%' 
-    : '0%';
-
-  // ── DYNAMIC TREND AREA CHART ──
+  // ── Trend Chart Data ──
   const trendData = useMemo(() => {
     if (periodLeads.length === 0) {
       return generateTimeBuckets(dateFilter, []).map(b => ({ name: b.name, leads: 0, converted: 0 }));
@@ -146,10 +143,9 @@ export default function CrmDashboard() {
     const leadBuckets = generateTimeBuckets(dateFilter, periodLeads, item => item.createdAt);
     const convBuckets = generateTimeBuckets(
       dateFilter,
-      periodLeads.filter(l => (l.status || '').toLowerCase() === 'converted' || (l.status || '').toLowerCase() === 'won'),
+      periodLeads.filter(l => ['converted', 'convert to deal', 'won'].includes((l.status || '').toLowerCase())),
       item => item.updatedAt || item.createdAt
     );
-
     return leadBuckets.map((b, idx) => ({
       name: b.name,
       leads: b.count,
@@ -157,526 +153,625 @@ export default function CrmDashboard() {
     }));
   }, [dateFilter, periodLeads]);
 
-  // ── DYNAMIC PIPELINE BAR DATA ──
-  const pipelineBarData = useMemo(() => {
-    if (periodLeads.length === 0) return [];
-    const stageMap = {};
-    periodLeads.forEach(l => {
-      const stage = l.status || 'New';
-      stageMap[stage] = (stageMap[stage] || 0) + 1;
+  // ── Deal Computations ──
+  const wonDeals = useMemo(() => deals.filter(d => d.status === 'Won'), [deals]);
+  const openDeals = useMemo(() => deals.filter(d => d.status === 'Open'), [deals]);
+  const closedDeals = useMemo(() => deals.filter(d => d.status === 'Won' || d.status === 'Lost'), [deals]);
+
+  const wonRevenue = useMemo(() => wonDeals.reduce((s, d) => s + Number(d.dealValue || 0), 0), [wonDeals]);
+  const openValue = useMemo(() => openDeals.reduce((s, d) => s + Number(d.dealValue || 0), 0), [openDeals]);
+  const weightedForecast = useMemo(
+    () => Math.round(openDeals.reduce((s, d) => s + (Number(d.dealValue || 0) * Number(d.winProbability || d.probability || 0)) / 100, 0)),
+    [openDeals]
+  );
+  const winRatePct = closedDeals.length > 0 ? Math.round((wonDeals.length / closedDeals.length) * 100) : 0;
+
+  // Top 3 Winners + Who is closing
+  const repLeaderboard = useMemo(() => {
+    const map = {};
+    deals.forEach(d => {
+      const owner = d.dealOwnerName || 'Unassigned';
+      if (!map[owner]) map[owner] = { name: owner, wonValue: 0, wonCount: 0, openCount: 0, openValue: 0 };
+      if (d.status === 'Won') {
+        map[owner].wonValue += Number(d.dealValue || 0);
+        map[owner].wonCount += 1;
+      } else if (d.status === 'Open') {
+        map[owner].openCount += 1;
+        map[owner].openValue += Number(d.dealValue || 0);
+      }
     });
-    return Object.entries(stageMap).map(([label, leads]) => ({ label, leads }));
-  }, [periodLeads]);
+    return Object.values(map).sort((a, b) => b.wonValue - a.wonValue || b.openValue - a.openValue);
+  }, [deals]);
 
-  // ── DYNAMIC SOURCE DISTRIBUTION PIE DATA ──
-  const sourceData = useMemo(() => {
-    if (periodLeads.length === 0) {
-      return [{ name: 'No Leads In Period', value: 1, color: '#e2e8f0' }];
+  const topPodium = repLeaderboard.slice(0, 3);
+  const maxRepVal = Math.max(1, ...repLeaderboard.map(r => r.wonValue || r.openValue));
+
+  // Open Pipeline Stage Tiles
+  const stageTiles = useMemo(() => {
+    const stages = pipelines[0]?.stages?.filter(s => !s.isLost && !s.isWon) || [];
+    if (stages.length === 0) {
+      const map = {};
+      openDeals.forEach(d => {
+        const st = d.stageName || 'Open';
+        if (!map[st]) map[st] = { name: st, count: 0, value: 0 };
+        map[st].count += 1;
+        map[st].value += Number(d.dealValue || 0);
+      });
+      return Object.values(map);
     }
-    const srcMap = {};
-    periodLeads.forEach(l => {
-      const src = l.source || 'Direct';
-      srcMap[src] = (srcMap[src] || 0) + 1;
+    return stages.map(st => {
+      const matching = openDeals.filter(d => d.stageId === st.id || d.stageName === st.stageName);
+      return {
+        id: st.id,
+        name: st.stageName,
+        count: matching.length,
+        value: matching.reduce((s, d) => s + Number(d.dealValue || 0), 0),
+      };
     });
-    return Object.entries(srcMap).map(([name, value], idx) => ({
-      name,
-      value,
-      color: chartPalette[idx % chartPalette.length],
-    }));
-  }, [periodLeads, chartPalette]);
+  }, [pipelines, openDeals]);
 
-  // Win Ratio Ring
-  const winRateNum = parseInt(conversionRate) || 0;
-  const winRingData = [
-    { name: 'Won', value: winRateNum, color: totalLeads > 0 ? successColor : '#e2e8f0' },
-    { name: 'Open', value: Math.max(0, 100 - winRateNum), color: '#e2e8f0' },
-  ];
+  const closingSoonDeals = useMemo(() => (
+    openDeals
+      .slice()
+      .sort((a, b) => {
+        const da = a.expectedCloseDate ? new Date(a.expectedCloseDate).getTime() : Number.MAX_SAFE_INTEGER;
+        const db = b.expectedCloseDate ? new Date(b.expectedCloseDate).getTime() : Number.MAX_SAFE_INTEGER;
+        return da - db;
+      })
+      .slice(0, 6)
+  ), [openDeals]);
 
-  // Recent Activities
-  const recentActivities = useMemo(() => {
-    if (periodLeads.length > 0) {
-      return periodLeads.slice(0, 4).map((item, idx) => ({
-        id: item.id || idx,
-        title: `Lead: ${item.leadName}`,
-        subtitle: `${item.companyName || 'Lead'} · ${item.status || 'Active'}`,
-        time: item.createdAt ? new Date(item.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }) : 'Recent',
-        color: idx % 2 === 0 ? primaryColor : secondaryColor,
-      }));
-    }
-    return [];
-  }, [periodLeads, primaryColor, secondaryColor]);
-
-  // Sales Reps Entity List
-  const repList = useMemo(() => {
-    if (employees && employees.length > 0) {
-      return employees.slice(0, 4).map(emp => ({
-        id: emp.id,
-        name: emp.fullName || emp.name,
-        subtitle: `${emp.roleName || 'Sales Rep'} · ${emp.department || 'CRM'}`,
-        status: 'Active',
-        statusColor: successColor,
-      }));
-    }
-    if (user?.fullName) {
-      return [
-        { id: user.id || 1, name: user.fullName, subtitle: user.roleName || 'Administrator', status: 'Online', statusColor: successColor },
-      ];
-    }
-    return [];
-  }, [employees, user, successColor]);
-
-  // Deals Progress Table
-  const progressRows = useMemo(() => {
-    if (periodLeads.length > 0) {
-      return periodLeads.slice(0, 4).map((lead, idx) => ({
-        id: lead.id || idx,
-        name: lead.leadName,
-        subtitle: lead.companyName || 'Sales Deal',
-        status: lead.status || 'Active',
-        statusColor: (lead.status === 'Convert to Deal' || lead.status === 'Converted') ? successColor : (lead.status === 'Lost' ? '#ef4444' : warningColor),
-        progress: (lead.status === 'Convert to Deal' || lead.status === 'Converted') ? 100 : (lead.status === 'Negotiation' ? 80 : (lead.status === 'Qualified' ? 50 : 25)),
-        progressColor: primaryColor,
-        assigned: lead.assignedEmployeeName || 'Assigned',
-      }));
-    }
-    return [];
-  }, [periodLeads, successColor, warningColor, primaryColor]);
+  const getInitials = (name = '') =>
+    name.split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'SR';
 
   return (
-    <Box sx={{ width: '100%', boxSizing: 'border-box' }}>
-      {/* ── Top Header Strip ── */}
-      <DashboardHeader
-        title="CRM & Pipeline Overview"
-        subtitle="Lead acquisition trajectory, conversion funnel, and follow-up SLAs"
-        dateFilter={dateFilter}
-        onDateFilterChange={setDateFilter}
-        onRefresh={handleRefresh}
-        refreshing={metricsLoading || loadingLeads}
-        extraActions={
+    <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3 }, width: '100%', boxSizing: 'border-box' }}>
+      {/* ── Basalt Page Header ── */}
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 2, mb: 3 }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
+            CRM
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35 }}>
+            Work the sales pipeline: today&apos;s follow-ups, deals about to close and who is closing.
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+          <Box sx={{ display: 'inline-flex', p: 0.35, borderRadius: '10px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper' }}>
+            {[
+              { key: 'today', label: 'Today' },
+              { key: 'week', label: '7D' },
+              { key: 'month', label: 'Month' },
+              { key: 'all', label: 'All' },
+            ].map(f => (
+              <Button
+                key={f.key}
+                size="small"
+                variant={dateFilter === f.key ? 'contained' : 'text'}
+                onClick={() => setDateFilter(f.key)}
+                sx={{ minWidth: 52, py: 0.35, borderRadius: '8px', fontSize: '0.78rem', fontWeight: 700 }}
+              >
+                {f.label}
+              </Button>
+            ))}
+          </Box>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<ViewKanban fontSize="small" />}
+            onClick={() => navigate('/ca/crm/deals/kanban')}
+            sx={{ borderRadius: '10px' }}
+          >
+            Deal pipeline
+          </Button>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<Add />}
+            onClick={() => setLeadModalOpen(true)}
+            sx={{ borderRadius: '10px' }}
+          >
+            Add Lead
+          </Button>
           <Button
             variant="contained"
+            size="small"
             startIcon={<Add />}
-            onClick={() => navigate('/ca/crm/leads/new')}
-            sx={{
-              borderRadius: 1,
-              textTransform: 'none',
-              fontWeight: 700,
-              px: 2.2,
-              bgcolor: primaryColor,
-              '&:hover': { bgcolor: alpha(primaryColor, 0.9) },
-            }}
+            onClick={() => setDealModalOpen(true)}
+            sx={{ borderRadius: '10px', fontWeight: 700 }}
           >
-            Add New Lead
+            Add deal
           </Button>
-        }
-      />
-
-      <LeadModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSuccess={() => {
-          loadPeriodLeads();
-          setModalOpen(false);
-        }}
-        employees={employees}
-      />
-
-      {/* ── ROW 1: PERFORMANCE TRENDS + ACTIVITY METRICS + 2x2 KPI GRID ── */}
-      <Grid container spacing={2.5} sx={{ mb: 2.5, width: '100%' }}>
-        {/* Col 1: Performance Trends (Area Chart) */}
-        <Grid size={{ xs: 12, lg: 4.5 }}>
-          <DashboardCard
-            title="Lead Acquisition Trends"
-            subtitle={`Lead generation & converted volume (${dateFilter.toUpperCase()})`}
+          <IconButton
+            size="small"
+            onClick={loadDashboardData}
+            disabled={loadingData || metricsLoading}
+            sx={{ border: `1px solid ${theme.palette.divider}`, borderRadius: '10px', bgcolor: 'background.paper' }}
           >
-            <Box sx={{ width: '100%', height: 230 }}>
-              {trendData.every(d => d.leads === 0) ? (
-                <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' }}>
-                  <Typography variant="body2">No leads acquired in the selected period</Typography>
-                </Box>
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="crmPrimaryArea" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={primaryColor} stopOpacity={0.25} />
-                        <stop offset="95%" stopColor={primaryColor} stopOpacity={0.0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                    <RechartsTooltip contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', fontSize: '0.8rem' }} />
-                    <Area
-                      type="monotone"
-                      dataKey="leads"
-                      name="Total Leads"
-                      stroke={primaryColor}
-                      strokeWidth={2.5}
-                      fillOpacity={1}
-                      fill="url(#crmPrimaryArea)"
-                      dot={{ r: 3, stroke: '#ffffff', strokeWidth: 2, fill: primaryColor }}
-                      activeDot={{ r: 5 }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="converted"
-                      name="Converted"
-                      stroke={successColor}
-                      strokeWidth={2}
-                      strokeDasharray="4 4"
-                      fill="none"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              )}
+            {loadingData ? <CircularProgress size={16} /> : <Refresh fontSize="small" />}
+          </IconButton>
+        </Box>
+      </Box>
+
+      {/* ── Section 1: Full-Width "This week's winners" Podium (.pipe-wins) ── */}
+      <Card sx={{ p: 3, mb: 3, borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, mb: 2.5 }}>
+          <Box>
+            <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>This week&apos;s winners</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Who brought in the most new revenue from signed deals.
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 4 }}>
+            <Box>
+              <Typography variant="caption" color="text.secondary" fontWeight={700}>Won revenue</Typography>
+              <Typography sx={{ fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>
+                ₹{wonRevenue.toLocaleString('en-IN')}
+              </Typography>
             </Box>
-          </DashboardCard>
-        </Grid>
-
-        {/* Col 2: Pipeline Stage Metrics (Bar Chart) */}
-        <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
-          <DashboardCard
-            title="Pipeline Stage Metrics"
-            subtitle={`Lead distribution by status stage (${dateFilter.toUpperCase()})`}
-          >
-            <Box sx={{ width: '100%', height: 230 }}>
-              {pipelineBarData.length === 0 ? (
-                <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' }}>
-                  <Typography variant="body2">No pipeline stages recorded for selected period</Typography>
-                </Box>
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={pipelineBarData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={8} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                    <RechartsTooltip contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', fontSize: '0.8rem' }} />
-                    <Bar dataKey="leads" name="Leads" radius={[4, 4, 0, 0]}>
-                      {pipelineBarData.map((_, index) => (
-                        <Cell key={`cell-${index}`} fill={chartPalette[index % chartPalette.length]} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
+            <Box>
+              <Typography variant="caption" color="text.secondary" fontWeight={700}>Deals signed</Typography>
+              <Typography sx={{ fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>
+                {wonDeals.length}
+              </Typography>
             </Box>
-          </DashboardCard>
-        </Grid>
+          </Box>
+        </Box>
 
-        {/* Col 3: 2x2 KPI Stat Cards Grid */}
-        <Grid size={{ xs: 12, sm: 6, lg: 3.5 }}>
-          <Grid container spacing={1.5} sx={{ height: '100%' }}>
-            <Grid size={{ xs: 6, sm: 6, md: 6, lg: 6 }}>
-              <DashboardKpiCard
-                title="Total Leads"
-                value={totalLeads}
-                icon={<Group />}
-                trend={totalLeads > 0 ? "Active" : "0"}
-                color={primaryColor}
-                onClick={() => navigate('/ca/crm/leads')}
-              />
-            </Grid>
-            <Grid size={{ xs: 6, sm: 6, md: 6, lg: 6 }}>
-              <DashboardKpiCard
-                title="New Leads"
-                value={newLeads}
-                icon={<TrendingUp />}
-                trend={newLeads > 0 ? "Fresh" : "0"}
-                color={secondaryColor}
-                onClick={() => navigate('/ca/crm/leads')}
-              />
-            </Grid>
-            <Grid size={{ xs: 6, sm: 6, md: 6, lg: 6 }}>
-              <DashboardKpiCard
-                title="Convert to Deal"
-                value={convertedLeads}
-                icon={<AssignmentTurnedIn />}
-                trend={conversionRate}
-                trendLabel="Rate:"
-                color={successColor}
-                onClick={() => navigate('/ca/crm/leads')}
-              />
-            </Grid>
-            <Grid size={{ xs: 6, sm: 6, md: 6, lg: 6 }}>
-              <DashboardKpiCard
-                title="Follow-ups"
-                value={upcomingFollowUps.length}
-                icon={<AccessTime />}
-                trend={upcomingFollowUps.length > 0 ? "Due" : "None"}
-                trendLabel="Status:"
-                color={warningColor}
-              />
-            </Grid>
-          </Grid>
-        </Grid>
-      </Grid>
+        {topPodium.length === 0 ? (
+          <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
+            No deals recorded yet. Convert a lead or add a deal to light up the winners podium.
+          </Typography>
+        ) : (
+          (() => {
+            // Arrange podium in [2nd, 1st, 3rd] visual order
+            const podiumSlots = [
+              topPodium[1] ? { rep: topPodium[1], rank: 2, barH: 76, avSize: 48, isFirst: false } : null,
+              topPodium[0] ? { rep: topPodium[0], rank: 1, barH: 106, avSize: 60, isFirst: true } : null,
+              topPodium[2] ? { rep: topPodium[2], rank: 3, barH: 54, avSize: 48, isFirst: false } : null,
+            ].filter(Boolean);
 
-      {/* ── ROW 2: DATA DISTRIBUTION + USER SEGMENTATION + SEGMENTATION RING ── */}
-      <Grid container spacing={2.5} sx={{ mb: 2.5, width: '100%' }}>
-        {/* Col 1: Lead Sources (Donut Chart) */}
-        <Grid size={{ xs: 12, md: 4 }}>
-          <DashboardCard
-            title="Lead Sources Distribution"
-            subtitle="Channels driving client inquiries"
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', height: 210 }}>
-              <Box sx={{ width: '55%', height: '100%' }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={sourceData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={45}
-                      outerRadius={75}
-                      paddingAngle={3}
+            const formatCompactInr = (v) => {
+              const num = Number(v || 0);
+              if (num >= 100000) return `₹${(num / 100000).toFixed(2).replace(/\.00$/, '')}L`;
+              if (num >= 1000) return `₹${(num / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+              return `₹${num.toLocaleString('en-IN')}`;
+            };
+
+            return (
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'flex-end',
+                  gap: { xs: 1.5, sm: 2.5 },
+                  pt: 1.5,
+                  mb: -3,
+                  overflowX: 'auto',
+                }}
+              >
+                {podiumSlots.map(({ rep, rank, barH, avSize, isFirst }) => {
+                  const val = rep.wonValue || rep.openValue;
+                  const blockBg = isFirst
+                    ? (theme.basalt?.gradActive || primaryColor)
+                    : rank === 2
+                      ? alpha(primaryColor, 0.48)
+                      : alpha(primaryColor, 0.22);
+                  return (
+                    <Box
+                      key={rep.name}
+                      sx={{
+                        flex: '0 1 210px',
+                        minWidth: 140,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        textAlign: 'center',
+                      }}
                     >
-                      {sourceData.map((entry, index) => (
-                        <Cell key={`slice-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <RechartsTooltip contentStyle={{ borderRadius: 10, fontSize: '0.78rem' }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </Box>
-
-              {/* Side Legend */}
-              <Box sx={{ width: '45%', pl: 1 }}>
-                <Stack spacing={1}>
-                  {sourceData.map((d, i) => (
-                    <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ width: 8, height: 8, borderRadius: '4px', bgcolor: d.color, flexShrink: 0 }} />
-                      <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="caption" noWrap sx={{ fontWeight: 600, fontSize: '0.72rem', color: '#475569', display: 'block' }}>
-                          {d.name}
-                        </Typography>
-                        <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.75rem', color: '#0f172a' }}>
-                          {d.name === 'No Leads In Period' ? 0 : d.value}
+                      <Box
+                        sx={{
+                          width: avSize,
+                          height: avSize,
+                          borderRadius: '50%',
+                          bgcolor: isFirst ? primaryColor : alpha(primaryColor, 0.16),
+                          color: isFirst ? '#fff' : primaryColor,
+                          border: isFirst ? `2px solid ${theme.palette.background.paper}` : 'none',
+                          boxShadow: isFirst ? `0 0 0 2px ${primaryColor}` : 'none',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 800,
+                          fontSize: isFirst ? '1.05rem' : '0.88rem',
+                          mb: 1.25,
+                        }}
+                      >
+                        {getInitials(rep.name)}
+                      </Box>
+                      <Typography variant="body2" fontWeight={700} noWrap sx={{ maxWidth: '100%' }}>
+                        {rep.name}
+                      </Typography>
+                      <Typography
+                        sx={{
+                          fontSize: isFirst ? '1.65rem' : '1.4rem',
+                          fontWeight: 800,
+                          lineHeight: 1.15,
+                          mt: 0.25,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {formatCompactInr(val)}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ mb: 1.5 }}>
+                        {rep.wonCount} {rep.wonCount === 1 ? 'deal' : 'deals'} won
+                      </Typography>
+                      <Box
+                        sx={{
+                          width: '100%',
+                          height: barH,
+                          borderRadius: '14px 14px 0 0',
+                          background: blockBg,
+                          display: 'flex',
+                          justifyContent: 'center',
+                          pt: 1.5,
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: '1.25rem',
+                            fontWeight: 800,
+                            color: isFirst ? '#fff' : 'text.primary',
+                            lineHeight: 1,
+                          }}
+                        >
+                          {rank}
                         </Typography>
                       </Box>
                     </Box>
-                  ))}
-                </Stack>
+                  );
+                })}
               </Box>
-            </Box>
-          </DashboardCard>
-        </Grid>
+            );
+          })()
+        )}
+      </Card>
 
-        {/* Col 2: Conversion Velocity / Funnel */}
-        <Grid size={{ xs: 12, md: 4 }}>
-          <DashboardCard
-            title="Conversion Velocity"
-            subtitle="Progression across qualification gates"
-          >
-            <Box sx={{ width: '100%', height: 210 }}>
-              {pipelineBarData.length === 0 ? (
-                <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' }}>
-                  <Typography variant="body2">No conversion stages for selected period</Typography>
-                </Box>
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={pipelineBarData} margin={{ top: 15, right: 10, left: -25, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} dy={6} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                    <RechartsTooltip contentStyle={{ borderRadius: 10, fontSize: '0.78rem' }} />
-                    <Bar dataKey="leads" name="Active" radius={[6, 6, 0, 0]}>
-                      {pipelineBarData.map((_, index) => (
-                        <Cell key={`bar-${index}`} fill={chartPalette[index % chartPalette.length]} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </Box>
-          </DashboardCard>
-        </Grid>
-
-        {/* Col 3: Win Ratio Ring & Shortcuts */}
-        <Grid size={{ xs: 12, md: 4 }}>
-          <DashboardCard
-            title="Win Ratio & Acceleration"
-            subtitle="Lead-to-customer conversion efficiency"
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', height: 130, mb: 1 }}>
-              <Box sx={{ width: '45%', height: '100%' }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={winRingData}
-                      dataKey="value"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={36}
-                      outerRadius={56}
-                      paddingAngle={2}
-                    >
-                      {winRingData.map((entry, index) => (
-                        <Cell key={`ring-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <RechartsTooltip contentStyle={{ borderRadius: 8, fontSize: '0.75rem' }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </Box>
-              <Box sx={{ width: '55%', pl: 1 }}>
-                <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600, display: 'block' }}>
-                  CONVERSION RATE
-                </Typography>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a', lineHeight: 1.2 }}>
-                  {conversionRate} Won
-                </Typography>
-                <Typography variant="caption" sx={{ color: totalLeads > 0 ? successColor : '#94a3b8', fontWeight: 700, mt: 0.5, display: 'block' }}>
-                  ● {totalLeads > 0 ? 'Healthy Funnel' : 'No Period Activity'}
-                </Typography>
-              </Box>
-            </Box>
-
-            {/* Quick Action Pills */}
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 'auto' }}>
-              <Chip
-                label="All Leads"
-                size="small"
-                onClick={() => navigate('/ca/crm/leads')}
-                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(primaryColor, 0.08), color: primaryColor }}
-              />
-              <Chip
-                label="Follow-ups"
-                size="small"
-                onClick={() => navigate('/ca/crm/leads')}
-                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(warningColor, 0.08), color: warningColor }}
-              />
-              <Chip
-                label="Reports"
-                size="small"
-                onClick={() => navigate('/ca/crm/reports')}
-                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(secondaryColor, 0.08), color: secondaryColor }}
-              />
-              <Chip
-                label="Add Lead"
-                size="small"
-                onClick={() => setModalOpen(true)}
-                sx={{ borderRadius: 1, fontWeight: 600, bgcolor: alpha(successColor, 0.08), color: successColor }}
-              />
-            </Stack>
-          </DashboardCard>
-        </Grid>
-      </Grid>
-
-      {/* ── ROW 3: RECENT ACTIVITY + TEAM MEMBER LIST + PROGRESS TABLE ── */}
-      <Grid container spacing={2.5} sx={{ width: '100%' }}>
-        {/* Col 1: Recent Activity Timeline */}
-        <Grid size={{ xs: 12, lg: 3.5 }}>
-          <DashboardCard
-            title="Interaction Stream"
-            subtitle="Scheduled follow-ups and client touches"
-            action={
-              <Typography
-                variant="caption"
-                sx={{ color: primaryColor, fontWeight: 700, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
-                onClick={() => navigate('/ca/crm/leads')}
-              >
-                View all
+      {/* ── Section 2: Full-Width "Open pipeline" Stage Flow (.pipe-flow) ── */}
+      <Card sx={{ p: 3, mb: 3, borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, mb: 2.5 }}>
+          <Box>
+            <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>Open pipeline</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {openDeals.length} open deal{openDeals.length === 1 ? '' : 's'} worth ₹{openValue.toLocaleString('en-IN')}, from first call to contract.
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 4 }}>
+            <Box>
+              <Typography variant="caption" color="text.secondary" fontWeight={700}>Forecast</Typography>
+              <Typography sx={{ fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>
+                ₹{weightedForecast.toLocaleString('en-IN')}
               </Typography>
-            }
-          >
-            <DashboardActivityTimeline items={recentActivities} emptyText="No events recorded for this period." />
-          </DashboardCard>
-        </Grid>
-
-        {/* Col 2: Sales Representatives (Entity List) */}
-        <Grid size={{ xs: 12, md: 6, lg: 3.5 }}>
-          <DashboardCard
-            title="Sales Representatives"
-            subtitle="Account owners and lead handlers"
-            action={
-              <Typography
-                variant="caption"
-                sx={{ color: primaryColor, fontWeight: 700, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
-                onClick={() => navigate('/ca/employees')}
-              >
-                Team
-              </Typography>
-            }
-          >
-            <DashboardEntityList items={repList} onItemClick={() => navigate('/ca/employees')} />
-          </DashboardCard>
-        </Grid>
-
-        {/* Col 3: High Priority Deals Table */}
-        <Grid size={{ xs: 12, md: 6, lg: 5 }}>
-          <DashboardCard
-            title="Key Deals & Follow-ups"
-            subtitle="High-probability opportunity milestones"
-            noPadding
-          >
-            <Box sx={{ p: 2 }}>
-              <DashboardProgressTable
-                columns={['Deal Name', 'Stage', 'Probability', 'Owner']}
-                rows={progressRows}
-                emptyText="No deals recorded for the selected period."
-              />
             </Box>
-          </DashboardCard>
+            <Box>
+              <Typography variant="caption" color="text.secondary" fontWeight={700}>Win rate</Typography>
+              <Typography sx={{ fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>
+                {winRatePct}%
+              </Typography>
+            </Box>
+          </Box>
+        </Box>
+
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+          {stageTiles.map((st, idx) => {
+            const col = chartPalette[idx % chartPalette.length];
+            const share = openValue > 0 ? Math.max(1, Math.round((st.value / openValue) * 10)) : 1;
+            return (
+              <Box
+                key={st.id || st.name}
+                onClick={() => navigate('/ca/crm/deals/kanban')}
+                sx={{
+                  flex: `${share} 1 150px`,
+                  p: 2,
+                  borderRadius: '12px',
+                  border: `1px solid ${theme.palette.divider}`,
+                  borderTop: `3px solid ${col}`,
+                  cursor: 'pointer',
+                  transition: 'border-color 0.15s ease',
+                  '&:hover': { borderColor: col },
+                }}
+              >
+                <Typography variant="caption" color="text.secondary" fontWeight={700} noWrap display="block">
+                  {st.name}
+                </Typography>
+                <Typography sx={{ fontSize: '1.25rem', fontWeight: 800, mt: 0.4, fontVariantNumeric: 'tabular-nums' }}>
+                  ₹{st.value.toLocaleString('en-IN')}
+                </Typography>
+                <Typography variant="caption" className="basalt-mono" color="text.secondary">
+                  {st.count} deal{st.count === 1 ? '' : 's'}
+                </Typography>
+              </Box>
+            );
+          })}
+        </Box>
+      </Card>
+
+      {/* ── Section 3: 2-Column Analytics Row (7 + 5) ── */}
+      <Grid container spacing={2.5} sx={{ mb: 3 }}>
+        <Grid size={{ xs: 12, xl: 7 }}>
+          <Card sx={{ p: 3, height: '100%', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+              <Box>
+                <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>Lead &amp; conversion trajectory</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  New inquiries vs. converted deals across the selected period.
+                </Typography>
+              </Box>
+              <Box sx={{ textAlign: 'right' }}>
+                <Typography sx={{ fontSize: '1.35rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
+                  {totalLeads}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">total leads</Typography>
+              </Box>
+            </Box>
+            <Box sx={{ height: 260, width: '100%' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={trendData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={theme.palette.divider} vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: theme.palette.text.secondary }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: theme.palette.text.secondary }} axisLine={false} tickLine={false} />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: theme.palette.background.paper,
+                      borderColor: theme.palette.divider,
+                      borderRadius: 10,
+                    }}
+                  />
+                  <Bar dataKey="leads" name="Leads" fill={chartPalette[0]} radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="converted" name="Converted" fill={chartPalette[3] || '#1ca878'} radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </Box>
+          </Card>
         </Grid>
-      </Grid>
 
-      {/* ── ROW 4: BASALT-INSPIRED CONVERSION FUNNEL & DROP-OFF ANALYSIS ── */}
-      <Grid container spacing={2.5} sx={{ mt: 0.5, width: '100%' }}>
-        <Grid size={{ xs: 12 }}>
-          <DashboardCard
-            title="CRM Conversion Funnel"
-            subtitle={`Step-by-step velocity from Lead Capture to Won (${dateFilter.toUpperCase()})`}
-            action={
-              <Button size="small" variant="outlined" onClick={() => navigate('/ca/crm/reports')} sx={{ textTransform: 'none', fontWeight: 700 }}>
-                Full Analytics
-              </Button>
-            }
-          >
-            {(() => {
-              const total = Math.max(totalLeads, 1);
-              const contactedCount = periodLeads.filter(l => ['Contacted', 'Interested', 'Follow-Up', 'Quotation Sent', 'Convert to Deal', 'Converted', 'Won'].includes(l.status)).length;
-              const qualifiedCount = periodLeads.filter(l => ['Interested', 'Follow-Up', 'Quotation Sent', 'Convert to Deal', 'Converted', 'Won'].includes(l.status)).length;
-              const quotedCount = periodLeads.filter(l => ['Quotation Sent', 'Convert to Deal', 'Converted', 'Won'].includes(l.status)).length;
-              const wonCount = convertedLeads;
-
-              const funnelSteps = [
-                { label: '1. Leads Captured', count: totalLeads, pct: 100, color: primaryColor },
-                { label: '2. Contacted', count: contactedCount, pct: Math.round((contactedCount / total) * 100), color: secondaryColor },
-                { label: '3. Qualified / Follow-Up', count: qualifiedCount, pct: Math.round((qualifiedCount / total) * 100), color: infoColor },
-                { label: '4. Quotation Sent', count: quotedCount, pct: Math.round((quotedCount / total) * 100), color: warningColor },
-                { label: '5. Convert to Deal / Won', count: wonCount, pct: Math.round((wonCount / total) * 100), color: successColor }
-              ];
-
-              return (
-                <Grid container spacing={2} alignItems="center">
-                  {funnelSteps.map((step, i) => (
-                    <Grid size={{ xs: 12, sm: 6, md: 2.4 }} key={step.label}>
-                      <Box sx={{ p: 1.75, borderRadius: 1.5, border: '1px solid', borderColor: alpha(step.color, 0.25), bgcolor: alpha(step.color, 0.04) }}>
-                        <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                          {step.label}
-                        </Typography>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
-                          <Typography variant="h5" fontWeight={800} sx={{ color: step.color }}>
-                            {step.count}
-                          </Typography>
-                          <Chip size="small" label={`${step.pct}%`} sx={{ height: 20, fontSize: '0.7rem', fontWeight: 800, bgcolor: alpha(step.color, 0.14), color: step.color }} />
-                        </Box>
-                        <Box sx={{ width: '100%', height: 6, borderRadius: 3, bgcolor: alpha(step.color, 0.15), overflow: 'hidden' }}>
-                          <Box sx={{ width: `${Math.min(100, step.pct)}%`, height: '100%', bgcolor: step.color, borderRadius: 3 }} />
-                        </Box>
+        <Grid size={{ xs: 12, xl: 5 }}>
+          <Card sx={{ p: 3, height: '100%', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+            <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>Who is closing</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+              Deal volume won and active pipeline per sales representative.
+            </Typography>
+            {repLeaderboard.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">No sales rep deal activity yet.</Typography>
+            ) : (
+              <Stack spacing={2}>
+                {repLeaderboard.slice(0, 5).map((r, idx) => {
+                  const col = chartPalette[idx % chartPalette.length];
+                  const val = r.wonValue || r.openValue;
+                  const pct = Math.min(100, Math.round((val / maxRepVal) * 100));
+                  return (
+                    <Box key={r.name} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Box
+                        sx={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: '50%',
+                          bgcolor: alpha(col, 0.15),
+                          color: col,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 800,
+                          fontSize: '0.75rem',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {getInitials(r.name)}
                       </Box>
-                    </Grid>
-                  ))}
-                </Grid>
-              );
-            })()}
-          </DashboardCard>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
+                          <Typography variant="body2" fontWeight={700} noWrap>{r.name}</Typography>
+                          <Typography variant="body2" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                            ₹{val.toLocaleString('en-IN')}
+                          </Typography>
+                        </Box>
+                        <LinearProgress
+                          variant="determinate"
+                          value={pct}
+                          sx={{
+                            height: 6,
+                            borderRadius: 999,
+                            bgcolor: alpha(col, 0.14),
+                            '& .MuiLinearProgress-bar': { bgcolor: col, borderRadius: 999 },
+                          }}
+                        />
+                        <Typography variant="caption" color="text.secondary">
+                          {r.wonCount} won • {r.openCount} open
+                        </Typography>
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </Stack>
+            )}
+          </Card>
         </Grid>
       </Grid>
+
+      {/* ── Section 4: 2-Column Action Row (5 + 7) ── */}
+      <Grid container spacing={2.5} sx={{ mb: 3 }}>
+        <Grid size={{ xs: 12, xl: 5 }}>
+          <Card sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+              <Box>
+                <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>Today&apos;s follow-ups</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {dayjs().format('dddd, MMMM D')}
+                </Typography>
+              </Box>
+              <Button size="small" onClick={() => navigate('/ca/crm/follow-ups')}>
+                Workspace
+              </Button>
+            </Box>
+            {upcomingFollowUps.length === 0 ? (
+              <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', py: 3 }}>
+                <Typography variant="body2" color="text.secondary">No upcoming follow-ups scheduled.</Typography>
+              </Box>
+            ) : (
+              <Stack spacing={1.25}>
+                {upcomingFollowUps.map((f, idx) => (
+                  <Box
+                    key={f.id || idx}
+                    onClick={() => navigate(`/ca/crm/leads/${f.id}`)}
+                    sx={{
+                      p: 1.4,
+                      borderRadius: '12px',
+                      border: `1px solid ${theme.palette.divider}`,
+                      display: 'grid',
+                      gridTemplateColumns: '68px 1fr auto',
+                      alignItems: 'center',
+                      gap: 1.25,
+                      cursor: 'pointer',
+                      '&:hover': { bgcolor: 'action.hover' },
+                    }}
+                  >
+                    <Typography variant="caption" className="basalt-mono" fontWeight={700} color="primary.main">
+                      {dayjs(f.nextFollowUpDate).format('h:mm A')}
+                    </Typography>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="body2" fontWeight={700} noWrap>{f.leadName}</Typography>
+                      <Typography variant="caption" color="text.secondary" noWrap display="block">
+                        {f.companyName || f.requirement || 'Lead outreach'}
+                      </Typography>
+                    </Box>
+                    <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                      {f.assignedEmployeeName?.split(' ')[0] || 'Sales'}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+            )}
+          </Card>
+        </Grid>
+
+        <Grid size={{ xs: 12, xl: 7 }}>
+          <Card sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+              <Box>
+                <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>Closing soon</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Open deals sorted by expected close date, soonest first.
+                </Typography>
+              </Box>
+              <Button
+                size="small"
+                variant="outlined"
+                endIcon={<ArrowForward fontSize="small" />}
+                onClick={() => navigate('/ca/crm/deals/list')}
+                sx={{ borderRadius: '9px' }}
+              >
+                All open deals
+              </Button>
+            </Box>
+            {closingSoonDeals.length === 0 ? (
+              <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', py: 3 }}>
+                <Typography variant="body2" color="text.secondary">No open deals in the pipeline yet.</Typography>
+              </Box>
+            ) : (
+              <TableContainer>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 700 }}>Deal</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Stage</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Owner</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>Closes</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700 }}>Value</TableCell>
+                      <TableCell align="right" />
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {closingSoonDeals.map((d, idx) => {
+                      const col = chartPalette[idx % chartPalette.length];
+                      return (
+                        <TableRow key={d.id} hover onClick={() => navigate(`/ca/crm/deals/${d.id}`)} sx={{ cursor: 'pointer' }}>
+                          <TableCell>
+                            <Typography variant="body2" fontWeight={700}>{d.dealName}</Typography>
+                            <Typography variant="caption" color="text.secondary">{d.customerName || d.dealCode}</Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Chip
+                              label={d.stageName || d.status}
+                              size="small"
+                              sx={{ height: 22, fontSize: '0.72rem', fontWeight: 700, bgcolor: alpha(col, 0.14), color: col }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="body2">{d.dealOwnerName || 'Unassigned'}</Typography>
+                          </TableCell>
+                          <TableCell>
+                            <Typography variant="caption" className="basalt-mono">
+                              {d.expectedCloseDate ? dayjs(d.expectedCloseDate).format('MMM D') : '—'}
+                            </Typography>
+                          </TableCell>
+                          <TableCell align="right">
+                            <Typography variant="body2" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                              ₹{Number(d.dealValue || 0).toLocaleString('en-IN')}
+                            </Typography>
+                          </TableCell>
+                          <TableCell align="right" onClick={(e) => { e.stopPropagation(); setQuickViewDeal(d); }}>
+                            <Tooltip title="Quick View">
+                              <IconButton size="small">
+                                <ViewSidebar fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* ── Section 5: Compact Lead KPIs Strip ── */}
+      <Grid container spacing={2.5}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <DashboardKpiCard title="Total Leads" value={totalLeads} icon={<Group />} accentColor={primaryColor} />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <DashboardKpiCard title="New Inquiries" value={newLeads} icon={<ContactMail />} accentColor={secondaryColor} />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <DashboardKpiCard title="Converted" value={convertedLeads} icon={<CheckCircle />} accentColor={successColor} />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <DashboardKpiCard title="Conversion Rate" value={conversionRate} icon={<TrendingUp />} accentColor={warningColor} />
+        </Grid>
+      </Grid>
+
+      {/* Modals & Quick View */}
+      <LeadModal
+        open={leadModalOpen}
+        onClose={() => setLeadModalOpen(false)}
+        onSuccess={() => { setLeadModalOpen(false); loadDashboardData(); }}
+        employees={employees}
+      />
+      <DealModal
+        open={dealModalOpen}
+        onClose={() => setDealModalOpen(false)}
+        companyId={companyId}
+        pipelines={pipelines}
+        onSuccess={loadDashboardData}
+      />
+      <CrmQuickViewDrawer
+        open={Boolean(quickViewDeal)}
+        onClose={() => setQuickViewDeal(null)}
+        entityType="deal"
+        entity={quickViewDeal}
+      />
     </Box>
   );
 }

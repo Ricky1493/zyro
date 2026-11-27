@@ -6,18 +6,22 @@ import {
   Chip, Divider, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, CircularProgress, Dialog, DialogTitle,
   DialogContent, DialogActions, TextField, MenuItem, Select, FormControl,
-  InputLabel, Tabs, Tab, alpha, useTheme
+  InputLabel, Tabs, Tab, Autocomplete, Avatar, Tooltip, alpha, useTheme
 } from '@mui/material';
 import {
   ArrowBack, Edit, Delete, MonetizationOn, TrendingUp, Speed,
   Event, Business, Person, Phone, Email, LocationOn, Description,
   CheckCircle, Cancel, History, Add, Send, Receipt, Payment, AccountBalanceWallet, OpenInNew,
-  ArrowForward, Replay
+  ArrowForward, Replay, Inventory2, StickyNote2, NoteAdd, DeleteOutlined, Close
 } from '@mui/icons-material';
 import toast from 'react-hot-toast';
+import dayjs from 'dayjs';
 import PageHeader from '../../../components/common/PageHeader';
 import { crmService } from '../../../services/crmServices';
+import { catalogService } from '../../../services/catalogServices';
 import { billingService } from '../../../services/billingServices';
+import { getFullAssetUrl } from '../../../services/api';
+import { useAppTheme } from '../../../contexts/ThemeContext';
 import DealModal from './DealModal';
 import CentralFollowUpPanel from '../../../components/crm/CentralFollowUpPanel';
 import DocumentChecklistPanel from '../../../components/crm/DocumentChecklistPanel';
@@ -25,6 +29,7 @@ import DealFinancialSummaryPanel from '../../../components/crm/DealFinancialSumm
 
 export default function DealDetailPage() {
   const theme = useTheme();
+  const { chartSeries } = useAppTheme();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useSelector(state => state.caAuth);
@@ -40,9 +45,11 @@ export default function DealDetailPage() {
   const [dealTab, setDealTab] = useState(0);
   const [financialSummary, setFinancialSummary] = useState(null);
   const [dealProducts, setDealProducts] = useState([]);
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(false);
   const [accountContacts, setAccountContacts] = useState([]);
   const [prodOpen, setProdOpen] = useState(false);
-  const [prodForm, setProdForm] = useState({ itemName: '', sku: '', expectedQuantity: 1, unit: 'Nos', targetPrice: 0, notes: '' });
+  const [prodForm, setProdForm] = useState({ productId: null, itemName: '', sku: '', imageUrl: '', expectedQuantity: 1, unit: 'Nos', targetPrice: 0, notes: '' });
 
   // Advance Payment Modal
   const [advanceModalOpen, setAdvanceModalOpen] = useState(false);
@@ -130,6 +137,16 @@ export default function DealDetailPage() {
       crmService.getDealProducts(companyId, id)
         .then(res => setDealProducts(res.data?.data || res.data || []))
         .catch(() => setDealProducts([]));
+      if (catalogProducts.length === 0) {
+        setProductsLoading(true);
+        catalogService.getProducts(companyId, { page: 1, pageSize: 200 })
+          .then(res => {
+            const list = res.data?.data?.items || res.data?.data || res.data?.items || res.data || [];
+            setCatalogProducts(Array.isArray(list) ? list : []);
+          })
+          .catch(() => {})
+          .finally(() => setProductsLoading(false));
+      }
       if (dealObj?.customerId) {
         crmService.getAccountContacts(companyId, dealObj.customerId)
           .then(res => setAccountContacts(res.data?.data || res.data || []))
@@ -320,156 +337,353 @@ export default function DealDetailPage() {
   const currentPipe = pipelines.find(p => p.id === deal.pipelineId);
   const totalAdvancePaid = advancePayments.reduce((sum, p) => sum + Number(p.advanceAmount ?? p.amount ?? 0), 0);
   const outstandingBalance = Math.max(0, Number(deal.dealValue || 0) - totalAdvancePaid);
+  const palette = chartSeries?.length ? chartSeries : ['#dc2b3f', '#e8772e', '#f0a63a', '#1ca878', '#3b82f6'];
+  const statusColor = deal.status === 'Won' ? '#1ca878' : deal.status === 'Lost' ? '#dc2b3f' : (palette[0] || theme.palette.primary.main);
+  const winProb = Number(deal.winProbability || 10);
+  const weightedVal = Math.round(Number(deal.dealValue || 0) * (winProb / 100));
+  const closeDateObj = deal.expectedCloseDate ? dayjs(deal.expectedCloseDate) : null;
+  const daysToClose = closeDateObj ? closeDateObj.diff(dayjs().startOf('day'), 'day') : null;
+  const dealInitials = (deal.customerName || deal.dealName || 'DL').split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const ownerInitials = (deal.dealOwnerName || 'UN').split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2);
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
-      <PageHeader
-        title={deal.dealName}
-        subtitle={`${deal.dealCode} • Pipeline: ${deal.pipelineName || 'Standard'} • Created ${deal.createdAt ? new Date(deal.createdAt).toLocaleDateString() : ''}`}
-        action={
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            <Button
-              variant="outlined"
-              startIcon={<ArrowBack />}
-              onClick={() => navigate('/ca/crm/deals/kanban')}
-              size="small"
-              sx={{ borderRadius: 1 }}
+    <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3 } }}>
+      {/* ── Basalt Hero Header (.basalt-hero-detail.dv-head) ── */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', lg: 'row' },
+          justifyContent: 'space-between',
+          alignItems: { xs: 'flex-start', lg: 'flex-end' },
+          gap: 2.5,
+          mb: 3,
+        }}
+      >
+        <Box>
+          <Button
+            startIcon={<ArrowBack fontSize="small" />}
+            onClick={() => navigate('/ca/crm/deals/list')}
+            size="small"
+            sx={{ mb: 1.5, px: 1, color: 'text.secondary', fontWeight: 600, '&:hover': { bgcolor: 'action.hover' } }}
+          >
+            Back to Deals
+          </Button>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.25 }}>
+            <Box
+              sx={{
+                width: { xs: 56, sm: 66 },
+                height: { xs: 56, sm: 66 },
+                borderRadius: '16px',
+                flexShrink: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                bgcolor: alpha(statusColor, 0.14),
+                color: statusColor,
+                border: `2px solid ${alpha(statusColor, 0.25)}`,
+              }}
             >
-              Back to Kanban
-            </Button>
-            <Button
-              variant="contained"
-              color="primary"
-              startIcon={<Payment />}
-              onClick={() => setAdvanceModalOpen(true)}
-              size="small"
-              sx={{ borderRadius: 1 }}
-            >
-              Record Advance
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<Edit />}
-              onClick={() => setEditModalOpen(true)}
-              size="small"
-              sx={{ borderRadius: 1 }}
-            >
-              Edit Deal
-            </Button>
-            {deal.status === 'Open' && (
-              <>
-                <Button
+              <Typography variant="h5" sx={{ fontWeight: 800 }}>
+                {dealInitials}
+              </Typography>
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>
+                {deal.dealName}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4, fontWeight: 500 }}>
+                {[deal.customerName || 'Direct Account', deal.dealCode, deal.pipelineName || 'Standard Pipeline'].filter(Boolean).join(' • ')}
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, flexWrap: 'wrap' }}>
+                <Box
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 0.7,
+                    px: 1.25,
+                    py: 0.3,
+                    borderRadius: '999px',
+                    bgcolor: alpha(statusColor, 0.14),
+                    color: statusColor,
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: statusColor }} />
+                  {deal.stageName || deal.status}
+                </Box>
+                <Chip
+                  label={deal.status}
+                  size="small"
+                  color={deal.status === 'Won' ? 'success' : deal.status === 'Lost' ? 'error' : 'default'}
+                  sx={{ height: 24, fontWeight: 700, fontSize: '0.72rem', borderRadius: '999px' }}
+                />
+                <Chip
+                  label={`${winProb}% Odds`}
+                  size="small"
                   variant="outlined"
-                  color="error"
-                  startIcon={<Cancel />}
-                  onClick={() => setLossModalOpen(true)}
-                  size="small"
-                  sx={{ borderRadius: 1 }}
-                >
-                  Mark Lost
-                </Button>
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  onClick={() => setStageModalOpen(true)}
-                  size="small"
-                  sx={{ borderRadius: 1 }}
-                >
-                  Move Stage
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  endIcon={<ArrowForward />}
-                  onClick={handleAdvanceStage}
-                  size="small"
-                  sx={{ borderRadius: 1 }}
-                >
-                  Next Stage
-                </Button>
-                <Button
-                  variant="contained"
-                  color="success"
-                  startIcon={<CheckCircle />}
-                  onClick={handleMarkWon}
-                  size="small"
-                  sx={{ borderRadius: 1 }}
-                >
-                  Mark Won
-                </Button>
-              </>
-            )}
-            {deal.status === 'Won' && (
+                  className="basalt-mono"
+                  sx={{ height: 24, fontWeight: 700, fontSize: '0.72rem', borderRadius: '999px' }}
+                />
+              </Box>
+            </Box>
+          </Box>
+        </Box>
+
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Button
+            variant="outlined"
+            startIcon={<Payment />}
+            onClick={() => setAdvanceModalOpen(true)}
+            size="small"
+            sx={{ borderRadius: '10px' }}
+          >
+            Record Advance
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<Edit />}
+            onClick={() => setEditModalOpen(true)}
+            size="small"
+            sx={{ borderRadius: '10px' }}
+          >
+            Edit Deal
+          </Button>
+          {deal.status === 'Open' && (
+            <>
+              <Button
+                variant="outlined"
+                color="error"
+                startIcon={<Cancel />}
+                onClick={() => setLossModalOpen(true)}
+                size="small"
+                sx={{ borderRadius: '10px' }}
+              >
+                Mark Lost
+              </Button>
+              <Button
+                variant="outlined"
+                color="primary"
+                onClick={() => setStageModalOpen(true)}
+                size="small"
+                sx={{ borderRadius: '10px' }}
+              >
+                Move Stage
+              </Button>
+              <Button
+                variant="contained"
+                color="primary"
+                endIcon={<ArrowForward />}
+                onClick={handleAdvanceStage}
+                size="small"
+                sx={{ borderRadius: '10px', fontWeight: 700 }}
+              >
+                Next Stage
+              </Button>
               <Button
                 variant="contained"
                 color="success"
-                startIcon={<Receipt />}
-                onClick={() => navigate(`/ca/billing/sales/new?dealId=${deal.id}&customerId=${deal.customerId || ''}`)}
+                startIcon={<CheckCircle />}
+                onClick={handleMarkWon}
                 size="small"
-                sx={{ borderRadius: 1, fontWeight: 700 }}
+                sx={{ borderRadius: '10px', fontWeight: 700 }}
               >
-                Generate Invoice
+                Mark Won
               </Button>
-            )}
-            {deal.status === 'Lost' && (
-              <Button
-                variant="contained"
-                color="warning"
-                startIcon={<Replay />}
-                onClick={handleReopenDeal}
-                size="small"
-                sx={{ borderRadius: 1, fontWeight: 700 }}
-              >
-                Reopen Deal
-              </Button>
-            )}
-          </Box>
-        }
-      />
+            </>
+          )}
+          {deal.status === 'Won' && (
+            <Button
+              variant="contained"
+              color="success"
+              startIcon={<Receipt />}
+              onClick={() => navigate(`/ca/billing/sales/new?dealId=${deal.id}&customerId=${deal.customerId || ''}`)}
+              size="small"
+              sx={{ borderRadius: '10px', fontWeight: 700 }}
+            >
+              Generate Invoice
+            </Button>
+          )}
+          {deal.status === 'Lost' && (
+            <Button
+              variant="contained"
+              color="warning"
+              startIcon={<Replay />}
+              onClick={handleReopenDeal}
+              size="small"
+              sx={{ borderRadius: '10px', fontWeight: 700 }}
+            >
+              Reopen Deal
+            </Button>
+          )}
+        </Box>
+      </Box>
 
-      {/* Basalt-inspired Visual Milestone Connector Trail */}
-      <Paper sx={{ p: 2.5, mb: 3, borderRadius: 1.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800, textTransform: 'uppercase' }}>
-            Pipeline Milestone Progression
-          </Typography>
-          <Typography variant="caption" fontWeight={700} color="primary.main">
-            Current Odds: {deal.winProbability || 10}%
+      {/* ── Basalt "Where it stands" Full-Width Standing Card (.dv-card-stand) ── */}
+      <Card sx={{ p: 3, mb: 3, borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+        <Box sx={{ mb: 2.5 }}>
+          <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>Where it stands</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Contract worth, expected close, forecast confidence, and pipeline stage progress.
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', overflowX: 'auto', py: 1 }}>
+
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: '1.3fr 1fr 1fr 1fr' },
+            gap: 2.5,
+            pb: 3,
+            mb: 3,
+            borderBottom: `1px solid ${theme.palette.divider}`,
+            alignItems: 'center',
+          }}
+        >
+          {/* 1. Worth */}
+          <Box>
+            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>
+              Worth
+            </Typography>
+            <Typography sx={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15, mt: 0.4, fontVariantNumeric: 'tabular-nums' }}>
+              ₹{Number(deal.dealValue || 0).toLocaleString('en-IN')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.4 }}>
+              Weighted: <strong>₹{weightedVal.toLocaleString('en-IN')}</strong> • Advance paid: <strong>₹{totalAdvancePaid.toLocaleString('en-IN')}</strong>
+            </Typography>
+          </Box>
+
+          {/* 2. Closes (Mini Calendar Tile) */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 48,
+                height: 52,
+                borderRadius: '12px',
+                border: `1px solid ${theme.palette.divider}`,
+                overflow: 'hidden',
+                textAlign: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Box sx={{ bgcolor: alpha(palette[2] || '#f0a63a', 0.18), color: palette[2] || '#d97706', fontSize: '0.65rem', fontWeight: 800, py: 0.25, textTransform: 'uppercase' }}>
+                {closeDateObj ? closeDateObj.format('MMM') : 'N/A'}
+              </Box>
+              <Typography sx={{ fontSize: '1.1rem', fontWeight: 800, lineHeight: 1.7 }} className="basalt-mono">
+                {closeDateObj ? closeDateObj.format('DD') : '—'}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="text.secondary" fontWeight={700}>Closes</Typography>
+              <Typography variant="body2" fontWeight={700} className="basalt-mono">
+                {closeDateObj ? closeDateObj.format('DD MMM YYYY') : 'Not set'}
+              </Typography>
+              <Typography variant="caption" color={daysToClose !== null && daysToClose < 0 && deal.status === 'Open' ? 'error.main' : 'text.secondary'}>
+                {daysToClose === null
+                  ? 'No close date'
+                  : daysToClose < 0
+                    ? `${Math.abs(daysToClose)}d past due`
+                    : daysToClose === 0
+                      ? 'Closes today'
+                      : `In ${daysToClose} days`}
+              </Typography>
+            </Box>
+          </Box>
+
+          {/* 3. In the forecast (SVG Ring) */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box sx={{ position: 'relative', width: 54, height: 54, flexShrink: 0 }}>
+              <svg viewBox="0 0 120 120" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
+                <circle cx="60" cy="60" r="50" fill="none" stroke={theme.palette.divider} strokeWidth="10" />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  fill="none"
+                  stroke={statusColor}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  pathLength="100"
+                  strokeDasharray={`${winProb} 100`}
+                />
+              </svg>
+              <Box sx={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Typography variant="caption" className="basalt-mono" fontWeight={800}>
+                  {winProb}%
+                </Typography>
+              </Box>
+            </Box>
+            <Box>
+              <Typography variant="caption" color="text.secondary" fontWeight={700}>In the forecast</Typography>
+              <Typography variant="body2" fontWeight={700}>
+                {winProb >= 70 ? 'Commit' : winProb >= 40 ? 'Best case' : 'Pipeline'}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Stage confidence
+              </Typography>
+            </Box>
+          </Box>
+
+          {/* 4. Owner */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 44,
+                height: 44,
+                borderRadius: '50%',
+                bgcolor: alpha(palette[1] || theme.palette.primary.main, 0.16),
+                color: palette[1] || theme.palette.primary.main,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 800,
+                fontSize: '0.85rem',
+                flexShrink: 0,
+              }}
+            >
+              {ownerInitials}
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="caption" color="text.secondary" fontWeight={700}>Owner</Typography>
+              <Typography variant="body2" fontWeight={700} noWrap>
+                {deal.dealOwnerName || 'Unassigned'}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">Account manager</Typography>
+            </Box>
+          </Box>
+        </Box>
+
+        {/* Stage Journey Track (.dv-steps) */}
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', overflowX: 'auto', py: 0.5 }}>
           {(currentPipe?.stages || []).filter(s => !s.isLost).sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)).map((st, idx, arr) => {
             const currentOrder = currentPipe?.stages?.find(s => s.id === deal.stageId)?.displayOrder || 0;
             const isCurrent = st.id === deal.stageId;
             const isPassed = deal.status === 'Won' ? true : st.displayOrder < currentOrder;
             const reachedEntry = (deal.stageHistory || []).find(h => h.toStageId === st.id || h.stageName === st.stageName);
-            const nodeColor = isCurrent ? (st.stageColor || '#2563EB') : isPassed ? '#10B981' : '#cbd5e1';
+            const nodeColor = isCurrent ? (st.stageColor || statusColor) : isPassed ? (palette[3] || '#1ca878') : theme.palette.divider;
 
             return (
               <Box key={st.id} sx={{ flex: 1, minWidth: 130, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
-                {/* Connector Line */}
                 {idx < arr.length - 1 && (
                   <Box
                     sx={{
                       position: 'absolute',
-                      top: 15,
+                      top: 16,
                       left: '50%',
                       width: '100%',
-                      height: 3,
-                      bgcolor: isPassed ? '#10B981' : '#e2e8f0',
+                      height: 4,
+                      borderRadius: 4,
+                      bgcolor: isPassed ? (palette[3] || '#1ca878') : theme.palette.divider,
                       zIndex: 0,
-                      transition: 'background-color 0.3s ease'
                     }}
                   />
                 )}
-                {/* Milestone Circle */}
                 <Box
                   onClick={() => { setSelectedStageId(st.id); setStageModalOpen(true); }}
                   sx={{
-                    width: 32,
-                    height: 32,
+                    width: isCurrent ? 36 : 32,
+                    height: isCurrent ? 36 : 32,
                     borderRadius: '50%',
-                    bgcolor: isPassed || isCurrent ? nodeColor : '#fff',
+                    bgcolor: isPassed || isCurrent ? nodeColor : 'background.paper',
                     border: '2.5px solid',
                     borderColor: nodeColor,
                     color: isPassed || isCurrent ? '#fff' : 'text.secondary',
@@ -480,79 +694,36 @@ export default function DealDetailPage() {
                     fontSize: '0.78rem',
                     zIndex: 1,
                     cursor: 'pointer',
-                    boxShadow: isCurrent ? `0 0 0 4px ${alpha(nodeColor, 0.2)}` : 'none',
-                    transition: 'all 0.2s ease'
+                    boxShadow: isCurrent ? `0 0 0 5px ${alpha(nodeColor, 0.18)}` : 'none',
+                    transition: 'all 0.2s ease',
                   }}
                 >
                   {isPassed && !isCurrent ? <CheckCircle sx={{ fontSize: 18 }} /> : idx + 1}
                 </Box>
-                {/* Stage Label */}
                 <Typography
                   variant="caption"
                   sx={{
                     mt: 1,
                     fontWeight: isCurrent ? 800 : 600,
-                    color: isCurrent ? nodeColor : isPassed ? '#059669' : 'text.secondary',
-                    textAlign: 'center'
+                    color: isCurrent ? nodeColor : isPassed ? (palette[3] || '#1ca878') : 'text.secondary',
+                    textAlign: 'center',
                   }}
                 >
                   {st.stageName}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem' }}>
+                <Typography variant="caption" className="basalt-mono" color="text.secondary" sx={{ fontSize: '0.68rem' }}>
                   {st.winProbability}% Win
                 </Typography>
                 {reachedEntry?.changedAt && (
-                  <Typography variant="caption" color="text.disabled" sx={{ fontSize: '0.64rem' }}>
-                    {new Date(reachedEntry.changedAt).toLocaleDateString()}
+                  <Typography variant="caption" className="basalt-mono" color="text.disabled" sx={{ fontSize: '0.64rem' }}>
+                    {dayjs(reachedEntry.changedAt).format('MMM D')}
                   </Typography>
                 )}
               </Box>
             );
           })}
         </Box>
-      </Paper>
-
-      {/* Financial Metric Cards */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid xs={12} sm={3}>
-          <Card sx={{ p: 2, bgcolor: alpha(theme.palette.primary.main, 0.04), border: '1px solid', borderColor: alpha(theme.palette.primary.main, 0.15), borderRadius: 1 }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800 }}>CONTRACT DEAL VALUE</Typography>
-            <Typography variant="h4" fontWeight={800} sx={{ color: theme.palette.primary.main, mt: 0.5 }}>
-              ₹{(deal.dealValue || 0).toLocaleString('en-IN')}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">Nominal opportunity total</Typography>
-          </Card>
-        </Grid>
-        <Grid xs={12} sm={3}>
-          <Card sx={{ p: 2, bgcolor: alpha('#10B981', 0.04), border: '1px solid', borderColor: alpha('#10B981', 0.15), borderRadius: 1 }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800 }}>ADVANCE COLLECTED</Typography>
-            <Typography variant="h4" fontWeight={800} sx={{ color: '#059669', mt: 0.5 }}>
-              ₹{totalAdvancePaid.toLocaleString('en-IN')}
-            </Typography>
-            <Typography variant="caption" sx={{ color: outstandingBalance > 0 ? 'warning.main' : 'success.main', fontWeight: 700 }}>
-              Balance: ₹{outstandingBalance.toLocaleString('en-IN')}
-            </Typography>
-          </Card>
-        </Grid>
-        <Grid xs={12} sm={3}>
-          <Card sx={{ p: 2, bgcolor: alpha('#F59E0B', 0.04), border: '1px solid', borderColor: alpha('#F59E0B', 0.15), borderRadius: 1 }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800 }}>EXPECTED CLOSE</Typography>
-            <Typography variant="h5" fontWeight={800} sx={{ color: '#D97706', mt: 0.8 }}>
-              {deal.expectedCloseDate ? deal.expectedCloseDate.split('T')[0] : 'N/A'}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">Forecast closing date</Typography>
-          </Card>
-        </Grid>
-        <Grid xs={12} sm={3}>
-          <Card sx={{ p: 2, bgcolor: alpha(deal.status === 'Won' ? '#10B981' : deal.status === 'Lost' ? '#EF4444' : '#2563EB', 0.04), border: '1px solid', borderColor: alpha(deal.status === 'Won' ? '#10B981' : deal.status === 'Lost' ? '#EF4444' : '#2563EB', 0.15), borderRadius: 1 }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800 }}>DEAL STATUS</Typography>
-            <Typography variant="h5" fontWeight={800} sx={{ color: deal.status === 'Won' ? '#059669' : deal.status === 'Lost' ? '#DC2626' : theme.palette.primary.main, mt: 0.8 }}>
-              {deal.status.toUpperCase()}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">{deal.lossReason || 'Current pipeline phase'}</Typography>
-          </Card>
-        </Grid>
-      </Grid>
+      </Card>
 
       {/* 11-Tab Lead-to-Cash Navigation */}
       <Paper sx={{ mb: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
@@ -600,7 +771,23 @@ export default function DealDetailPage() {
                   <TableRow><TableCell colSpan={5} align="center">No expected products added to this deal yet.</TableCell></TableRow>
                 ) : dealProducts.map(p => (
                   <TableRow key={p.id} hover>
-                    <TableCell sx={{ fontWeight: 700 }}>{p.itemName}</TableCell>
+                    <TableCell>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Avatar
+                          variant="rounded"
+                          src={p.imageUrl ? getFullAssetUrl(p.imageUrl) : undefined}
+                          sx={{
+                            width: 40, height: 40, flexShrink: 0,
+                            bgcolor: alpha(theme.palette.primary.main, 0.08),
+                            color: 'primary.main',
+                            border: `1px solid ${theme.palette.divider}`
+                          }}
+                        >
+                          <Inventory2 sx={{ fontSize: 18 }} />
+                        </Avatar>
+                        <Typography variant="body2" fontWeight={700}>{p.itemName}</Typography>
+                      </Box>
+                    </TableCell>
                     <TableCell>{p.sku || '—'}</TableCell>
                     <TableCell align="right">{p.expectedQuantity} {p.unit}</TableCell>
                     <TableCell align="right">₹{Number(p.targetPrice || 0).toLocaleString('en-IN')}</TableCell>
@@ -618,26 +805,136 @@ export default function DealDetailPage() {
               </TableBody>
             </Table>
           </TableContainer>
-          <Dialog open={prodOpen} onClose={() => setProdOpen(false)} maxWidth="xs" fullWidth>
-            <DialogTitle sx={{ fontWeight: 800 }}>Add Expected Deal Product</DialogTitle>
-            <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
-              <TextField label="Product / Item Name *" size="small" fullWidth value={prodForm.itemName} onChange={e => setProdForm(p => ({ ...p, itemName: e.target.value }))} />
+          <Dialog
+            open={prodOpen}
+            onClose={() => setProdOpen(false)}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{ sx: { borderRadius: 1, overflow: 'hidden' } }}
+          >
+            <Box
+              sx={{
+                background: theme.basalt?.gradActive || `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${alpha(theme.palette.primary.main, 0.85)} 100%)`,
+                px: 3, py: 2,
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Inventory2 sx={{ color: '#fff', fontSize: 20 }} />
+                </Box>
+                <Box>
+                  <Typography variant="h6" sx={{ color: '#fff', fontWeight: 700, lineHeight: 1.2 }}>
+                    Add Expected Deal Product
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.85)' }}>
+                    Search catalog products or enter a custom line item
+                  </Typography>
+                </Box>
+              </Box>
+              <IconButton onClick={() => setProdOpen(false)} sx={{ color: 'rgba(255,255,255,0.85)' }}>
+                <Close />
+              </IconButton>
+            </Box>
+            <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.25, p: 3 }}>
+              <Autocomplete
+                freeSolo
+                size="small"
+                options={catalogProducts}
+                loading={productsLoading}
+                inputValue={prodForm.itemName}
+                onInputChange={(_, newInputValue, reason) => {
+                  if (reason === 'input' || reason === 'clear') {
+                    setProdForm(p => ({
+                      ...p,
+                      itemName: newInputValue,
+                      ...(reason === 'clear' ? { productId: null, sku: '', imageUrl: '', targetPrice: 0 } : {})
+                    }));
+                  }
+                }}
+                onChange={(_, val) => {
+                  if (!val) return;
+                  if (typeof val === 'string') {
+                    setProdForm(p => ({ ...p, productId: null, itemName: val, imageUrl: '' }));
+                  } else {
+                    setProdForm(p => ({
+                      ...p,
+                      productId: val.id || null,
+                      itemName: val.productName || '',
+                      sku: val.sku || '',
+                      imageUrl: val.imageUrl || '',
+                      targetPrice: Number(val.sellingPrice || val.price || 0)
+                    }));
+                  }
+                }}
+                getOptionLabel={(option) => {
+                  if (!option) return '';
+                  if (typeof option === 'string') return option;
+                  return `${option.productName || ''}${option.sku ? ` [${option.sku}]` : ''}`;
+                }}
+                filterOptions={(options, { inputValue }) => {
+                  const q = (inputValue || '').trim().toLowerCase();
+                  if (!q) return options;
+                  return options.filter(o =>
+                    (o.productName || '').toLowerCase().includes(q) ||
+                    (o.sku || '').toLowerCase().includes(q)
+                  );
+                }}
+                renderOption={(props, option) => {
+                  const { key, ...restProps } = props;
+                  return (
+                    <Box component="li" key={key || option.id} {...restProps} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', py: 1 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <Avatar
+                          variant="rounded"
+                          src={option.imageUrl ? getFullAssetUrl(option.imageUrl) : undefined}
+                          sx={{ width: 34, height: 34, bgcolor: alpha(theme.palette.primary.main, 0.1), color: 'primary.main' }}
+                        >
+                          <Inventory2 sx={{ fontSize: 18 }} />
+                        </Avatar>
+                        <Box>
+                          <Typography variant="body2" fontWeight={700}>{option.productName}</Typography>
+                          <Typography variant="caption" color="text.secondary">SKU: {option.sku || 'N/A'}</Typography>
+                        </Box>
+                      </Box>
+                      <Typography variant="body2" fontWeight={800} color="primary.main">
+                        ₹{Number(option.sellingPrice || option.price || 0).toLocaleString('en-IN')}
+                      </Typography>
+                    </Box>
+                  );
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Search Catalog Product / Item Name *"
+                    placeholder="Type product name or SKU to search..."
+                  />
+                )}
+              />
               <TextField label="SKU" size="small" fullWidth value={prodForm.sku} onChange={e => setProdForm(p => ({ ...p, sku: e.target.value }))} />
               <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
                 <TextField label="Expected Qty" type="number" size="small" value={prodForm.expectedQuantity} onChange={e => setProdForm(p => ({ ...p, expectedQuantity: e.target.value }))} />
                 <TextField label="Target Price (₹)" type="number" size="small" value={prodForm.targetPrice} onChange={e => setProdForm(p => ({ ...p, targetPrice: e.target.value }))} />
               </Box>
             </DialogContent>
-            <DialogActions sx={{ p: 2 }}>
-              <Button onClick={() => setProdOpen(false)}>Cancel</Button>
-              <Button variant="contained" onClick={async () => {
+            <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+              <Button variant="outlined" sx={{ borderRadius: 999 }} onClick={() => setProdOpen(false)}>Cancel</Button>
+              <Button variant="contained" sx={{ borderRadius: 999 }} onClick={async () => {
                 if (!prodForm.itemName.trim()) { toast.error('Item name required'); return; }
-                await crmService.saveDealProduct(companyId, id, { ...prodForm, expectedQuantity: Number(prodForm.expectedQuantity) || 1, targetPrice: Number(prodForm.targetPrice) || 0 });
+                await crmService.saveDealProduct(companyId, id, {
+                  productId: prodForm.productId || null,
+                  itemName: prodForm.itemName.trim(),
+                  sku: prodForm.sku,
+                  expectedQuantity: Number(prodForm.expectedQuantity) || 1,
+                  unit: prodForm.unit || 'Nos',
+                  targetPrice: Number(prodForm.targetPrice) || 0,
+                  notes: prodForm.notes || ''
+                });
                 toast.success('Product added');
                 setProdOpen(false);
-                setProdForm({ itemName: '', sku: '', expectedQuantity: 1, unit: 'Nos', targetPrice: 0, notes: '' });
+                setProdForm({ productId: null, itemName: '', sku: '', imageUrl: '', expectedQuantity: 1, unit: 'Nos', targetPrice: 0, notes: '' });
                 loadDeal();
-              }}>Save</Button>
+              }}>Save Product</Button>
             </DialogActions>
           </Dialog>
         </Paper>
@@ -710,70 +1007,137 @@ export default function DealDetailPage() {
       )}
 
       {dealTab === 11 && (
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 1 }}>
-          <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1 }}>
-            Deal & Lead Notes ({leadNotes.length})
-          </Typography>
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
-            {deal.leadId
-              ? 'Synced with the originating Lead — notes added here or on the Lead appear in both places.'
-              : 'No linked Lead on this deal.'}
-          </Typography>
-          {deal.leadId && (
-            <Box sx={{ display: 'flex', gap: 1.5, mb: 2.5 }}>
-              <TextField
-                size="small"
-                fullWidth
-                placeholder="Add a note synced with this deal & lead..."
-                value={newNoteText}
-                onChange={(e) => setNewNoteText(e.target.value)}
-              />
-              <Button
-                variant="contained"
-                disabled={savingNote || !newNoteText.trim()}
-                onClick={async () => {
-                  setSavingNote(true);
-                  try {
-                    await crmService.addLeadNote(companyId, deal.leadId, { noteText: newNoteText.trim(), isPinned: false });
-                    setNewNoteText('');
-                    toast.success('Note added');
-                    const res = await crmService.getLeadById(companyId, deal.leadId);
-                    setLeadNotes(res.data?.data?.notes || []);
-                  } catch {
-                    toast.error('Failed to add note');
-                  } finally {
-                    setSavingNote(false);
-                  }
-                }}
-              >
-                {savingNote ? 'Saving...' : 'Add Note'}
-              </Button>
+        <Card sx={{ p: 3, mb: 3, borderRadius: 1, border: `1px solid ${theme.palette.divider}`, boxShadow: 'none' }}>
+          <Box sx={{ mb: 3 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+                <StickyNote2 sx={{ color: 'warning.main' }} /> Notes ({leadNotes.length})
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {deal.leadId
+                  ? 'Synced with originating Lead — notes appear in both places'
+                  : 'No linked Lead on this deal'}
+              </Typography>
             </Box>
-          )}
+            {deal.leadId && (
+              <>
+                <TextField
+                  fullWidth
+                  multiline
+                  rows={3}
+                  placeholder="Write a note about this deal… (e.g. discussed pricing, requested sample, follow up pending)"
+                  variant="outlined"
+                  value={newNoteText}
+                  onChange={(e) => setNewNoteText(e.target.value)}
+                  disabled={savingNote}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
+                />
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1.5, gap: 1 }}>
+                  {newNoteText.trim() && (
+                    <Button variant="outlined" onClick={() => setNewNoteText('')} sx={{ borderRadius: 999 }} disabled={savingNote}>
+                      Clear
+                    </Button>
+                  )}
+                  <Button
+                    variant="contained"
+                    startIcon={savingNote ? <CircularProgress size={16} color="inherit" /> : <NoteAdd />}
+                    disabled={savingNote || !newNoteText.trim()}
+                    sx={{ borderRadius: 999 }}
+                    onClick={async () => {
+                      setSavingNote(true);
+                      try {
+                        await crmService.addLeadNote(companyId, deal.leadId, { noteText: newNoteText.trim(), isPinned: false });
+                        setNewNoteText('');
+                        toast.success('Note added');
+                        const res = await crmService.getLeadById(companyId, deal.leadId);
+                        setLeadNotes(res.data?.data?.notes || []);
+                      } catch {
+                        toast.error('Failed to add note');
+                      } finally {
+                        setSavingNote(false);
+                      }
+                    }}
+                  >
+                    {savingNote ? 'Adding…' : 'Add Note'}
+                  </Button>
+                </Box>
+              </>
+            )}
+          </Box>
+
+          <Divider sx={{ mb: 3 }} />
+
           {leadNotes.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
-              No notes recorded yet.
-            </Typography>
+            <Box sx={{ textAlign: 'center', py: 5 }}>
+              <StickyNote2 sx={{ fontSize: 48, color: 'text.disabled', mb: 1.5 }} />
+              <Typography variant="body2" color="text.secondary">
+                No notes added yet. Add your first note above.
+              </Typography>
+            </Box>
           ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {leadNotes.map((n) => (
-                <Paper key={n.id} variant="outlined" sx={{ p: 2, borderRadius: 1.5 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                    <Typography variant="caption" fontWeight={700} color="primary.main">
-                      {n.createdByName || 'Team Member'}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
-                    </Typography>
-                  </Box>
-                  <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
-                    {n.noteText}
+                <Card
+                  key={n.id}
+                  variant="outlined"
+                  sx={{
+                    p: 2.5,
+                    borderRadius: 1,
+                    border: `1px solid ${alpha(theme.palette.warning.main, 0.2)}`,
+                    bgcolor: alpha(theme.palette.warning.main, 0.03),
+                    transition: 'box-shadow 0.2s ease',
+                    '&:hover': { boxShadow: `0 4px 16px ${alpha(theme.palette.warning.main, 0.12)}` }
+                  }}
+                >
+                  <Typography variant="body2" sx={{ color: 'text.primary', lineHeight: 1.7, mb: 1.5, whiteSpace: 'pre-wrap' }}>
+                    {n.note || n.noteText}
                   </Typography>
-                </Paper>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Box sx={{
+                        width: 24, height: 24, borderRadius: '4px',
+                        bgcolor: alpha(theme.palette.primary.main, 0.12),
+                        display: 'flex', alignItems: 'center', justifyContent: 'center'
+                      }}>
+                        <Person sx={{ fontSize: 13, color: 'primary.main' }} />
+                      </Box>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                        {n.createdByName || 'Unknown'}
+                      </Typography>
+                      <Typography variant="caption" color="text.disabled">•</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {n.createdAt ? dayjs(n.createdAt).format('MMM D, YYYY [at] h:mm A') : ''}
+                      </Typography>
+                    </Box>
+                    {deal.leadId && (
+                      <Tooltip title="Delete note">
+                        <IconButton
+                          size="small"
+                          onClick={async () => {
+                            try {
+                              await crmService.deleteLeadNote(companyId, deal.leadId, n.id);
+                              toast.success('Note deleted');
+                              const res = await crmService.getLeadById(companyId, deal.leadId);
+                              setLeadNotes(res.data?.data?.notes || []);
+                            } catch {
+                              toast.error('Failed to delete note');
+                            }
+                          }}
+                          sx={{
+                            color: 'text.disabled',
+                            '&:hover': { color: 'error.main', bgcolor: alpha(theme.palette.error.main, 0.08) }
+                          }}
+                        >
+                          <DeleteOutlined fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    )}
+                  </Box>
+                </Card>
               ))}
             </Box>
           )}
-        </Paper>
+        </Card>
       )}
 
       {dealTab === 1 && (
@@ -858,8 +1222,366 @@ export default function DealDetailPage() {
         </Paper>
       )}
 
-      {/* Main Grid: Overview (0), Quotations (4), Invoices (6) */}
-      {[0, 4, 6].includes(dealTab) && (
+      {/* Tab 0: Basalt Bento Overview (matching deal-details.html) */}
+      {dealTab === 0 && (
+        <Grid container spacing={2.5} sx={{ mb: 3 }}>
+          {/* Row 1 Left: Next steps (.dv-card-next) */}
+          <Grid size={{ xs: 12, lg: 8 }}>
+            <Card sx={{ p: 3, height: '100%', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+              <Typography sx={{ fontSize: '1.125rem', fontWeight: 700, mb: 0.35 }}>Next steps</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Scheduled follow-ups and action items to advance this deal.
+              </Typography>
+              <CentralFollowUpPanel companyId={companyId} entityType="Deal" entityId={id} customerId={deal.customerId} />
+            </Card>
+          </Grid>
+
+          {/* Row 1 Right: People (.dv-card-people) */}
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Card sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+              <Typography sx={{ fontSize: '1.125rem', fontWeight: 700, mb: 0.35 }}>People</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Who decides, who pays and who looks after it.
+              </Typography>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1 }}>
+                {/* Primary / Account Contact */}
+                <Box sx={{ p: 1.5, borderRadius: '12px', border: `1px solid ${theme.palette.divider}` }}>
+                  <Typography variant="body2" fontWeight={700}>
+                    {deal.contactName || deal.customerName || 'Primary Contact'}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block">
+                    {deal.customerName || 'Customer Account'} • Primary
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1.5, mt: 0.75, flexWrap: 'wrap' }}>
+                    {(deal.contactMobile || deal.customerMobile) && (
+                      <Typography
+                        component="a"
+                        href={`tel:${deal.contactMobile || deal.customerMobile}`}
+                        variant="caption"
+                        className="basalt-mono"
+                        sx={{ color: 'primary.main', fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+                      >
+                        {deal.contactMobile || deal.customerMobile}
+                      </Typography>
+                    )}
+                    {(deal.contactEmail || deal.customerEmail) && (
+                      <Typography
+                        component="a"
+                        href={`mailto:${deal.contactEmail || deal.customerEmail}`}
+                        variant="caption"
+                        sx={{ color: 'primary.main', fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+                      >
+                        {deal.contactEmail || deal.customerEmail}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+
+                {/* Additional Stakeholders */}
+                {accountContacts.slice(0, 2).map((c) => (
+                  <Box key={c.id} sx={{ p: 1.5, borderRadius: '12px', border: `1px solid ${theme.palette.divider}` }}>
+                    <Typography variant="body2" fontWeight={700}>{c.name || c.contactName}</Typography>
+                    <Typography variant="caption" color="text.secondary" display="block">
+                      {c.designation || c.role || 'Stakeholder'}
+                    </Typography>
+                  </Box>
+                ))}
+
+                {/* Deal Owner */}
+                <Box sx={{ p: 1.5, borderRadius: '12px', border: `1px solid ${theme.palette.divider}`, bgcolor: alpha(theme.palette.primary.main, 0.04) }}>
+                  <Typography variant="body2" fontWeight={700}>{deal.dealOwnerName || 'Unassigned'}</Typography>
+                  <Typography variant="caption" color="text.secondary">Account manager (Our owner)</Typography>
+                </Box>
+              </Box>
+              {deal.customerId && (
+                <Button
+                  size="small"
+                  endIcon={<OpenInNew fontSize="small" />}
+                  onClick={() => navigate(`/ca/commerce/customers/${deal.customerId}`)}
+                  sx={{ mt: 2, alignSelf: 'flex-start', fontWeight: 700 }}
+                >
+                  Open Customer 360
+                </Button>
+              )}
+            </Card>
+          </Grid>
+
+          {/* Row 2 Left: What it covers (.dv-card-covers) */}
+          <Grid size={{ xs: 12, lg: 8 }}>
+            <Card sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, mb: 2, flexWrap: 'wrap' }}>
+                <Box>
+                  <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>What it covers</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Products, quantities, and commercial quotations linked to this deal.
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  <Button size="small" variant="outlined" startIcon={<Add />} onClick={() => setDealTab(3)} sx={{ borderRadius: '9px' }}>
+                    Manage Products
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="contained"
+                    startIcon={<Add />}
+                    onClick={() => navigate(`/ca/crm/quotes/new?dealId=${deal.id}&customerId=${deal.customerId}`)}
+                    sx={{ borderRadius: '9px', fontWeight: 700 }}
+                  >
+                    Create Quotation
+                  </Button>
+                </Box>
+              </Box>
+
+              {/* Expected Deal Products */}
+              <Typography variant="caption" fontWeight={800} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.6, mb: 1 }}>
+                Expected Products ({dealProducts.length})
+              </Typography>
+              {dealProducts.length > 0 ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2.5 }}>
+                  {dealProducts.slice(0, 4).map((p) => (
+                    <Box
+                      key={p.id}
+                      sx={{
+                        p: 1.35,
+                        borderRadius: '12px',
+                        border: `1px solid ${theme.palette.divider}`,
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 1.5,
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                        <Box
+                          sx={{
+                            width: 40,
+                            height: 40,
+                            borderRadius: '10px',
+                            border: `1px solid ${theme.palette.divider}`,
+                            bgcolor: 'background.default',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {p.imageUrl ? (
+                            <Box component="img" src={getFullAssetUrl(p.imageUrl)} alt={p.itemName} sx={{ width: '100%', height: '100%', objectFit: 'contain', p: 0.35 }} />
+                          ) : (
+                            <Receipt sx={{ fontSize: 18, color: 'text.disabled' }} />
+                          )}
+                        </Box>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="body2" fontWeight={700} noWrap>{p.itemName}</Typography>
+                          <Typography variant="caption" className="basalt-mono" color="text.secondary">
+                            {p.sku || 'No SKU'} • Qty: {p.expectedQuantity} {p.unit || 'Nos'}
+                          </Typography>
+                        </Box>
+                      </Box>
+                      <Typography variant="body2" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                        ₹{Number(p.targetPrice || 0).toLocaleString('en-IN')}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+                  No expected products added yet.
+                </Typography>
+              )}
+
+              {/* Linked Quotations */}
+              <Typography variant="caption" fontWeight={800} color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.6, mb: 1 }}>
+                Quotations ({linkedQuotes.length})
+              </Typography>
+              {linkedQuotes.length > 0 ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  {linkedQuotes.slice(0, 3).map((q) => (
+                    <Box
+                      key={q.id}
+                      onClick={() => navigate(`/ca/crm/quotes/${q.id}`)}
+                      sx={{
+                        p: 1.35,
+                        borderRadius: '12px',
+                        border: `1px solid ${theme.palette.divider}`,
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        cursor: 'pointer',
+                        '&:hover': { bgcolor: 'action.hover' },
+                      }}
+                    >
+                      <Box>
+                        <Typography variant="body2" fontWeight={700} color="primary.main">
+                          {q.quoteNumber} (Rev {q.revisionNumber || 1})
+                        </Typography>
+                        <Typography variant="caption" className="basalt-mono" color="text.secondary">
+                          {q.status || 'Draft'} • {q.createdAt ? dayjs(q.createdAt).format('DD MMM YYYY') : ''}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                        ₹{Number(q.grandTotal || 0).toLocaleString('en-IN')}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+              ) : (
+                <Typography variant="body2" color="text.secondary">
+                  No commercial quotation issued yet.
+                </Typography>
+              )}
+            </Card>
+          </Grid>
+
+          {/* Row 2 Right: Details (.dv-card-details) */}
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Card sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Typography sx={{ fontSize: '1.125rem', fontWeight: 700 }}>Details</Typography>
+                <Button size="small" variant="outlined" startIcon={<Edit />} onClick={() => setEditModalOpen(true)} sx={{ borderRadius: '9px' }}>
+                  Edit
+                </Button>
+              </Box>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '115px 1fr', rowGap: 1.2, columnGap: 1.5 }}>
+                <Typography variant="caption" color="text.secondary">Deal Code</Typography>
+                <Typography variant="body2" className="basalt-mono" fontWeight={600}>{deal.dealCode || '—'}</Typography>
+
+                <Typography variant="caption" color="text.secondary">Pipeline</Typography>
+                <Typography variant="body2" fontWeight={600}>{deal.pipelineName || 'Standard'}</Typography>
+
+                <Typography variant="caption" color="text.secondary">Expected Close</Typography>
+                <Typography variant="body2" className="basalt-mono" fontWeight={600}>
+                  {closeDateObj ? closeDateObj.format('DD MMM YYYY') : '—'}
+                </Typography>
+
+                <Typography variant="caption" color="text.secondary">Lead Source</Typography>
+                <Typography variant="body2" fontWeight={600}>{deal.leadSourceId || 'Manual'}</Typography>
+
+                <Typography variant="caption" color="text.secondary">Created</Typography>
+                <Typography variant="body2" className="basalt-mono" fontWeight={600}>
+                  {deal.createdAt ? dayjs(deal.createdAt).format('DD MMM YYYY') : '—'}
+                </Typography>
+              </Box>
+              {deal.notes && (
+                <Box sx={{ mt: 2, pt: 1.5, borderTop: `1px solid ${theme.palette.divider}` }}>
+                  <Typography variant="caption" color="text.secondary" display="block">Notes</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4 }}>{deal.notes}</Typography>
+                </Box>
+              )}
+            </Card>
+          </Grid>
+
+          {/* Row 3 Left: Activity (.dv-card-activity) */}
+          <Grid size={{ xs: 12, lg: 8 }}>
+            <Card sx={{ p: 3, borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+              <Typography sx={{ fontSize: '1.125rem', fontWeight: 700, mb: 0.35 }}>Activity</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Stage transitions, notes and timeline events, newest first.
+              </Typography>
+              {deal.leadId && (
+                <Box sx={{ display: 'flex', gap: 1.25, mb: 2.5 }}>
+                  <TextField
+                    size="small"
+                    fullWidth
+                    placeholder="Add a note synced with this deal & lead..."
+                    value={newNoteText}
+                    onChange={(e) => setNewNoteText(e.target.value)}
+                  />
+                  <Button
+                    variant="contained"
+                    size="small"
+                    disabled={savingNote || !newNoteText.trim()}
+                    onClick={async () => {
+                      setSavingNote(true);
+                      try {
+                        await crmService.addLeadNote(companyId, deal.leadId, { note: newNoteText.trim() });
+                        setNewNoteText('');
+                        toast.success('Note added');
+                        const res = await crmService.getLeadById(companyId, deal.leadId);
+                        setLeadNotes(res.data?.data?.notes || []);
+                      } catch {
+                        toast.error('Failed to add note');
+                      } finally {
+                        setSavingNote(false);
+                      }
+                    }}
+                    sx={{ borderRadius: '9px', px: 2, flexShrink: 0 }}
+                  >
+                    {savingNote ? 'Saving...' : 'Add note'}
+                  </Button>
+                </Box>
+              )}
+              {(deal.stageHistory?.length || 0) + leadTimeline.length + leadNotes.length === 0 ? (
+                <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+                  No activity recorded yet.
+                </Typography>
+              ) : (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+                  {(deal.stageHistory || []).slice(0, 3).map((h, idx) => (
+                    <Box key={`ov-st-${idx}`} sx={{ p: 1.5, borderRadius: '12px', border: `1px solid ${theme.palette.divider}` }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.35 }}>
+                        <Typography variant="body2" fontWeight={700}>
+                          {h.fromStageName ? `${h.fromStageName} → ` : ''}{h.toStageName}
+                        </Typography>
+                        <Typography variant="caption" className="basalt-mono" color="text.secondary">
+                          {h.createdAt ? dayjs(h.createdAt).format('MMM D, h:mm A') : ''}
+                        </Typography>
+                      </Box>
+                      <Typography variant="caption" color="text.secondary">
+                        Stage transition • {h.changedByName || 'System'}{h.remarks ? ` — ${h.remarks}` : ''}
+                      </Typography>
+                    </Box>
+                  ))}
+                  {leadNotes.slice(0, 3).map((n) => (
+                    <Box key={`ov-nt-${n.id}`} sx={{ p: 1.5, borderRadius: '12px', border: `1px solid ${theme.palette.divider}` }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.35 }}>
+                        <Typography variant="body2" fontWeight={700}>{n.createdByName || 'Team Note'}</Typography>
+                        <Typography variant="caption" className="basalt-mono" color="text.secondary">
+                          {n.createdAt ? dayjs(n.createdAt).format('MMM D, h:mm A') : ''}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2" color="text.secondary">{n.note || n.noteText}</Typography>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+            </Card>
+          </Grid>
+
+          {/* Row 3 Right: Files (.dv-card-files) */}
+          <Grid size={{ xs: 12, lg: 4 }}>
+            <Card sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '16px', border: `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', boxShadow: 'none' }}>
+              <Typography sx={{ fontSize: '1.125rem', fontWeight: 700, mb: 0.35 }}>Files &amp; Settlement</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Documents checklist, advance payments &amp; invoices.
+              </Typography>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, mb: 2 }}>
+                <Box sx={{ p: 1.5, borderRadius: '12px', border: `1px solid ${theme.palette.divider}`, display: 'flex', justifyContent: 'space-between' }}>
+                  <Typography variant="body2" color="text.secondary">Advance collected</Typography>
+                  <Typography variant="body2" fontWeight={800} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                    ₹{totalAdvancePaid.toLocaleString('en-IN')}
+                  </Typography>
+                </Box>
+                <Box sx={{ p: 1.5, borderRadius: '12px', border: `1px solid ${theme.palette.divider}`, display: 'flex', justifyContent: 'space-between' }}>
+                  <Typography variant="body2" color="text.secondary">Linked invoices</Typography>
+                  <Typography variant="body2" className="basalt-mono" fontWeight={800}>
+                    {linkedInvoices.length}
+                  </Typography>
+                </Box>
+              </Box>
+              <Box sx={{ mt: 'auto', display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                <Button fullWidth variant="outlined" size="small" onClick={() => setDealTab(5)} sx={{ borderRadius: '9px' }}>
+                  Manage Documents
+                </Button>
+              </Box>
+            </Card>
+          </Grid>
+        </Grid>
+      )}
+
+      {/* Quotations (4) & Invoices (6) */}
+      {[4, 6].includes(dealTab) && (
       <Grid container spacing={3}>
         {/* Left Col: Account & Line items */}
         <Grid xs={12} md={7}>
@@ -1085,7 +1807,7 @@ export default function DealDetailPage() {
             {linkedInvoices.length > 0 ? (
               <TableContainer>
                 <Table size="small">
-                  <TableHead sx={{ bgcolor: '#f8fafc' }}>
+                  <TableHead sx={{ bgcolor: 'action.hover' }}>
                     <TableRow>
                       <TableCell sx={{ fontWeight: 700 }}>Invoice #</TableCell>
                       <TableCell sx={{ fontWeight: 700 }} align="right">Total</TableCell>

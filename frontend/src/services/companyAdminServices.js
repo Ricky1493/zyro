@@ -37,8 +37,10 @@ export const caRoleService = {
 
 // ── Permissions ────────────────────────────────────────────────────────
 export const caPermissionService = {
-  get:     (companyId, roleId)       => api.get(`${BASE(companyId)}/roles/${roleId}/permissions`),
-  saveAll: (companyId, roleId, data) => api.post(`${BASE(companyId)}/roles/${roleId}/permissions`, data),
+  get:       (companyId, roleId)       => api.get(`${BASE(companyId)}/roles/${roleId}/permissions`),
+  saveAll:   (companyId, roleId, data) => api.post(`${BASE(companyId)}/roles/${roleId}/permissions`, data),
+  getMenus:  (companyId, roleId)       => api.get(`${BASE(companyId)}/roles/${roleId}/menus`),
+  saveMenus: (companyId, roleId, data) => api.put(`${BASE(companyId)}/roles/${roleId}/menus`, data),
 };
 
 // ── Settings ───────────────────────────────────────────────────────────

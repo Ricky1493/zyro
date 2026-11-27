@@ -37,8 +37,11 @@ namespace CRMCommerce.DAL.Interfaces
 
         // Advance Payments, Adjustments, Settlements & Financial Summary
         Task<DealFinancialSummaryDto> GetDealFinancialSummaryAsync(int companyId, int dealId);
+        Task<List<CrmAdvancePaymentDto>> GetAllAdvancePaymentsAsync(int companyId, string? status = null, string? search = null);
+        Task<List<CrmInvoicePaymentListDto>> GetAllDealInvoicePaymentsAsync(int companyId, string? status = null, string? search = null);
         Task<(int Id, string Error)> RecordAdvancePaymentAsync(int companyId, int dealId, RecordAdvancePaymentRequest req, int userId);
         Task<(bool Ok, string Error)> VerifyAdvancePaymentAsync(int companyId, int advanceId, VerifyAdvancePaymentRequest req, int userId);
+        Task<(bool Ok, string Error)> VerifyInvoicePaymentAsync(int companyId, int paymentId, VerifyAdvancePaymentRequest req, int userId);
         Task<(bool Ok, string Error)> AdjustAdvanceAgainstInvoiceAsync(int companyId, int advanceId, AdjustAdvanceRequest req, int userId);
         Task<(bool Ok, string Error)> ReverseOrRefundPaymentAsync(int companyId, int dealId, int paymentId, ReversePaymentRequest req, int userId);
     }

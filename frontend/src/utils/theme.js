@@ -1,41 +1,52 @@
 import { createTheme } from '@mui/material/styles';
+import { DEFAULT_APPEARANCE, resolvePaletteTokens } from './basaltPalettes';
 
-export const getTheme = (mode) => {
+export const getTheme = (modeOrAppearance = DEFAULT_APPEARANCE) => {
+  const appearance = typeof modeOrAppearance === 'string'
+    ? { ...DEFAULT_APPEARANCE, mode: modeOrAppearance }
+    : { ...DEFAULT_APPEARANCE, ...modeOrAppearance };
+
+  const mode = appearance.mode === 'dark' ? 'dark' : 'light';
   const isLight = mode === 'light';
+  const tokens = resolvePaletteTokens(appearance);
 
   return createTheme({
-    spacing: 6.4, // 20% reduced spacing (default 8px * 0.8 = 6.4px) across all sx, padding, margins, gaps and grids
+    spacing: 6.4,
+    basalt: {
+      ...tokens,
+      appearance,
+    },
     palette: {
       mode,
       primary: {
-        main: '#27B08B', // TeamHub Green
-        light: '#4ED3AF',
-        dark: '#1A8C6D',
-        contrastText: '#ffffff',
+        main: tokens.hue,
+        light: tokens.series[2] || tokens.hue,
+        dark: tokens.hueDeep,
+        contrastText: tokens.contrastOnHue,
       },
       secondary: {
-        main: '#00ACC1',
-        light: '#33b5e5',
-        dark: '#00838f',
+        main: tokens.series[1] || '#00ACC1',
+        light: tokens.series[2] || '#33b5e5',
+        dark: tokens.hueDeep,
         contrastText: '#ffffff',
       },
       background: {
-        default: isLight ? '#F8FAFC' : '#0f1117',
-        paper: isLight ? '#FFFFFF' : '#1a1d27',
+        default: tokens.canvas,
+        paper: tokens.plane,
       },
-      success: { main: '#10b981', light: '#34d399', dark: '#059669' },
-      warning: { main: '#f59e0b', light: '#fbbf24', dark: '#d97706' },
-      error: { main: '#ef4444', light: '#f87171', dark: '#dc2626' },
-      info: { main: '#3b82f6', light: '#60a5fa', dark: '#2563eb' },
+      success: { main: '#17a673', light: '#34d399', dark: '#0f7a53' },
+      warning: { main: '#e0952a', light: '#fbbf24', dark: '#b87416' },
+      error: { main: '#e0446b', light: '#f87171', dark: '#b8254a' },
+      info: { main: '#5b7ce8', light: '#60a5fa', dark: '#2563eb' },
       text: {
-        primary: isLight ? '#1F2937' : '#f1f5f9',
-        secondary: isLight ? '#6B7280' : '#94a3b8',
+        primary: tokens.copy,
+        secondary: tokens.copyMuted,
         disabled: isLight ? '#D1D5DB' : '#475569',
       },
-      divider: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)',
+      divider: tokens.edge,
     },
     typography: {
-      fontFamily: '"Inter", "Roboto", "Helvetica Neue", sans-serif',
+      fontFamily: '"Schibsted Grotesk", "Inter", "Roboto", "Helvetica Neue", sans-serif',
       h1: { fontWeight: 800, letterSpacing: '-0.025em' },
       h2: { fontWeight: 700, letterSpacing: '-0.02em' },
       h3: { fontWeight: 700, letterSpacing: '-0.015em' },
@@ -49,7 +60,7 @@ export const getTheme = (mode) => {
       caption: { fontSize: '0.75rem', lineHeight: 1.5 },
       button: { textTransform: 'none', fontWeight: 600, letterSpacing: '0.01em' },
     },
-    shape: { borderRadius: 6 },
+    shape: { borderRadius: 8 },
     shadows: [
       'none',
       isLight ? '0px 1px 3px rgba(0,0,0,0.06), 0px 1px 2px rgba(0,0,0,0.04)' : '0px 1px 3px rgba(0,0,0,0.3)',
@@ -62,7 +73,8 @@ export const getTheme = (mode) => {
       MuiCssBaseline: {
         styleOverrides: {
           body: {
-            backgroundColor: isLight ? '#F8FAFC' : '#0f1117',
+            backgroundColor: tokens.canvas,
+            color: tokens.copy,
             scrollbarWidth: 'thin',
           },
         },
@@ -70,21 +82,22 @@ export const getTheme = (mode) => {
       MuiButton: {
         styleOverrides: {
           root: {
-            borderRadius: 6,
-            padding: '6px 16px', // 20% reduced from 8px 20px
+            borderRadius: 8,
+            padding: '6px 16px',
             boxShadow: 'none',
             fontWeight: 600,
             textTransform: 'none',
             '&:hover': { boxShadow: 'none' },
           },
-          contained: {
-            boxShadow: 'none',
+          containedPrimary: {
+            background: tokens.gradActive,
+            color: tokens.contrastOnHue,
             '&:hover': {
-              boxShadow: isLight ? '0 4px 12px rgba(39,176,139,0.3)' : 'none',
+              background: tokens.hueDeep,
             },
           },
-          sizeLarge: { padding: '9px 22px', fontSize: '0.9375rem' }, // 20% reduced from 11px 28px
-          sizeSmall: { padding: '4px 11px', fontSize: '0.8125rem' }, // 20% reduced from 5px 14px
+          sizeLarge: { padding: '9px 22px', fontSize: '0.9375rem' },
+          sizeSmall: { padding: '4px 11px', fontSize: '0.8125rem' },
         },
       },
       MuiAvatar: {

@@ -17,6 +17,12 @@ namespace CRMCommerce.DAL.Interfaces
         Task<IEnumerable<CRMCommerce.MODEL.DTOs.Reports.CrmEmployeeReportDto>> GetEmployeeReportAsync(int companyId);
         Task<IEnumerable<CRMCommerce.MODEL.DTOs.Reports.CrmLeadSourceReportDto>> GetLeadSourceReportAsync(int companyId);
         Task<IEnumerable<CRMCommerce.MODEL.DTOs.Reports.CrmConversionReportDto>> GetConversionReportAsync(int companyId);
+        Task<IEnumerable<CRMCommerce.MODEL.DTOs.Reports.CrmTopProductReportDto>> GetTopProductsReportAsync(int companyId);
+
+        Task<IEnumerable<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto>> GetLeadProductsAsync(int companyId, int leadId);
+        Task<int> SaveLeadProductAsync(int companyId, int leadId, CRMCommerce.MODEL.DTOs.Deals.LeadProductDto req);
+        Task SyncLeadProductsAsync(int companyId, int leadId, List<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto> items);
+        Task<bool> DeleteLeadProductAsync(int companyId, int leadId, int rowId);
         Task<string> DeleteLeadAsync(int companyId, int leadId);
         Task<(int Id, string Error)> SaveLeadNoteAsync(SaveCrmLeadNoteDto dto, int userId);
         Task<string> DeleteLeadNoteAsync(int companyId, int noteId);

@@ -52,6 +52,8 @@ public interface IPermissionRepository
     Task<List<RolePermissionDto>> GetRolePermissionsAsync(int roleId, int companyId);
     Task                          SavePermissionAsync(int roleId, int companyId, RolePermissionDto dto);
     Task                          SaveAllPermissionsAsync(int roleId, int companyId, List<RolePermissionDto> permissions);
+    Task<List<string>>            GetRoleMenusAsync(int roleId, int companyId);
+    Task                          SaveRoleMenusAsync(int roleId, int companyId, List<string> menuPaths);
 }
 
 // ── Settings ──────────────────────────────────────────────────────────

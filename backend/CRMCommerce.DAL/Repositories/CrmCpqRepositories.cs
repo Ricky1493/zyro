@@ -18,10 +18,18 @@ namespace CRMCommerce.DAL.Repositories
 
         private IDbConnection CreateConnection() => new MySqlConnection(_connectionString);
 
-        public async Task<(List<QuotationDto> Items, int TotalCount)> GetQuotationsAsync(int companyId, int? dealId, int? customerId, int? leadId, string? status, string? search, int page, int pageSize)
+        public async Task<(List<QuotationDto> Items, int TotalCount)> GetQuotationsAsync(int companyId, int? dealId, int? customerId, int? leadId, string? status, string? search, int page, int pageSize, int? ownerUserId = null)
         {
             using var conn = CreateConnection();
             string whereClause = "WHERE q.company_id = @companyId";
+            if (ownerUserId.HasValue && ownerUserId.Value > 0)
+            {
+                whereClause += @" AND (
+                    q.created_by = @ownerUserId
+                    OR d.deal_owner_id = @ownerUserId
+                    OR EXISTS (SELECT 1 FROM crm_leads ol WHERE (ol.id = q.lead_id OR ol.converted_deal_id = q.deal_id) AND ol.assigned_employee_id = @ownerUserId)
+                )";
+            }
             if (dealId.HasValue && dealId.Value > 0) whereClause += " AND q.deal_id = @dealId";
             if (customerId.HasValue && customerId.Value > 0) whereClause += " AND q.customer_id = @customerId";
             if (leadId.HasValue && leadId.Value > 0)
@@ -48,6 +56,7 @@ namespace CRMCommerce.DAL.Repositories
                 customerId,
                 leadId,
                 status,
+                ownerUserId,
                 search = string.IsNullOrWhiteSpace(search) ? null : $"%{search}%"
             });
 
@@ -80,6 +89,7 @@ namespace CRMCommerce.DAL.Repositories
                 customerId,
                 leadId,
                 status,
+                ownerUserId,
                 search = string.IsNullOrWhiteSpace(search) ? null : $"%{search}%",
                 offset = (page - 1) * pageSize,
                 pageSize
@@ -648,9 +658,9 @@ namespace CRMCommerce.DAL.Repositories
 
             await conn.ExecuteAsync(
                 @"INSERT INTO crm_quotation_communications
-                  (company_id, quotation_id, channel, recipient_contact, remarks, sent_at)
+                  (company_id, quotation_id, channel, recipient, subject, message_summary, customer_response, sent_at)
                   VALUES
-                  (@CompanyId, @Id, 'Client Portal', @rejectedBy, @commRemarks, NOW())",
+                  (@CompanyId, @Id, 'Client Portal', @rejectedBy, 'Quotation Rejected', @commRemarks, 'Rejected', NOW())",
                 new
                 {
                     quote.CompanyId,

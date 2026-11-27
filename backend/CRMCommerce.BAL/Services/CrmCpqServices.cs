@@ -13,8 +13,8 @@ namespace CRMCommerce.BAL.Services
             _cpqRepo = cpqRepo;
         }
 
-        public Task<(List<QuotationDto> Items, int TotalCount)> GetQuotationsAsync(int companyId, int? dealId, int? customerId, int? leadId, string? status, string? search, int page, int pageSize) =>
-            _cpqRepo.GetQuotationsAsync(companyId, dealId, customerId, leadId, status, search, page, pageSize);
+        public Task<(List<QuotationDto> Items, int TotalCount)> GetQuotationsAsync(int companyId, int? dealId, int? customerId, int? leadId, string? status, string? search, int page, int pageSize, int? ownerUserId = null) =>
+            _cpqRepo.GetQuotationsAsync(companyId, dealId, customerId, leadId, status, search, page, pageSize, ownerUserId);
 
         public Task<QuotationDto?> GetQuotationByIdAsync(int companyId, int quoteId) =>
             _cpqRepo.GetQuotationByIdAsync(companyId, quoteId);

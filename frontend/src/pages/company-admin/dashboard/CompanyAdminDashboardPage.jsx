@@ -28,9 +28,11 @@ import { crmService } from '../../../services/crmServices';
 import { commerceService } from '../../../services/commerceServices';
 import { moduleService, commerceConfigService } from '../../../services/apiServices';
 import { getDateRange, generateTimeBuckets, filterItemsByRange } from '../../../utils/dashboardDateUtils';
+import { useAppTheme } from '../../../contexts/ThemeContext';
 
 export default function CompanyAdminDashboardPage() {
   const theme = useTheme();
+  const { chartSeries } = useAppTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -53,14 +55,11 @@ export default function CompanyAdminDashboardPage() {
   const warningColor = theme.palette.warning?.main || '#f59e0b';
   const infoColor = theme.palette.info?.main || '#6366f1';
 
-  const chartPalette = useMemo(() => [
-    primaryColor,
-    secondaryColor,
-    warningColor,
-    successColor,
-    '#ec4899',
-    '#8b5cf6',
-  ], [primaryColor, secondaryColor, warningColor, successColor]);
+  const chartPalette = useMemo(() => (
+    chartSeries && chartSeries.length > 0
+      ? chartSeries
+      : [primaryColor, secondaryColor, warningColor, successColor, '#ec4899', '#8b5cf6']
+  ), [chartSeries, primaryColor, secondaryColor, warningColor, successColor]);
 
   // Load period-scoped orders and leads reactively when dateFilter changes
   const loadPeriodData = useCallback(async () => {

@@ -15,15 +15,17 @@ import {
   Inventory2, Category as CategoryIcon, ExpandLess, ExpandMore, Tune,
   Receipt, LocalShipping, LocationOn, Map, Web, Search, Close,
   Description, FormatListNumbered, AltRoute, Storefront,
-  AccountBalance, PointOfSale, Calculate, PhoneCallback, Speed, TrackChanges, TrendingUp, ViewKanban
+  AccountBalance, AccountBalanceWallet, PointOfSale, Calculate, PhoneCallback, Speed, TrackChanges, TrendingUp, ViewKanban
 } from '@mui/icons-material';
-import { caLogoutAsync } from '../redux/slices/caAuthSlice';
+import { caLogoutAsync, caSetAllowedMenus } from '../redux/slices/caAuthSlice';
+import { caPermissionService } from '../services/companyAdminServices';
 import { useAppTheme } from '../contexts/ThemeContext';
 import { fetchHierarchyLevels } from '../redux/slices/catalogSlice';
 import { useEffect } from 'react';
 import { commerceConfigService, moduleService, brandingService, companyService } from '../services/apiServices';
 import { getImageUrl } from '../utils/imageUtils';
 import AdminGlobalSearchModal from '../components/common/AdminGlobalSearchModal';
+import { checkMenuAccess, isAdminRole, ALL_MENU_ITEMS } from '../config/menuRegistry';
 
 const DRAWER_EXPANDED = 260;
 const DRAWER_COLLAPSED = 68;
@@ -48,6 +50,7 @@ const crmNavItems = [
   },
   { label: 'Quotations', icon: <Receipt fontSize="small" />, path: '/ca/crm/quotes' },
   { label: 'Deal Invoices', icon: <Receipt fontSize="small" />, path: '/ca/crm/deal-invoices' },
+  { label: 'Payments & Advances', icon: <AccountBalanceWallet fontSize="small" />, path: '/ca/crm/payments' },
   {
     label: 'Reports & Activity',
     icon: <TrendingUp fontSize="small" />,
@@ -145,6 +148,8 @@ const websiteNavItems = [
 
 const ROUTE_LABELS = {
   '/ca/dashboard': 'Dashboard',
+  '/ca/employees': 'Employees',
+  '/ca/employees/new': 'Add Employee',
   '/ca/crm/dashboard': 'CRM Dashboard',
   '/ca/crm/deals': 'Deals Pipeline',
   '/ca/crm/deals/kanban': 'Deals Pipeline',
@@ -156,6 +161,7 @@ const ROUTE_LABELS = {
   '/ca/crm/scoring': 'Lead scoring',
   '/ca/crm/invoices': 'Tax & Proforma Invoice',
   '/ca/crm/deal-invoices': 'CRM Deal Invoices',
+  '/ca/crm/payments': 'Advance & Final Payments',
   '/ca/crm/aging': 'Lead Aging & Updates',
   '/ca/crm/targets': 'Target Setting',
   '/ca/crm/performance': 'Performance Tracking',
@@ -189,6 +195,7 @@ const ROUTE_LABELS = {
   '/ca/crm/cities': 'City Master',
   '/ca/employees': 'Employees',
   '/ca/roles': 'Roles & Permissions',
+  '/ca/roles/menus': 'Role Menu Access',
   '/ca/settings': 'Settings',
   '/ca/network/dashboard': 'Network Dashboard',
   '/ca/audit-logs': 'Audit Logs',
@@ -228,7 +235,13 @@ function useBreadcrumbs(pathname, isVisitOnly = false) {
 export default function CompanyAdminLayout() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  const { mode, toggleTheme } = useAppTheme();
+  const { mode, toggleTheme, appearance } = useAppTheme();
+  const basalt = theme.basalt || {};
+  const sidebarLook = appearance?.sidebar || 'ink';
+  const headerStyle = appearance?.header || 'floating';
+  const headerSticky = appearance?.sticky !== 'off';
+  const isInkSidebar = sidebarLook === 'ink';
+  const isFloatingSidebar = sidebarLook === 'floating';
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -341,87 +354,86 @@ export default function CompanyAdminLayout() {
     location.pathname.startsWith(path + '/') ||
     matchPaths.some(mp => location.pathname === mp || location.pathname.startsWith(mp + '/'));
 
-  const hasAccess = (path) => {
-    if (!user) return false;
-    const role = user.roleName;
-    if (role === 'Company Admin' || role === 'Super Admin') return true;
+  const hasAccess = (path) => checkMenuAccess(user, path);
 
-    // Visit-only users are strictly restricted to Field Sales module
-    if (isVisitOnlyUser(role)) {
-      return path.startsWith('/ca/field-sales');
-    }
-
-    // Everyone else gets the main dashboard
-    if (path === '/ca/dashboard') return true;
-    if (path.startsWith('/ca/network')) return hasAccess('/ca/commerce/customers');
-
-    if (role === 'Sales Executive') {
-      // Sales Exec manages leads, follow-ups, and field sales
-      return path.startsWith('/ca/crm') || path.startsWith('/ca/field-sales');
-    }
-
-    if (role === 'Sales Manager' || role?.toLowerCase().includes('sales')) {
-      // Sales Manager manages team, leads, and field sales
-      return path.startsWith('/ca/crm') || path.startsWith('/ca/field-sales');
-    }
-
-    if (role === 'Inventory Manager') {
-      return path.startsWith('/ca/inventory');
-    }
-
-    if (role === 'Order Executive') {
-      return path.startsWith('/ca/commerce/order') ||
-        path.startsWith('/ca/commerce/orders') ||
-        path.startsWith('/ca/commerce/dispatch') ||
-        path.startsWith('/ca/commerce/returns');
-    }
-
-    if (role === 'Product Manager') {
-      return path.startsWith('/ca/catalog');
-    }
-
-    if (role === 'Website Manager') {
-      return path.startsWith('/ca/website');
-    }
-
-    // By default, deny access
-    return false;
-  };
-
-  // Auto-redirect visit-only users away from /ca/dashboard to /ca/field-sales/dashboard
+  // Sync latest role menus for non-admin users so stale localStorage or live role updates take effect immediately
   useEffect(() => {
-    if (isVisitOnlyUser(user?.roleName)) {
-      if (location.pathname === '/ca' || location.pathname === '/ca/' || location.pathname === '/ca/dashboard') {
-        navigate('/ca/field-sales/dashboard', { replace: true });
+    if (!user?.companyId || !user?.roleId || isAdminRole(user.roleName)) return;
+    caPermissionService.getMenus(user.companyId, user.roleId)
+      .then(res => {
+        const menus = res.data?.data;
+        if (Array.isArray(menus)) {
+          dispatch(caSetAllowedMenus(menus));
+        }
+      })
+      .catch(() => {});
+  }, [user?.companyId, user?.roleId, user?.roleName, dispatch]);
+
+  // Auto-redirect non-admin users away from unauthorized routes to their first allowed menu
+  useEffect(() => {
+    if (!user || isAdminRole(user.roleName)) return;
+    if (!checkMenuAccess(user, location.pathname)) {
+      const allowed = Array.isArray(user.allowedMenus) ? user.allowedMenus : [];
+      const firstMatch = ALL_MENU_ITEMS.find(m => allowed.includes(m.path))?.path || allowed[0];
+      if (firstMatch && location.pathname !== firstMatch) {
+        navigate(firstMatch, { replace: true });
       }
     }
   }, [user, location.pathname, navigate]);
 
-  const navItemStyle = (active) => ({
-    borderRadius: 1, mx: 1, mb: 0.35, minHeight: 34,
-    position: 'relative',
-    overflow: 'hidden',
-    color: active ? themeColor : 'text.secondary',
-    backgroundColor: active ? alpha(themeColor, 0.09) : 'transparent',
-    '& .MuiListItemIcon-root': { color: active ? themeColor : 'text.secondary' },
-    '&:hover': {
-      backgroundColor: alpha(themeColor, 0.05), color: themeColor,
-      '& .MuiListItemIcon-root': { color: themeColor },
-    },
-    transition: 'all 0.15s ease',
-    ...(active && {
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        left: 0,
-        top: '15%',
-        bottom: '15%',
-        width: 4,
-        borderRadius: '0 4px 4px 0',
-        backgroundColor: themeColor,
-      }
-    })
-  });
+  const activeHue = theme.palette.primary.main;
+  const sidebarTextPrimary = isInkSidebar ? '#ffffff' : 'text.primary';
+  const sidebarTextMuted = isInkSidebar ? 'rgba(255,255,255,0.68)' : 'text.secondary';
+  const sidebarDividerColor = isInkSidebar ? 'rgba(255,255,255,0.12)' : theme.palette.divider;
+  const sidebarBgColor = isInkSidebar
+    ? (basalt.inkBg || '#3c1018')
+    : sidebarLook === 'pop'
+      ? (basalt.wash || theme.palette.background.paper)
+      : theme.palette.background.paper;
+
+  const navItemStyle = (active) => {
+    if (isInkSidebar) {
+      return {
+        borderRadius: 1.25, mx: 1, mb: 0.35, minHeight: 36,
+        position: 'relative',
+        overflow: 'hidden',
+        color: active ? '#ffffff' : 'rgba(255,255,255,0.78)',
+        backgroundColor: active ? (basalt.inkActive || activeHue) : 'transparent',
+        '& .MuiListItemIcon-root': { color: active ? '#ffffff' : 'rgba(255,255,255,0.72)' },
+        '&:hover': {
+          backgroundColor: active ? (basalt.inkActive || activeHue) : 'rgba(255,255,255,0.08)',
+          color: '#ffffff',
+          '& .MuiListItemIcon-root': { color: '#ffffff' },
+        },
+        transition: 'all 0.15s ease',
+      };
+    }
+    return {
+      borderRadius: 1.25, mx: 1, mb: 0.35, minHeight: 36,
+      position: 'relative',
+      overflow: 'hidden',
+      color: active ? activeHue : 'text.secondary',
+      backgroundColor: active ? alpha(activeHue, 0.1) : 'transparent',
+      '& .MuiListItemIcon-root': { color: active ? activeHue : 'text.secondary' },
+      '&:hover': {
+        backgroundColor: alpha(activeHue, 0.06), color: activeHue,
+        '& .MuiListItemIcon-root': { color: activeHue },
+      },
+      transition: 'all 0.15s ease',
+      ...(active && {
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          left: 0,
+          top: '18%',
+          bottom: '18%',
+          width: 3.5,
+          borderRadius: '0 4px 4px 0',
+          backgroundColor: activeHue,
+        }
+      })
+    };
+  };
 
   const renderNavSection = (title, items, key, sectionIcon) => {
     let accessibleItems = items.filter(item => hasAccess(item.path));
@@ -488,7 +500,7 @@ export default function CompanyAdminLayout() {
             }}
           >
             {sectionIcon && (
-              <Box sx={{ mr: 1, display: 'flex', alignItems: 'center', color: isOpen ? themeColor : 'text.disabled' }}>
+              <Box sx={{ mr: 1, display: 'flex', alignItems: 'center', color: isInkSidebar ? 'rgba(255,255,255,0.65)' : (isOpen ? activeHue : 'text.disabled') }}>
                 {sectionIcon}
               </Box>
             )}
@@ -497,7 +509,7 @@ export default function CompanyAdminLayout() {
               sx={{
                 fontWeight: 800,
                 letterSpacing: '0.08em',
-                color: isOpen ? themeColor : 'text.disabled',
+                color: isInkSidebar ? 'rgba(255,255,255,0.6)' : (isOpen ? activeHue : 'text.disabled'),
                 textTransform: 'uppercase',
                 fontSize: '0.68rem',
                 flex: 1,
@@ -506,9 +518,9 @@ export default function CompanyAdminLayout() {
               {title}
             </Typography>
             {isOpen ? (
-              <ExpandLess sx={{ fontSize: 18, color: 'text.disabled' }} />
+              <ExpandLess sx={{ fontSize: 18, color: sidebarTextMuted }} />
             ) : (
-              <ExpandMore sx={{ fontSize: 18, color: 'text.disabled' }} />
+              <ExpandMore sx={{ fontSize: 18, color: sidebarTextMuted }} />
             )}
           </Box>
         )}
@@ -575,36 +587,36 @@ export default function CompanyAdminLayout() {
         </Box>
         {!collapsed && (
           <Box>
-            <Typography sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1, fontSize: '1.05rem' }}>
+            <Typography sx={{ fontWeight: 800, color: sidebarTextPrimary, lineHeight: 1, fontSize: '1.05rem' }}>
               {user?.companyName || 'Company Portal'}
             </Typography>
-            <Typography sx={{ color: themeColor, fontSize: '0.6rem', letterSpacing: '0.12em', fontWeight: 700, mt: 0.5 }}>
+            <Typography sx={{ color: isInkSidebar ? 'rgba(255,255,255,0.68)' : activeHue, fontSize: '0.6rem', letterSpacing: '0.12em', fontWeight: 700, mt: 0.5 }}>
               WORKSPACE
             </Typography>
           </Box>
         )}
       </Box>
 
-      <Divider />
+      <Divider sx={{ borderColor: sidebarDividerColor }} />
 
       {/* Side Nav Bar Search Filter */}
       {!collapsed ? (
-        <Box sx={{ px: 1.5, py: 1, borderBottom: `1px solid ${theme.palette.divider}` }}>
+        <Box sx={{ px: 1.5, py: 1, borderBottom: `1px solid ${sidebarDividerColor}` }}>
           <TextField
             fullWidth
             size="small"
-            placeholder="Search navigation..."
+            placeholder="Jump to a page..."
             value={navFilter}
             onChange={(e) => setNavFilter(e.target.value)}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Search sx={{ fontSize: 17, color: 'text.secondary' }} />
+                  <Search sx={{ fontSize: 17, color: sidebarTextMuted }} />
                 </InputAdornment>
               ),
               endAdornment: navFilter ? (
                 <InputAdornment position="end">
-                  <IconButton size="small" onClick={() => setNavFilter('')} sx={{ p: 0.25 }}>
+                  <IconButton size="small" onClick={() => setNavFilter('')} sx={{ p: 0.25, color: sidebarTextMuted }}>
                     <Close sx={{ fontSize: 13 }} />
                   </IconButton>
                 </InputAdornment>
@@ -613,10 +625,12 @@ export default function CompanyAdminLayout() {
                 fontSize: '0.78rem',
                 height: 32,
                 borderRadius: 1,
-                bgcolor: isLight ? alpha(theme.palette.text.primary, 0.03) : alpha('#fff', 0.04),
-                '& fieldset': { borderColor: alpha(theme.palette.divider, 0.8) },
-                '&:hover fieldset': { borderColor: themeColor },
-                '&.Mui-focused fieldset': { borderColor: themeColor, borderWidth: '1px' }
+                color: sidebarTextPrimary,
+                bgcolor: isInkSidebar ? 'rgba(255,255,255,0.08)' : (isLight ? alpha(theme.palette.text.primary, 0.03) : alpha('#fff', 0.04)),
+                '& input::placeholder': { color: sidebarTextMuted, opacity: 1 },
+                '& fieldset': { borderColor: isInkSidebar ? 'rgba(255,255,255,0.14)' : alpha(theme.palette.divider, 0.8) },
+                '&:hover fieldset': { borderColor: isInkSidebar ? 'rgba(255,255,255,0.35)' : activeHue },
+                '&.Mui-focused fieldset': { borderColor: isInkSidebar ? '#fff' : activeHue, borderWidth: '1px' }
               }
             }}
           />
@@ -741,20 +755,57 @@ export default function CompanyAdminLayout() {
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
       <Drawer variant="permanent" sx={{
-        width: drawerWidth, flexShrink: 0, display: { xs: 'none', md: 'block' },
-        transition: 'width 0.2s ease', '& .MuiDrawer-paper': { width: drawerWidth, boxSizing: 'border-box', overflowX: 'hidden' },
+        width: isFloatingSidebar ? drawerWidth + 20 : drawerWidth,
+        flexShrink: 0,
+        display: { xs: 'none', md: 'block' },
+        transition: 'width 0.2s ease',
+        '& .MuiDrawer-paper': {
+          width: drawerWidth,
+          boxSizing: 'border-box',
+          overflowX: 'hidden',
+          bgcolor: sidebarBgColor,
+          color: sidebarTextPrimary,
+          borderRight: isInkSidebar ? 'none' : `1px solid ${theme.palette.divider}`,
+          ...(isFloatingSidebar && {
+            m: 1.5,
+            height: 'calc(100vh - 24px)',
+            borderRadius: '14px !important',
+            border: `1px solid ${theme.palette.divider}`,
+            boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
+          }),
+        },
       }}>
         {DrawerContent}
       </Drawer>
 
       <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} sx={{
-        display: { xs: 'block', md: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_EXPANDED },
+        display: { xs: 'block', md: 'none' },
+        '& .MuiDrawer-paper': {
+          width: DRAWER_EXPANDED,
+          bgcolor: sidebarBgColor,
+          color: sidebarTextPrimary,
+        },
       }}>
         {DrawerContent}
       </Drawer>
 
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
-        <AppBar position="sticky" elevation={0} sx={{ bgcolor: 'background.paper', borderBottom: `1px solid ${theme.palette.divider}` }}>
+        <AppBar
+          position={headerSticky ? 'sticky' : 'static'}
+          elevation={0}
+          sx={{
+            bgcolor: headerStyle === 'grouped' ? (basalt.wash || 'background.paper') : 'background.paper',
+            borderBottom: headerStyle === 'floating' ? 'none' : `1px solid ${theme.palette.divider}`,
+            ...(headerStyle === 'floating' && {
+              mx: { xs: 1.5, md: 2.5 },
+              mt: 1.5,
+              width: 'auto',
+              borderRadius: '12px !important',
+              border: `1px solid ${theme.palette.divider}`,
+              boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
+            }),
+          }}
+        >
           <Toolbar sx={{ minHeight: 52, gap: 1 }}>
             <IconButton edge="start" sx={{ display: { md: 'none' } }} onClick={() => setMobileOpen(true)}>
               <MenuIcon />

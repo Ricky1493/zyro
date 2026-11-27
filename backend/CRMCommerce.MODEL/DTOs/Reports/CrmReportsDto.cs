@@ -30,6 +30,16 @@ namespace CRMCommerce.MODEL.DTOs.Reports
         public decimal ConversionRate { get; set; }
     }
 
+    public class CrmTopProductReportDto
+    {
+        public int? ProductId { get; set; }
+        public string ProductName { get; set; }
+        public string Sku { get; set; }
+        public long DealCount { get; set; }
+        public decimal TotalQuantity { get; set; }
+        public decimal TotalRevenue { get; set; }
+    }
+
     public class EmployeePerformanceDto
     {
         public int    TotalAssigned       { get; set; }

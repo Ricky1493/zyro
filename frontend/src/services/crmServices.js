@@ -36,6 +36,12 @@ export const crmService = {
   deleteLeadNote: (companyId, leadId, noteId) =>
     api.delete(`/crm/${companyId}/leads/${leadId}/notes/${noteId}`),
 
+  // Lead Products (Relational)
+  getLeadProducts: (companyId, leadId) => api.get(`/crm/${companyId}/leads/${leadId}/products`),
+  saveLeadProduct: (companyId, leadId, data) => api.post(`/crm/${companyId}/leads/${leadId}/products`, data),
+  syncLeadProducts: (companyId, leadId, items) => api.post(`/crm/${companyId}/leads/${leadId}/products/sync`, items),
+  deleteLeadProduct: (companyId, leadId, rowId) => api.delete(`/crm/${companyId}/leads/${leadId}/products/${rowId}`),
+
   // Documents
   uploadLeadDocument: (companyId, leadId, formData) =>
     api.post(`/crm/${companyId}/leads/${leadId}/documents`, formData, {
@@ -48,6 +54,7 @@ export const crmService = {
   getEmployeeReport: (companyId) => api.get(`/crm/${companyId}/reports/employees`),
   getLeadSourceReport: (companyId) => api.get(`/crm/${companyId}/reports/sources`),
   getConversionReport: (companyId) => api.get(`/crm/${companyId}/reports/conversions`),
+  getTopProductsReport: (companyId) => api.get(`/crm/${companyId}/reports/top-products`),
 
   // Masters: States & Cities
   getStates: (companyId) => api.get(`/crm/${companyId}/states`),
@@ -136,8 +143,11 @@ export const crmService = {
   saveDealProduct: (companyId, dealId, data) => api.post(`/crm/${companyId}/deals/${dealId}/products`, data),
   deleteDealProduct: (companyId, dealId, rowId) => api.delete(`/crm/${companyId}/deals/${dealId}/products/${rowId}`),
   getDealFinancialSummary: (companyId, dealId) => api.get(`/crm/${companyId}/deals/${dealId}/financial-summary`),
+  getAllAdvancePayments: (companyId, params) => api.get(`/crm/${companyId}/advances`, { params }),
+  getAllDealInvoicePayments: (companyId, params) => api.get(`/crm/${companyId}/invoice-payments`, { params }),
   recordAdvancePayment: (companyId, dealId, data) => api.post(`/crm/${companyId}/deals/${dealId}/advances`, data),
   verifyAdvancePayment: (companyId, advanceId, data) => api.post(`/crm/${companyId}/advances/${advanceId}/verify`, data),
+  verifyInvoicePayment: (companyId, paymentId, data) => api.post(`/crm/${companyId}/invoice-payments/${paymentId}/verify`, data),
   adjustAdvance: (companyId, advanceId, data) => api.post(`/crm/${companyId}/advances/${advanceId}/adjust`, data),
   reversePayment: (companyId, dealId, paymentId, data) => api.post(`/crm/${companyId}/deals/${dealId}/payments/${paymentId}/reverse`, data),
 };

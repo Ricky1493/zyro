@@ -49,6 +49,12 @@ const caAuthSlice = createSlice({
   },
   reducers: {
     caClearError: (state) => { state.error = null; },
+    caSetAllowedMenus: (state, action) => {
+      if (state.user) {
+        state.user = { ...state.user, allowedMenus: action.payload || [] };
+        localStorage.setItem('caUser', JSON.stringify(state.user));
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -61,7 +67,8 @@ const caAuthSlice = createSlice({
           id: u.id, companyId: u.companyId, fullName: u.fullName, email: u.email,
           companyName: u.companyName, companyCode: u.companyCode,
           roleName: u.roleName, roleId: u.roleId, themeColor: u.themeColor,
-          permissions: u.permissions
+          permissions: u.permissions,
+          allowedMenus: u.allowedMenus || []
         };
         localStorage.setItem('caAccessToken', u.accessToken);
         localStorage.setItem('caRefreshToken', u.refreshToken);
@@ -76,7 +83,8 @@ const caAuthSlice = createSlice({
           id: u.id, companyId: u.companyId, fullName: u.fullName, email: u.email,
           companyName: u.companyName, companyCode: u.companyCode,
           roleName: u.roleName, roleId: u.roleId, themeColor: u.themeColor,
-          permissions: u.permissions
+          permissions: u.permissions,
+          allowedMenus: u.allowedMenus || []
         };
         localStorage.setItem('caAccessToken', u.accessToken);
         localStorage.setItem('caRefreshToken', u.refreshToken);
@@ -108,5 +116,5 @@ const caAuthSlice = createSlice({
   },
 });
 
-export const { caClearError } = caAuthSlice.actions;
+export const { caClearError, caSetAllowedMenus } = caAuthSlice.actions;
 export default caAuthSlice.reducer;

@@ -10,12 +10,18 @@ namespace CRMCommerce.BAL.Services;
 public class CompanyAdminAuthService : ICompanyAdminAuthService
 {
     private readonly ICompanyAdminAuthRepository _repo;
-    private readonly JwtHelper                  _jwt;
-    private readonly IEmailService              _emailSvc;
+    private readonly IPermissionRepository       _permRepo;
+    private readonly JwtHelper                   _jwt;
+    private readonly IEmailService               _emailSvc;
 
-    public CompanyAdminAuthService(ICompanyAdminAuthRepository repo, JwtHelper jwt, IEmailService emailSvc)
+    public CompanyAdminAuthService(
+        ICompanyAdminAuthRepository repo,
+        IPermissionRepository permRepo,
+        JwtHelper jwt,
+        IEmailService emailSvc)
     {
         _repo = repo;
+        _permRepo = permRepo;
         _jwt  = jwt;
         _emailSvc = emailSvc;
     }
@@ -40,6 +46,8 @@ public class CompanyAdminAuthService : ICompanyAdminAuthService
         await _repo.SaveRefreshTokenAsync(user.Id, user.CompanyId, refreshToken,
             DateTime.UtcNow.AddDays(AppConstants.RefreshTokenExpiryDays));
 
+        var allowedMenus = await _permRepo.GetRoleMenusAsync(user.RoleId, user.CompanyId);
+
         return new CompanyAdminLoginResponseDto
         {
             Id           = user.Id,
@@ -54,6 +62,7 @@ public class CompanyAdminAuthService : ICompanyAdminAuthService
             AccessToken  = accessToken,
             RefreshToken = refreshToken,
             Permissions  = permList,
+            AllowedMenus = allowedMenus,
         };
     }
 
@@ -76,6 +85,8 @@ public class CompanyAdminAuthService : ICompanyAdminAuthService
         await _repo.SaveRefreshTokenAsync(user.Id, user.CompanyId, refreshToken,
             DateTime.UtcNow.AddDays(AppConstants.RefreshTokenExpiryDays));
 
+        var allowedMenus = await _permRepo.GetRoleMenusAsync(user.RoleId, user.CompanyId);
+
         return new CompanyAdminLoginResponseDto
         {
             Id           = user.Id,
@@ -90,6 +101,7 @@ public class CompanyAdminAuthService : ICompanyAdminAuthService
             AccessToken  = accessToken,
             RefreshToken = refreshToken,
             Permissions  = permList,
+            AllowedMenus = allowedMenus,
         };
     }
 
@@ -121,6 +133,8 @@ public class CompanyAdminAuthService : ICompanyAdminAuthService
         await _repo.SaveRefreshTokenAsync(userId, companyId, newRefresh,
             DateTime.UtcNow.AddDays(AppConstants.RefreshTokenExpiryDays));
 
+        var allowedMenus = await _permRepo.GetRoleMenusAsync(roleId, companyId);
+
         return new CompanyAdminLoginResponseDto
         {
             Id           = userId,
@@ -135,6 +149,7 @@ public class CompanyAdminAuthService : ICompanyAdminAuthService
             AccessToken  = newAccess,
             RefreshToken = newRefresh,
             Permissions  = permList,
+            AllowedMenus = allowedMenus,
         };
     }
 
@@ -269,6 +284,12 @@ public class PermissionService : IPermissionService
 
     public Task SaveAllPermissionsAsync(int roleId, int companyId, SavePermissionsDto dto)
         => _repo.SaveAllPermissionsAsync(roleId, companyId, dto.Permissions);
+
+    public Task<List<string>> GetRoleMenusAsync(int roleId, int companyId)
+        => _repo.GetRoleMenusAsync(roleId, companyId);
+
+    public Task SaveRoleMenusAsync(int roleId, int companyId, List<string> menuPaths)
+        => _repo.SaveRoleMenusAsync(roleId, companyId, menuPaths);
 }
 
 // ── Company Settings Service ──────────────────────────────────────────

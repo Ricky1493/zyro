@@ -25,6 +25,18 @@ namespace CRMCommerce.API.Controllers
             return int.TryParse(idClaim, out var id) ? id : 0;
         }
 
+        private bool IsCompanyOrSuperAdmin()
+        {
+            var role = User.FindFirst("role_name")?.Value
+                ?? User.FindFirst(ClaimTypes.Role)?.Value
+                ?? User.FindFirst("role")?.Value
+                ?? "";
+            return role.Equals("Company Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("CompanyAdmin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("Super Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase);
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetQuotations(
             int companyId,
@@ -36,7 +48,8 @@ namespace CRMCommerce.API.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 50)
         {
-            var res = await _cpqSvc.GetQuotationsAsync(companyId, dealId, customerId, leadId, status, search, page, pageSize);
+            int? ownerUserId = !IsCompanyOrSuperAdmin() && GetUserId() > 0 ? GetUserId() : (int?)null;
+            var res = await _cpqSvc.GetQuotationsAsync(companyId, dealId, customerId, leadId, status, search, page, pageSize, ownerUserId);
             return Ok(ApiResponse<object>.Ok(new { items = res.Items, totalCount = res.TotalCount }));
         }
 

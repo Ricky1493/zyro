@@ -73,11 +73,20 @@ namespace CRMCommerce.BAL.Services
         public Task<DealFinancialSummaryDto> GetDealFinancialSummaryAsync(int companyId, int dealId) =>
             _dealsRepo.GetDealFinancialSummaryAsync(companyId, dealId);
 
+        public Task<List<CrmAdvancePaymentDto>> GetAllAdvancePaymentsAsync(int companyId, string? status = null, string? search = null) =>
+            _dealsRepo.GetAllAdvancePaymentsAsync(companyId, status, search);
+
+        public Task<List<CrmInvoicePaymentListDto>> GetAllDealInvoicePaymentsAsync(int companyId, string? status = null, string? search = null) =>
+            _dealsRepo.GetAllDealInvoicePaymentsAsync(companyId, status, search);
+
         public Task<(int Id, string Error)> RecordAdvancePaymentAsync(int companyId, int dealId, RecordAdvancePaymentRequest req, int userId) =>
             _dealsRepo.RecordAdvancePaymentAsync(companyId, dealId, req, userId);
 
         public Task<(bool Ok, string Error)> VerifyAdvancePaymentAsync(int companyId, int advanceId, VerifyAdvancePaymentRequest req, int userId) =>
             _dealsRepo.VerifyAdvancePaymentAsync(companyId, advanceId, req, userId);
+
+        public Task<(bool Ok, string Error)> VerifyInvoicePaymentAsync(int companyId, int paymentId, VerifyAdvancePaymentRequest req, int userId) =>
+            _dealsRepo.VerifyInvoicePaymentAsync(companyId, paymentId, req, userId);
 
         public Task<(bool Ok, string Error)> AdjustAdvanceAgainstInvoiceAsync(int companyId, int advanceId, AdjustAdvanceRequest req, int userId) =>
             _dealsRepo.AdjustAdvanceAgainstInvoiceAsync(companyId, advanceId, req, userId);

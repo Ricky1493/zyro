@@ -274,6 +274,23 @@ namespace CRMCommerce.BAL.Services
             return await _crmRepositories.GetConversionReportAsync(companyId);
         }
 
+        public async Task<IEnumerable<CRMCommerce.MODEL.DTOs.Reports.CrmTopProductReportDto>> GetTopProductsReportAsync(int companyId)
+        {
+            return await _crmRepositories.GetTopProductsReportAsync(companyId);
+        }
+
+        public async Task<IEnumerable<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto>> GetLeadProductsAsync(int companyId, int leadId)
+            => await _crmRepositories.GetLeadProductsAsync(companyId, leadId);
+
+        public async Task<int> SaveLeadProductAsync(int companyId, int leadId, CRMCommerce.MODEL.DTOs.Deals.LeadProductDto req)
+            => await _crmRepositories.SaveLeadProductAsync(companyId, leadId, req);
+
+        public async Task SyncLeadProductsAsync(int companyId, int leadId, List<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto> items)
+            => await _crmRepositories.SyncLeadProductsAsync(companyId, leadId, items);
+
+        public async Task<bool> DeleteLeadProductAsync(int companyId, int leadId, int rowId)
+            => await _crmRepositories.DeleteLeadProductAsync(companyId, leadId, rowId);
+
         public async Task<string> DeleteLeadAsync(int companyId, int leadId)
         {
             return await _crmRepositories.DeleteLeadAsync(companyId, leadId);

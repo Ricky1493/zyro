@@ -7,6 +7,7 @@ using CRMCommerce.COMMON.Models;
 using CRMCommerce.MODEL.DTOs;
 using CRMCommerce.MODEL.DTOs.CompanyAdmin;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 
@@ -19,11 +20,13 @@ namespace CRMCommerce.API.Controllers
     {
         private readonly IPhase2CrmServices _crmSvc;
         private readonly IAuditLogService _audit;
+        private readonly IWebHostEnvironment _env;
 
-        public Phase2CrmControllers(IPhase2CrmServices crmSvc, IAuditLogService audit)
+        public Phase2CrmControllers(IPhase2CrmServices crmSvc, IAuditLogService audit, IWebHostEnvironment env)
         {
             _crmSvc = crmSvc;
             _audit = audit;
+            _env = env;
         }
 
         private int GetUserId()
@@ -32,10 +35,27 @@ namespace CRMCommerce.API.Controllers
             return int.TryParse(idClaim, out var id) ? id : 0;
         }
 
+        private bool IsCompanyOrSuperAdmin()
+        {
+            var role = User.FindFirst("role_name")?.Value
+                ?? User.FindFirst(ClaimTypes.Role)?.Value
+                ?? User.FindFirst("role")?.Value
+                ?? "";
+            return role.Equals("Company Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals(AppConstants.CompanyAdminRole, StringComparison.OrdinalIgnoreCase)
+                || role.Equals("Super Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals(AppConstants.SuperAdminRole, StringComparison.OrdinalIgnoreCase);
+        }
+
         // ── Dashboard ────────────────────────────────────────────────────────
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboardMetrics(int companyId, [FromQuery] int employeeId = 0)
         {
+            if (!IsCompanyOrSuperAdmin())
+            {
+                int currentUserId = GetUserId();
+                if (currentUserId > 0) employeeId = currentUserId;
+            }
             var data = await _crmSvc.GetDashboardMetricsAsync(companyId, employeeId);
             return Ok(ApiResponse<CrmDashboardMetricsDto>.Ok(data));
         }
@@ -44,6 +64,11 @@ namespace CRMCommerce.API.Controllers
         [HttpGet("leads")]
         public async Task<IActionResult> GetAllLeads(int companyId, [FromQuery] string search = "", [FromQuery] string status = "", [FromQuery] int assignedEmployeeId = 0, [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string source = "", [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null)
         {
+            if (!IsCompanyOrSuperAdmin())
+            {
+                int currentUserId = GetUserId();
+                if (currentUserId > 0) assignedEmployeeId = currentUserId;
+            }
             var result = await _crmSvc.GetAllLeadsAsync(companyId, search, status, assignedEmployeeId, page, pageSize, source, fromDate, toDate);
             return Ok(ApiResponse<object>.Ok(new { items = result.Items, totalCount = result.TotalCount }));
         }
@@ -195,6 +220,42 @@ namespace CRMCommerce.API.Controllers
             return Ok(ApiResponse<IEnumerable<CRMCommerce.MODEL.DTOs.Reports.CrmConversionReportDto>>.Ok(data));
         }
 
+        [HttpGet("reports/top-products")]
+        public async Task<IActionResult> GetTopProductsReport(int companyId)
+        {
+            var data = await _crmSvc.GetTopProductsReportAsync(companyId);
+            return Ok(ApiResponse<IEnumerable<CRMCommerce.MODEL.DTOs.Reports.CrmTopProductReportDto>>.Ok(data));
+        }
+
+        // -- Lead Products ---------------------------------------------------------------
+        [HttpGet("leads/{leadId:int}/products")]
+        public async Task<IActionResult> GetLeadProducts(int companyId, int leadId)
+        {
+            var data = await _crmSvc.GetLeadProductsAsync(companyId, leadId);
+            return Ok(ApiResponse<IEnumerable<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto>>.Ok(data));
+        }
+
+        [HttpPost("leads/{leadId:int}/products")]
+        public async Task<IActionResult> SaveLeadProduct(int companyId, int leadId, [FromBody] CRMCommerce.MODEL.DTOs.Deals.LeadProductDto req)
+        {
+            var newId = await _crmSvc.SaveLeadProductAsync(companyId, leadId, req);
+            return Ok(ApiResponse<int>.Ok(newId, "Lead product added."));
+        }
+
+        [HttpPost("leads/{leadId:int}/products/sync")]
+        public async Task<IActionResult> SyncLeadProducts(int companyId, int leadId, [FromBody] List<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto> items)
+        {
+            await _crmSvc.SyncLeadProductsAsync(companyId, leadId, items ?? new List<CRMCommerce.MODEL.DTOs.Deals.LeadProductDto>());
+            return Ok(ApiResponse<bool>.Ok(true, "Lead products synced."));
+        }
+
+        [HttpDelete("leads/{leadId:int}/products/{rowId:int}")]
+        public async Task<IActionResult> DeleteLeadProduct(int companyId, int leadId, int rowId)
+        {
+            var ok = await _crmSvc.DeleteLeadProductAsync(companyId, leadId, rowId);
+            return Ok(ApiResponse<bool>.Ok(ok));
+        }
+
         [HttpGet("employees/{employeeId:int}/performance")]
         public async Task<IActionResult> GetEmployeePerformance(int companyId, int employeeId)
         {
@@ -276,7 +337,8 @@ namespace CRMCommerce.API.Controllers
                 return BadRequest(ApiResponse<string>.Fail("File size exceeds 10 MB limit."));
 
             var dir = $"uploads/crm/{companyId}";
-            var envPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", dir);
+            var webRoot = _env.WebRootPath ?? System.IO.Path.Combine(_env.ContentRootPath, "wwwroot");
+            var envPath = System.IO.Path.Combine(webRoot, dir);
             System.IO.Directory.CreateDirectory(envPath);
 
             var fileName = $"{Guid.NewGuid()}{ext}";
@@ -442,6 +504,11 @@ namespace CRMCommerce.API.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
+            if (!IsCompanyOrSuperAdmin())
+            {
+                int currentUserId = GetUserId();
+                if (currentUserId > 0) assignedEmployeeId = currentUserId;
+            }
             var data = await _crmSvc.GetFollowUpWorkspaceAsync(companyId, assignedEmployeeId, scope, followupType, search, page, pageSize);
             return Ok(ApiResponse<FollowUpWorkspaceResponseDto>.Ok(data));
         }

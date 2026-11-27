@@ -134,7 +134,20 @@ public class EmployeeController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Save(int companyId, [FromBody] SaveEmployeeDto dto)
     {
-        var id = await _svc.SaveAsync(companyId, dto);
+        int id;
+        try
+        {
+            id = await _svc.SaveAsync(companyId, dto);
+        }
+        catch (MySql.Data.MySqlClient.MySqlException ex) when (ex.Number == 1062)
+        {
+            var msg = ex.Message.Contains("email", StringComparison.OrdinalIgnoreCase)
+                ? $"An employee with email '{dto.Email}' already exists."
+                : ex.Message.Contains("code", StringComparison.OrdinalIgnoreCase)
+                    ? $"An employee with code '{dto.EmployeeCode}' already exists."
+                    : "An employee with this email or code already exists.";
+            return BadRequest(ApiResponse<string>.Fail(msg));
+        }
         var userName = User.FindFirstValue(ClaimTypes.Name) ?? "Admin";
         await _audit.LogAsync(companyId, new LogAuditEventDto
         {
@@ -256,6 +269,21 @@ public class PermissionController : ControllerBase
     {
         await _svc.SaveAllPermissionsAsync(roleId, companyId, dto);
         return Ok(ApiResponse<string>.Ok("Permissions saved."));
+    }
+
+    [HttpGet("~/api/ca/{companyId:int}/roles/{roleId:int}/menus")]
+    [Authorize]
+    public async Task<IActionResult> GetMenus(int companyId, int roleId)
+    {
+        var menus = await _svc.GetRoleMenusAsync(roleId, companyId);
+        return Ok(ApiResponse<List<string>>.Ok(menus));
+    }
+
+    [HttpPut("~/api/ca/{companyId:int}/roles/{roleId:int}/menus")]
+    public async Task<IActionResult> SaveMenus(int companyId, int roleId, [FromBody] List<string> menuPaths)
+    {
+        await _svc.SaveRoleMenusAsync(roleId, companyId, menuPaths ?? new List<string>());
+        return Ok(ApiResponse<string>.Ok("Role menus saved."));
     }
 }
 

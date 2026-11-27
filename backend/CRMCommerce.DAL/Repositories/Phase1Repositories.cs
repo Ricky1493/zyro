@@ -356,6 +356,62 @@ public class PermissionRepository : IPermissionRepository
                 commandType: CommandType.StoredProcedure);
         }
     }
+
+    private static async Task EnsureMenuTableAsync(IDbConnection conn)
+    {
+        await conn.ExecuteAsync(@"
+            CREATE TABLE IF NOT EXISTS role_menu_permissions (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                company_id INT NOT NULL,
+                role_id INT NOT NULL,
+                menu_path VARCHAR(150) NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY uq_role_menu (company_id, role_id, menu_path)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+    }
+
+    public async Task<List<string>> GetRoleMenusAsync(int roleId, int companyId)
+    {
+        using var conn = Conn();
+        await EnsureMenuTableAsync(conn);
+        var list = await conn.QueryAsync<string>(
+            "SELECT menu_path FROM role_menu_permissions WHERE company_id = @companyId AND role_id = @roleId ORDER BY id ASC",
+            new { companyId, roleId });
+        return list.ToList();
+    }
+
+    public async Task SaveRoleMenusAsync(int roleId, int companyId, List<string> menuPaths)
+    {
+        using var conn = Conn();
+        conn.Open();
+        await EnsureMenuTableAsync(conn);
+        using var tran = conn.BeginTransaction();
+        try
+        {
+            await conn.ExecuteAsync(
+                "DELETE FROM role_menu_permissions WHERE company_id = @companyId AND role_id = @roleId",
+                new { companyId, roleId }, tran);
+
+            var cleanPaths = (menuPaths ?? new List<string>())
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Select(p => p.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (var path in cleanPaths)
+            {
+                await conn.ExecuteAsync(
+                    "INSERT INTO role_menu_permissions (company_id, role_id, menu_path) VALUES (@companyId, @roleId, @path)",
+                    new { companyId, roleId, path }, tran);
+            }
+            tran.Commit();
+        }
+        catch
+        {
+            tran.Rollback();
+            throw;
+        }
+    }
 }
 
 // ── Settings Repository ───────────────────────────────────────────────

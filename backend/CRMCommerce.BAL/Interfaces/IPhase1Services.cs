@@ -43,6 +43,8 @@ public interface IPermissionService
 {
     Task<List<RolePermissionDto>> GetRolePermissionsAsync(int roleId, int companyId);
     Task                          SaveAllPermissionsAsync(int roleId, int companyId, SavePermissionsDto dto);
+    Task<List<string>>            GetRoleMenusAsync(int roleId, int companyId);
+    Task                          SaveRoleMenusAsync(int roleId, int companyId, List<string> menuPaths);
 }
 
 public interface ICompanySettingsService

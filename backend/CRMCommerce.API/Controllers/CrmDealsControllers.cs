@@ -27,9 +27,14 @@ namespace CRMCommerce.API.Controllers
 
         private bool IsManagerOrAdmin()
         {
-            var role = User.FindFirst(ClaimTypes.Role)?.Value ?? User.FindFirst("role")?.Value ?? "";
+            var role = User.FindFirst("role_name")?.Value
+                ?? User.FindFirst(ClaimTypes.Role)?.Value
+                ?? User.FindFirst("role")?.Value
+                ?? "";
             return role.Equals("Company Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("CompanyAdmin", StringComparison.OrdinalIgnoreCase)
                 || role.Equals("Super Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Equals("SuperAdmin", StringComparison.OrdinalIgnoreCase)
                 || role.Equals("Sales Manager", StringComparison.OrdinalIgnoreCase)
                 || role.Equals("Field Sales Manager", StringComparison.OrdinalIgnoreCase);
         }
@@ -257,6 +262,28 @@ namespace CRMCommerce.API.Controllers
         {
             var data = await _dealsSvc.GetDealFinancialSummaryAsync(companyId, dealId);
             return Ok(ApiResponse<DealFinancialSummaryDto>.Ok(data));
+        }
+
+        [HttpGet("advances")]
+        public async Task<IActionResult> GetAllAdvancePayments(int companyId, [FromQuery] string? status = null, [FromQuery] string? search = null)
+        {
+            var data = await _dealsSvc.GetAllAdvancePaymentsAsync(companyId, status, search);
+            return Ok(ApiResponse<List<CrmAdvancePaymentDto>>.Ok(data));
+        }
+
+        [HttpGet("invoice-payments")]
+        public async Task<IActionResult> GetAllDealInvoicePayments(int companyId, [FromQuery] string? status = null, [FromQuery] string? search = null)
+        {
+            var data = await _dealsSvc.GetAllDealInvoicePaymentsAsync(companyId, status, search);
+            return Ok(ApiResponse<List<CrmInvoicePaymentListDto>>.Ok(data));
+        }
+
+        [HttpPost("invoice-payments/{paymentId:int}/verify")]
+        public async Task<IActionResult> VerifyInvoicePayment(int companyId, int paymentId, [FromBody] VerifyAdvancePaymentRequest req)
+        {
+            var (ok, err) = await _dealsSvc.VerifyInvoicePaymentAsync(companyId, paymentId, req, GetUserId());
+            if (!ok) return BadRequest(ApiResponse<string>.Fail(err));
+            return Ok(ApiResponse<string>.Ok($"Invoice payment marked as {req.Status}."));
         }
 
         [HttpPost("deals/{dealId:int}/advances")]
